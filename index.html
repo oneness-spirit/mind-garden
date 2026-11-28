@@ -308,39 +308,41 @@
     <canvas id="ecosystemCanvas"></canvas>
 
     <!-- 상단 헤더 -->
-    <header class="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-6 pb-3 flex flex-wrap items-center justify-between gap-3">
-        <!-- 브랜드 -->
-        <div class="flex items-center gap-3">
-            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full border text-sm" style="border-color: var(--accent-color); color: var(--accent-color); background-color: var(--accent-soft);" aria-hidden="true">
-                🌱
-            </span>
-            <div>
-                <h1 class="text-base sm:text-lg font-medium tracking-wider">마음정원 타자</h1>
-                <p class="text-[10px] font-sans-ui tracking-[0.22em] opacity-70" style="color: var(--text-muted);">MIND GARDEN TYPE</p>
+    <header class="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-6 pb-3 flex flex-col gap-2.5">
+        <!-- 1번째 줄: 브랜드 + 현재 생태 단계 알약 + 카테고리 필터 바 -->
+        <div class="w-full flex flex-wrap items-center justify-between gap-3">
+            <!-- 브랜드 -->
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full border text-sm" style="border-color: var(--accent-color); color: var(--accent-color); background-color: var(--accent-soft);" aria-hidden="true">
+                    🌱
+                </span>
+                <div>
+                    <h1 class="text-base sm:text-lg font-medium tracking-wider">마음정원 타자</h1>
+                    <p class="text-[10px] font-sans-ui tracking-[0.22em] opacity-70" style="color: var(--text-muted);">MIND GARDEN TYPE</p>
+                </div>
+            </div>
+
+            <!-- 1번째 줄 우측: 현재 생태 단계 알약 & 카테고리 필터 탭 -->
+            <div class="flex flex-wrap items-center gap-2 font-sans-ui text-xs">
+                <div id="stageBadgePill" class="zen-pill-btn active px-3.5 py-1.5 flex items-center gap-2">
+                    <span id="stageEmoji">🏜️</span>
+                    <span id="stageLabelText">1단계: 척박한 땅</span>
+                    <span id="vitalityPercent" class="opacity-75 text-[11px]">(0%)</span>
+                    <span id="drizzleBadge" class="hidden ml-1 px-2 py-0.5 rounded-full text-[10px] font-medium" style="background-color: var(--accent-color); color: var(--bg-primary);">🌦️ 가랑비</span>
+                    <span id="squallBadge" class="hidden ml-1 px-2 py-0.5 rounded-full text-[10px] font-medium" style="background-color: var(--accent-color); color: var(--bg-primary);">⛈️ 비바람</span>
+                </div>
+
+                <div id="categoryFilterBar" class="flex items-center flex-wrap rounded-full p-0.5 border" style="border-color: var(--border-color); background-color: var(--bg-surface); backdrop-filter: blur(8px);"></div>
             </div>
         </div>
 
-        <!-- 상단 컨트롤 -->
-        <div class="flex flex-wrap items-center gap-2 font-sans-ui text-xs">
-            <!-- 현재 생태 단계 표시 알약 -->
-            <div id="stageBadgePill" class="zen-pill-btn active px-3.5 py-1.5 flex items-center gap-2">
-                <span id="stageEmoji">🏜️</span>
-                <span id="stageLabelText">1단계: 척박한 땅</span>
-                <span id="vitalityPercent" class="opacity-75 text-[11px]">(0%)</span>
-                <span id="drizzleBadge" class="hidden ml-1 px-2 py-0.5 rounded-full text-[10px] font-medium" style="background-color: var(--accent-color); color: var(--bg-primary);">🌦️ 가랑비</span>
-                <span id="squallBadge" class="hidden ml-1 px-2 py-0.5 rounded-full text-[10px] font-medium" style="background-color: var(--accent-color); color: var(--bg-primary);">⛈️ 비바람</span>
-            </div>
-
-            <!-- 동적 카테고리 필터 탭 -->
-            <div id="categoryFilterBar" class="flex items-center flex-wrap rounded-full p-0.5 border" style="border-color: var(--border-color); background-color: var(--bg-surface); backdrop-filter: blur(8px);"></div>
-
-            <!-- 진행 순서 토글 -->
+        <!-- 2번째 줄: 진행 순서 및 문장·사운드 조작 버튼 -->
+        <div class="w-full flex flex-wrap items-center justify-end gap-2 font-sans-ui text-xs">
             <button id="orderToggleBtn" type="button" class="zen-pill-btn px-3 py-1.5 flex items-center gap-1 cursor-pointer" title="순서대로 / 무작위 전환">
                 <span id="orderIcon">🔀</span>
                 <span id="orderLabel" class="hidden sm:inline">무작위</span>
             </button>
 
-            <!-- 이전 / 다음 문장 컨트롤 -->
             <button id="prevSentenceBtn" type="button" class="zen-pill-btn px-3 py-1.5 cursor-pointer" title="이전 문장">
                 ← 이전
             </button>
@@ -348,7 +350,6 @@
                 다음 →
             </button>
 
-            <!-- 산새 소리 / 자연 사운드 토글 -->
             <button id="ringBowlBtn" type="button" class="zen-pill-btn px-3 py-1.5 cursor-pointer" title="여러 종류의 맑은 산새 소리 랜덤 듣기">
                 🐦 산새 소리
             </button>
@@ -416,6 +417,7 @@
                 this.completedCount = this.loadCompletedCount();
                 this.activeCategory = 'ALL';
                 this.isRandomOrder = true;
+
                 const initialIndices = this.getFilteredIndices();
                 this.currentIndex = initialIndices.length > 0
                     ? initialIndices[Math.floor(Math.random() * initialIndices.length)]
@@ -447,6 +449,7 @@
 
                 this.sprouts = [];
                 this.grassBlades = [];
+                this.gardenRocks = [];
                 this.worms = [];
                 this.rabbits = [];
                 this.crickets = [];
@@ -458,118 +461,82 @@
                 this.pollenParticles = [];
                 this.stars = [];
                 this.clouds = [];
+                this.sailboats = [];
+                this.birdFlock = null;
+                this.birdFlockTimer = 6.0;
                 this.soilCracks = [];
                 this.pebbles = [];
 
                 this.soundEnabled = true;
                 this.audioCtx = null;
-                this.masterGain = null;
                 this.windGain = null;
+                this.waveGain = null;
+                this.waveFilter = null;
                 this.rainGain = null;
-                this.breathTimer = null;
+                this.lastBirdChirpTime = 0;
 
+                this.breathMessages = [
+                    "숨을 고르며 천천히 새싹을 틔워보세요...",
+                    "들이마시고... 내쉬며 한 글자씩 빗물을 줍니다...",
+                    "서두르지 마세요. 당신의 호흡이 정원을 깨웁니다...",
+                    "고른 숨결 끝에 풀벌레와 꽃들이 찾아옵니다..."
+                ];
+
+                this.cacheDOM();
+                this.initCanvas();
+                this.initWorldEntities();
+                this.renderCategoryBar();
+                this.bindEvents();
+                this.loadSentence(this.currentIndex, false);
+                this.startBreathCycle();
+
+                this.lastFrameTime = now;
+                requestAnimationFrame((ts) => this.animate(ts));
+
+                this.fetchRepoSentencesJson();
+                this.initCloudSync();
+            }
+
+            cacheDOM() {
                 this.canvas = document.getElementById('ecosystemCanvas');
                 this.ctx = this.canvas.getContext('2d');
-                this.hiddenInput = document.getElementById('hiddenTypingInput');
+                this.practiceStage = document.getElementById('practiceStage');
+                this.quoteFadeWrapper = document.getElementById('quoteFadeWrapper');
                 this.sentenceDisplay = document.getElementById('sentenceDisplay');
                 this.sourceDisplay = document.getElementById('sourceDisplay');
+                this.hiddenInput = document.getElementById('hiddenTypingInput');
                 this.gentleNotice = document.getElementById('gentleNotice');
+                this.breathGuideText = document.getElementById('breathGuideText');
                 this.zenToast = document.getElementById('zenToast');
-                this.quoteFadeWrapper = document.getElementById('quoteFadeWrapper');
-                this.categoryFilterBar = document.getElementById('categoryFilterBar');
 
-                this.stageBadgePill = document.getElementById('stageBadgePill');
                 this.stageEmoji = document.getElementById('stageEmoji');
                 this.stageLabelText = document.getElementById('stageLabelText');
                 this.vitalityPercent = document.getElementById('vitalityPercent');
                 this.drizzleBadge = document.getElementById('drizzleBadge');
                 this.squallBadge = document.getElementById('squallBadge');
+                this.categoryFilterBar = document.getElementById('categoryFilterBar');
 
-                this.resizeCanvas();
-                this.initWorldEntities();
-                this.renderCategoryFilterBar();
-                this.bindEvents();
-                this.syncActiveQuote();
-                this.loadFromRepositoryJson();
-                this.initCloudSync();
-                this.startBreathCycle();
-                this.startEcosystemLoop();
+                this.orderToggleBtn = document.getElementById('orderToggleBtn');
+                this.orderIcon = document.getElementById('orderIcon');
+                this.orderLabel = document.getElementById('orderLabel');
+                this.prevSentenceBtn = document.getElementById('prevSentenceBtn');
+                this.nextSentenceBtn = document.getElementById('nextSentenceBtn');
+                this.ringBowlBtn = document.getElementById('ringBowlBtn');
+                this.soundToggleBtn = document.getElementById('soundToggleBtn');
+                this.soundIcon = document.getElementById('soundIcon');
+                this.soundLabel = document.getElementById('soundLabel');
             }
 
-            async loadFromRepositoryJson() {
-                try {
-                    const res = await fetch(`./sentences.json?t=${Date.now()}`, { cache: 'no-store' });
-                    if (!res.ok) return;
-                    const data = await res.json();
-                    let updated = false;
-                    if (Array.isArray(data.categories) && data.categories.length > 0) {
-                        this.categories = data.categories.map(c => ({
-                            id: String(c.id || c.label || 'SMILE').trim(),
-                            label: String(c.label || c.id || 'SMILE').trim(),
-                            icon: String(c.icon || '🌿').trim()
-                        }));
-                        localStorage.setItem(this.STORAGE_CATEGORIES_KEY, JSON.stringify(this.categories));
-                        updated = true;
-                    }
-                    if (Array.isArray(data.quotes) && data.quotes.length > 0) {
-                        this.quotes = data.quotes.map(q => ({
-                            category: String(q.category || (this.categories[0] ? this.categories[0].id : 'SMILE')).trim(),
-                            text: String(q.text || '').trim(),
-                            source: String(q.source || '').trim()
-                        })).filter(q => q.text.length > 0);
-                        localStorage.setItem(this.STORAGE_QUOTES_KEY, JSON.stringify(this.quotes));
-                        updated = true;
-                    }
-                    if (updated) {
-                        this.renderCategoryFilterBar();
-                        const indices = this.getFilteredIndices();
-                        this.currentIndex = indices.length > 0
-                            ? (this.isRandomOrder ? indices[Math.floor(Math.random() * indices.length)] : indices[0])
-                            : 0;
-                        this.syncActiveQuote();
-                    }
-                } catch (e) {
-                    // 로컬 단독 실행 시 기본 문장 유지
+            parseSafeJsonText(rawText) {
+                if (!rawText) return null;
+                let cleaned = String(rawText).trim();
+                cleaned = cleaned.replace(/^```[a-zA-Z]*\s*/i, '').replace(/```\s*$/i, '').trim();
+                const firstBrace = cleaned.indexOf('{');
+                const lastBrace = cleaned.lastIndexOf('}');
+                if (firstBrace !== -1 && lastBrace !== -1 && lastBrace >= firstBrace) {
+                    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
                 }
-            }
-
-            async initCloudSync() {
-                try {
-                    if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = initializeApp(firebaseConfig);
-                    this.auth = getAuth(app);
-                    this.db = getFirestore(app);
-
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        const cred = await signInWithCustomToken(this.auth, __initial_auth_token);
-                        this.user = cred.user;
-                    } else {
-                        const cred = await signInAnonymously(this.auth);
-                        this.user = cred.user;
-                    }
-
-                    if (!this.user) return;
-                    const libCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'garden_library');
-                    onSnapshot(libCol, (snapshot) => {
-                        snapshot.forEach((docSnap) => {
-                            const data = docSnap.data();
-                            if (docSnap.id === 'categories' && Array.isArray(data.items) && data.items.length > 0) {
-                                this.categories = data.items;
-                                localStorage.setItem(this.STORAGE_CATEGORIES_KEY, JSON.stringify(this.categories));
-                                this.renderCategoryFilterBar();
-                            } else if (docSnap.id === 'quotes' && Array.isArray(data.items) && data.items.length > 0) {
-                                this.quotes = data.items;
-                                localStorage.setItem(this.STORAGE_QUOTES_KEY, JSON.stringify(this.quotes));
-                                this.renderCategoryFilterBar();
-                                if (this.currentIndex >= this.quotes.length) {
-                                    this.currentIndex = 0;
-                                    this.syncActiveQuote();
-                                }
-                            }
-                        });
-                    }, () => {});
-                } catch (e) {}
+                return JSON.parse(cleaned);
             }
 
             loadCategories() {
@@ -595,7 +562,11 @@
                     if (raw) {
                         const parsed = JSON.parse(raw);
                         if (Array.isArray(parsed) && parsed.length > 0) {
-                            return parsed;
+                            return parsed.map(q => ({
+                                category: String(q.category || 'SMILE').trim(),
+                                text: String(q.text || '').trim(),
+                                source: String(q.source || '').trim()
+                            })).filter(q => q.text.length > 0);
                         }
                     }
                 } catch (e) {}
@@ -604,8 +575,7 @@
 
             loadCompletedCount() {
                 try {
-                    const val = parseInt(localStorage.getItem(this.STORAGE_COUNT_KEY) || '0', 10);
-                    return Number.isFinite(val) ? val : 0;
+                    return parseInt(localStorage.getItem(this.STORAGE_COUNT_KEY) || '0', 10) || 0;
                 } catch (e) {
                     return 0;
                 }
@@ -617,275 +587,377 @@
                 } catch (e) {}
             }
 
+            async fetchRepoSentencesJson() {
+                try {
+                    const res = await fetch(`./sentences.json?t=${Date.now()}`, { cache: 'no-store' });
+                    if (!res.ok) return;
+                    const raw = await res.text();
+                    const data = this.parseSafeJsonText(raw);
+                    if (!data) return;
+
+                    let updated = false;
+                    if (Array.isArray(data.categories) && data.categories.length > 0) {
+                        this.categories = data.categories.map(c => ({
+                            id: String(c.id || c.label || 'SMILE').trim(),
+                            label: String(c.label || c.id || 'SMILE').trim(),
+                            icon: String(c.icon || '🌿').trim()
+                        }));
+                        try {
+                            localStorage.setItem(this.STORAGE_CATEGORIES_KEY, JSON.stringify(this.categories));
+                        } catch (e) {}
+                        updated = true;
+                    }
+                    if (Array.isArray(data.quotes) && data.quotes.length > 0) {
+                        this.quotes = data.quotes.map(q => ({
+                            category: String(q.category || (this.categories[0] ? this.categories[0].id : 'SMILE')).trim(),
+                            text: String(q.text || '').trim(),
+                            source: String(q.source || '').trim()
+                        })).filter(q => q.text.length > 0);
+                        try {
+                            localStorage.setItem(this.STORAGE_QUOTES_KEY, JSON.stringify(this.quotes));
+                        } catch (e) {}
+                        updated = true;
+                    }
+                    if (updated) {
+                        this.renderCategoryBar();
+                        const indices = this.getFilteredIndices();
+                        this.currentIndex = indices.length > 0
+                            ? (this.isRandomOrder ? indices[Math.floor(Math.random() * indices.length)] : indices[0])
+                            : 0;
+                        this.loadSentence(this.currentIndex, false);
+                    }
+                } catch (e) {}
+            }
+
+            async initCloudSync() {
+                try {
+                    if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    this.auth = getAuth(app);
+                    this.db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(this.auth, __initial_auth_token);
+                        this.user = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(this.auth);
+                        this.user = cred.user;
+                    }
+                    if (!this.user) return;
+
+                    const libCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'garden_library');
+                    onSnapshot(libCol, (snapshot) => {
+                        let changed = false;
+                        snapshot.forEach((docSnap) => {
+                            const data = docSnap.data();
+                            if (docSnap.id === 'categories' && Array.isArray(data.items) && data.items.length > 0) {
+                                this.categories = data.items;
+                                changed = true;
+                            } else if (docSnap.id === 'quotes' && Array.isArray(data.items) && data.items.length > 0) {
+                                this.quotes = data.items;
+                                changed = true;
+                            }
+                        });
+                        if (changed) {
+                            this.renderCategoryBar();
+                        }
+                    }, () => {});
+                } catch (e) {}
+            }
+
             getFilteredIndices() {
                 if (this.activeCategory === 'ALL') {
                     return this.quotes.map((_, idx) => idx);
                 }
-                const matched = [];
+                const list = [];
                 this.quotes.forEach((q, idx) => {
-                    if (q.category === this.activeCategory) matched.push(idx);
+                    if (q.category === this.activeCategory) list.push(idx);
                 });
-                return matched.length > 0 ? matched : this.quotes.map((_, idx) => idx);
+                return list.length > 0 ? list : this.quotes.map((_, idx) => idx);
             }
 
-            renderCategoryFilterBar() {
+            renderCategoryBar() {
                 if (!this.categoryFilterBar) return;
-                const allBtn = `<button type="button" data-cat="ALL" class="px-2.5 py-1 rounded-full text-[11px] transition-all cursor-pointer ${this.activeCategory === 'ALL' ? 'font-medium' : 'opacity-75 hover:opacity-100'}" style="${this.activeCategory === 'ALL' ? 'background-color: var(--accent-soft); color: var(--accent-color);' : 'color: var(--text-muted);'}">전체 (${this.quotes.length})</button>`;
-                const catBtns = this.categories.map(cat => {
-                    const count = this.quotes.filter(q => q.category === cat.id).length;
-                    const isActive = this.activeCategory === cat.id;
-                    return `<button type="button" data-cat="${cat.id}" class="px-2.5 py-1 rounded-full text-[11px] transition-all cursor-pointer ${isActive ? 'font-medium' : 'opacity-75 hover:opacity-100'}" style="${isActive ? 'background-color: var(--accent-soft); color: var(--accent-color);' : 'color: var(--text-muted);'}">${cat.icon} ${cat.label} (${count})</button>`;
-                }).join('');
+                this.categoryFilterBar.innerHTML = '';
 
-                this.categoryFilterBar.innerHTML = allBtn + catBtns;
-                this.categoryFilterBar.querySelectorAll('button[data-cat]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        this.activeCategory = btn.dataset.cat;
-                        this.renderCategoryFilterBar();
+                const makeBtn = (id, label, icon) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.cat = id;
+                    const isActive = this.activeCategory === id;
+                    btn.className = `px-2.5 py-1 rounded-full text-[11px] transition-all cursor-pointer ${isActive ? 'font-medium' : 'opacity-75 hover:opacity-100'}`;
+                    if (isActive) {
+                        btn.style.backgroundColor = 'var(--accent-soft)';
+                        btn.style.color = 'var(--accent-color)';
+                    }
+                    btn.textContent = icon ? `${icon} ${label}` : label;
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.activeCategory = id;
+                        this.renderCategoryBar();
                         const indices = this.getFilteredIndices();
-                        if (indices.length > 0) {
-                            this.currentIndex = this.isRandomOrder
-                                ? indices[Math.floor(Math.random() * indices.length)]
-                                : indices[0];
-                            this.transitionToSentence();
-                        }
+                        const nextIdx = this.isRandomOrder
+                            ? indices[Math.floor(Math.random() * indices.length)]
+                            : indices[0];
+                        this.loadSentence(nextIdx, true);
+                        this.focusInput();
                     });
+                    return btn;
+                };
+
+                this.categoryFilterBar.appendChild(makeBtn('ALL', '전체', ''));
+                this.categories.forEach(cat => {
+                    this.categoryFilterBar.appendChild(makeBtn(cat.id, cat.label, cat.icon));
                 });
-            }
-
-            syncActiveQuote() {
-                if (!this.quotes.length) this.quotes = DEFAULT_QUOTES.map(q => ({ ...q }));
-                if (this.currentIndex < 0 || this.currentIndex >= this.quotes.length) {
-                    this.currentIndex = 0;
-                }
-                const item = this.quotes[this.currentIndex];
-                this.hiddenInput.value = '';
-                this.isComposing = false;
-                this.isSentenceDone = false;
-                this.renderSentenceDisplay('');
-                const catObj = this.categories.find(c => c.id === item.category);
-                const catTag = catObj ? `[${catObj.icon} ${catObj.label}] ` : '';
-                this.sourceDisplay.textContent = item.source ? `— ${catTag}${item.source}` : (catTag ? `— ${catTag}` : '');
-                this.hideGentleNotice();
-            }
-
-            renderSentenceDisplay(typedValue) {
-                const item = this.quotes[this.currentIndex];
-                const target = item.text;
-                const paragraphs = target.split('\n');
-                const typedParagraphs = typedValue.split('\n');
-                const activeParaIdx = Math.min(typedParagraphs.length - 1, paragraphs.length - 1);
-
-                let startPara = activeParaIdx;
-                let endPara = Math.min(paragraphs.length - 1, activeParaIdx + 1);
-                if (endPara === startPara && startPara > 0) {
-                    startPara = Math.max(0, endPara - 1);
-                }
-
-                let globalOffset = 0;
-                for (let p = 0; p < startPara; p++) {
-                    globalOffset += paragraphs[p].length + 1;
-                }
-
-                const fragment = document.createDocumentFragment();
-                for (let p = startPara; p <= endPara; p++) {
-                    const paraText = paragraphs[p];
-                    const paraDiv = document.createElement('div');
-                    paraDiv.className = 'paragraph-block';
-
-                    for (let i = 0; i < paraText.length; i++) {
-                        const charIdx = globalOffset + i;
-                        const span = document.createElement('span');
-                        span.className = 'char-unit';
-                        span.textContent = paraText[i];
-
-                        if (charIdx < typedValue.length) {
-                            const isLastComposing = this.isComposing && charIdx === typedValue.length - 1;
-                            if (isLastComposing) {
-                                span.classList.add('char-composing');
-                            } else if (typedValue[charIdx] === target[charIdx]) {
-                                span.classList.add('char-correct');
-                            } else {
-                                span.classList.add('char-error');
-                            }
-                        } else if (charIdx === typedValue.length && !this.isSentenceDone) {
-                            span.classList.add('char-pending', 'char-cursor');
-                        } else {
-                            span.classList.add('char-pending');
-                        }
-                        paraDiv.appendChild(span);
-                    }
-
-                    globalOffset += paraText.length;
-
-                    if (p < paragraphs.length - 1) {
-                        const nlIdx = globalOffset;
-                        const nlSpan = document.createElement('span');
-                        nlSpan.className = 'char-unit newline-marker';
-                        nlSpan.textContent = '↵';
-                        if (nlIdx < typedValue.length) {
-                            nlSpan.classList.add(typedValue[nlIdx] === '\n' ? 'char-correct' : 'char-error');
-                        } else if (nlIdx === typedValue.length && !this.isSentenceDone) {
-                            nlSpan.classList.add('char-pending', 'char-cursor');
-                        } else {
-                            nlSpan.classList.add('char-pending');
-                        }
-                        paraDiv.appendChild(nlSpan);
-                        globalOffset += 1;
-                    }
-
-                    fragment.appendChild(paraDiv);
-                }
-
-                this.sentenceDisplay.innerHTML = '';
-                this.sentenceDisplay.appendChild(fragment);
             }
 
             bindEvents() {
-                window.addEventListener('resize', () => this.resizeCanvas());
-
-                const focusInput = () => {
-                    if (document.activeElement !== this.hiddenInput) {
-                        this.hiddenInput.focus({ preventScroll: true });
-                    }
-                };
-                document.getElementById('practiceStage').addEventListener('click', focusInput);
+                this.practiceStage.addEventListener('click', () => this.focusInput());
                 window.addEventListener('keydown', (e) => {
-                    if (e.ctrlKey || e.metaKey || e.altKey) return;
-                    if (document.activeElement !== this.hiddenInput) {
-                        focusInput();
+                    if (e.target === this.hiddenInput) return;
+                    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+                        this.focusInput();
                     }
                 });
 
                 this.hiddenInput.addEventListener('compositionstart', () => {
                     this.isComposing = true;
                 });
+
                 this.hiddenInput.addEventListener('compositionend', () => {
                     this.isComposing = false;
                     this.handleTypingInput();
                 });
+
                 this.hiddenInput.addEventListener('input', () => {
                     this.handleTypingInput();
                 });
 
-                document.getElementById('orderToggleBtn').addEventListener('click', () => {
+                this.orderToggleBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
                     this.isRandomOrder = !this.isRandomOrder;
-                    document.getElementById('orderIcon').textContent = this.isRandomOrder ? '🔀' : '🔁';
-                    document.getElementById('orderLabel').textContent = this.isRandomOrder ? '무작위' : '순서대로';
-                    this.showToast(this.isRandomOrder ? '무작위 순서로 진행합니다.' : '순서대로 진행합니다.');
+                    this.orderIcon.textContent = this.isRandomOrder ? '🔀' : '🔁';
+                    this.orderLabel.textContent = this.isRandomOrder ? '무작위' : '순서대로';
+                    this.showToast(this.isRandomOrder ? '무작위 순서로 진행합니다.' : '차례대로 진행합니다.');
+                    this.focusInput();
                 });
 
-                document.getElementById('prevSentenceBtn').addEventListener('click', () => {
+                this.prevSentenceBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
                     this.moveSentence(-1);
+                    this.focusInput();
                 });
 
-                document.getElementById('nextSentenceBtn').addEventListener('click', () => {
+                this.nextSentenceBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
                     this.moveSentence(1);
+                    this.focusInput();
                 });
 
-                document.getElementById('ringBowlBtn').addEventListener('click', () => {
+                this.ringBowlBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
                     this.initAudio();
                     this.playBirdChirp(true);
+                    this.focusInput();
                 });
 
-                document.getElementById('soundToggleBtn').addEventListener('click', () => {
+                this.soundToggleBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
                     this.soundEnabled = !this.soundEnabled;
-                    const btn = document.getElementById('soundToggleBtn');
-                    btn.classList.toggle('active', this.soundEnabled);
-                    document.getElementById('soundIcon').textContent = this.soundEnabled ? '🔊' : '🔇';
-                    document.getElementById('soundLabel').textContent = this.soundEnabled ? '소리 켜짐' : '소리 꺼짐';
+                    this.soundToggleBtn.classList.toggle('active', this.soundEnabled);
+                    this.soundIcon.textContent = this.soundEnabled ? '🔊' : '🔇';
+                    this.soundLabel.textContent = this.soundEnabled ? '소리 켜짐' : '소리 꺼짐';
                     if (this.soundEnabled) {
                         this.initAudio();
-                    } else if (this.masterGain && this.audioCtx) {
-                        this.masterGain.gain.setTargetAtTime(0, this.audioCtx.currentTime, 0.25);
                     }
+                    this.focusInput();
                 });
+
+                window.addEventListener('resize', () => this.resizeCanvas());
+            }
+
+            focusInput() {
+                if (this.hiddenInput) {
+                    this.hiddenInput.focus({ preventScroll: true });
+                }
+            }
+
+            moveSentence(dir) {
+                const indices = this.getFilteredIndices();
+                if (indices.length === 0) return;
+
+                let nextIdx = indices[0];
+                if (this.isRandomOrder && indices.length > 1) {
+                    const candidates = indices.filter(i => i !== this.currentIndex);
+                    nextIdx = candidates[Math.floor(Math.random() * candidates.length)];
+                } else {
+                    const pos = indices.indexOf(this.currentIndex);
+                    const nextPos = pos === -1 ? 0 : (pos + dir + indices.length) % indices.length;
+                    nextIdx = indices[nextPos];
+                }
+                this.loadSentence(nextIdx, true);
+            }
+
+            loadSentence(index, animate = true) {
+                if (!this.quotes || this.quotes.length === 0) return;
+                this.currentIndex = ((index % this.quotes.length) + this.quotes.length) % this.quotes.length;
+                const quote = this.quotes[this.currentIndex];
+
+                const applyContent = () => {
+                    this.hiddenInput.value = '';
+                    this.isComposing = false;
+                    this.isSentenceDone = false;
+                    this.sourceDisplay.textContent = quote.source ? `— ${quote.source}` : '';
+                    this.renderSentenceChars('');
+                    if (animate) {
+                        this.quoteFadeWrapper.classList.remove('quote-fade-out');
+                        this.quoteFadeWrapper.classList.add('quote-fade-in');
+                    }
+                };
+
+                if (animate) {
+                    this.quoteFadeWrapper.classList.remove('quote-fade-in');
+                    this.quoteFadeWrapper.classList.add('quote-fade-out');
+                    setTimeout(applyContent, 240);
+                } else {
+                    applyContent();
+                }
             }
 
             handleTypingInput() {
-                if (this.isSentenceDone) return;
                 this.initAudio();
+                const quote = this.quotes[this.currentIndex];
+                if (!quote || this.isSentenceDone) return;
 
-                const target = this.quotes[this.currentIndex].text;
+                const target = quote.text;
                 let typed = this.hiddenInput.value;
+
                 if (typed.length > target.length) {
                     typed = typed.slice(0, target.length);
                     this.hiddenInput.value = typed;
                 }
 
                 const now = performance.now();
-                const lastIdx = typed.length - 1;
-                if (lastIdx >= 0 && !this.isComposing) {
-                    if (typed[lastIdx] === target[lastIdx]) {
-                        this.lastKeystrokeTime = now;
-                        this.correctKeystrokes += 1;
-                        this.vitality = Math.min(1.0, this.vitality + 0.016);
-                        if (this.correctKeystrokes >= 5) {
-                            this.spawnOrGrowSprout();
+                const delta = now - this.lastKeystrokeTime;
+                this.lastKeystrokeTime = now;
+
+                if (typed.length > 0) {
+                    const checkLen = this.isComposing ? Math.max(0, typed.length - 1) : typed.length;
+                    let hasError = false;
+                    for (let i = 0; i < checkLen; i++) {
+                        if (typed[i] !== target[i]) {
+                            hasError = true;
+                            break;
                         }
-                    } else {
+                    }
+
+                    if (!hasError && checkLen > 0) {
+                        const paceBonus = delta > 140 ? 0.016 : 0.011;
+                        this.vitality = Math.min(1.0, this.vitality + paceBonus);
+                        this.correctKeystrokes++;
+                        this.spawnOrGrowSprout();
+                    } else if (hasError) {
                         this.errorFlash = 1.0;
                     }
                 }
 
-                this.renderSentenceDisplay(typed);
+                this.renderSentenceChars(typed);
 
                 if (!this.isComposing && typed === target) {
-                    this.completeCurrentSentence();
+                    this.isSentenceDone = true;
+                    this.completedCount++;
+                    this.saveCompletedCount();
+                    this.vitality = Math.min(1.0, this.vitality + 0.07);
+                    this.spawnOrGrowSprout();
+                    this.playBirdChirp(false);
+                    this.showGentleNotice('한 문장이 피어났습니다. 고요한 숨결이 정원을 채웁니다.');
+                    setTimeout(() => {
+                        this.moveSentence(1);
+                    }, 950);
                 }
             }
 
-            completeCurrentSentence() {
-                this.isSentenceDone = true;
-                this.completedCount += 1;
-                this.saveCompletedCount();
-                this.vitality = Math.min(1.0, this.vitality + 0.07);
-                this.mistPulse = 1.0;
-                this.playBirdChirp();
-                this.showGentleNotice('고운 호흡으로 한 문장을 피워냈습니다 🌱');
+            renderSentenceChars(typed) {
+                const quote = this.quotes[this.currentIndex];
+                if (!quote) return;
+                const target = quote.text;
 
-                setTimeout(() => {
-                    this.moveSentence(1);
-                }, 1350);
-            }
+                const lines = target.split('\n');
+                const lineStartIndices = [];
+                let acc = 0;
+                for (let i = 0; i < lines.length; i++) {
+                    lineStartIndices.push(acc);
+                    acc += lines[i].length + 1;
+                }
 
-            moveSentence(step) {
-                const indices = this.getFilteredIndices();
-                if (!indices.length) return;
-
-                if (this.isRandomOrder && indices.length > 1) {
-                    let next = this.currentIndex;
-                    let guard = 0;
-                    while (next === this.currentIndex && guard < 15) {
-                        next = indices[Math.floor(Math.random() * indices.length)];
-                        guard++;
+                let activeLineIdx = 0;
+                for (let i = 0; i < lineStartIndices.length; i++) {
+                    if (typed.length >= lineStartIndices[i]) {
+                        activeLineIdx = i;
                     }
-                    this.currentIndex = next;
-                } else {
-                    const pos = indices.indexOf(this.currentIndex);
-                    const nextPos = pos === -1 ? 0 : (pos + step + indices.length) % indices.length;
-                    this.currentIndex = indices[nextPos];
                 }
-                this.transitionToSentence();
-            }
 
-            transitionToSentence() {
-                this.quoteFadeWrapper.classList.remove('quote-fade-in');
-                this.quoteFadeWrapper.classList.add('quote-fade-out');
-                setTimeout(() => {
-                    this.syncActiveQuote();
-                    this.quoteFadeWrapper.classList.remove('quote-fade-out');
-                    this.quoteFadeWrapper.classList.add('quote-fade-in');
-                }, 260);
+                const startLine = Math.min(activeLineIdx, Math.max(0, lines.length - 2));
+                const endLine = Math.min(lines.length, startLine + 2);
+
+                this.sentenceDisplay.innerHTML = '';
+
+                for (let lineIdx = startLine; lineIdx < endLine; lineIdx++) {
+                    const lineText = lines[lineIdx];
+                    const lineOffset = lineStartIndices[lineIdx];
+                    const pDiv = document.createElement('div');
+                    pDiv.className = 'paragraph-block';
+
+                    for (let j = 0; j < lineText.length; j++) {
+                        const globalIdx = lineOffset + j;
+                        const ch = lineText[j];
+                        const span = document.createElement('span');
+                        span.className = 'char-unit';
+                        span.textContent = ch;
+
+                        if (globalIdx < typed.length) {
+                            const isLastComposing = this.isComposing && globalIdx === typed.length - 1;
+                            if (isLastComposing) {
+                                span.classList.add('char-composing');
+                            } else if (typed[globalIdx] === ch) {
+                                span.classList.add('char-correct');
+                            } else {
+                                span.classList.add('char-error');
+                            }
+                        } else {
+                            span.classList.add('char-pending');
+                            if (globalIdx === typed.length) {
+                                span.classList.add('char-cursor');
+                            }
+                        }
+                        pDiv.appendChild(span);
+                    }
+
+                    if (lineIdx < lines.length - 1) {
+                        const nlIdx = lineOffset + lineText.length;
+                        const nlSpan = document.createElement('span');
+                        nlSpan.className = 'newline-marker';
+                        nlSpan.textContent = '↵';
+                        if (nlIdx < typed.length) {
+                            nlSpan.classList.add('char-correct');
+                        } else if (nlIdx === typed.length) {
+                            nlSpan.classList.add('char-cursor');
+                        }
+                        pDiv.appendChild(nlSpan);
+                    }
+
+                    this.sentenceDisplay.appendChild(pDiv);
+                }
             }
 
             showGentleNotice(msg) {
                 this.gentleNotice.textContent = msg;
                 this.gentleNotice.style.opacity = '1';
-            }
-
-            hideGentleNotice() {
-                this.gentleNotice.style.opacity = '0';
+                clearTimeout(this.noticeTimer);
+                this.noticeTimer = setTimeout(() => {
+                    this.gentleNotice.style.opacity = '0';
+                }, 2600);
             }
 
             showToast(msg) {
@@ -894,155 +966,306 @@
                 clearTimeout(this.toastTimer);
                 this.toastTimer = setTimeout(() => {
                     this.zenToast.classList.remove('show');
-                }, 2600);
+                }, 2200);
             }
 
             startBreathCycle() {
-                const phrases = [
-                    '숨을 고르며 천천히 새싹을 틔워보세요...',
-                    '들이마시고... 내쉬며 한 글자씩 마음을 내려놓습니다...',
-                    '서두르지 않아도 괜찮습니다. 정원은 당신의 속도로 자랍니다...'
-                ];
                 let idx = 0;
-                const el = document.getElementById('breathGuideText');
-                this.breathTimer = setInterval(() => {
-                    idx = (idx + 1) % phrases.length;
-                    if (el) el.textContent = phrases[idx];
+                setInterval(() => {
+                    idx = (idx + 1) % this.breathMessages.length;
+                    this.breathGuideText.textContent = this.breathMessages[idx];
                 }, 12000);
             }
 
-            // ================= Web Audio API 자연 사운드 =================
             initAudio() {
                 if (!this.soundEnabled) return;
                 if (!this.audioCtx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioCtx) return;
-                    this.audioCtx = new AudioCtx();
-                    this.masterGain = this.audioCtx.createGain();
-                    this.masterGain.gain.value = 0.25;
-                    this.masterGain.connect(this.audioCtx.destination);
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return;
+                    this.audioCtx = new AudioContextClass();
 
-                    // 핑크 노이즈 기반 바람·빗소리 생성기
-                    const bufferSize = this.audioCtx.sampleRate * 2;
+                    const bufferSize = this.audioCtx.sampleRate * 4;
                     const noiseBuffer = this.audioCtx.createBuffer(1, bufferSize, this.audioCtx.sampleRate);
                     const output = noiseBuffer.getChannelData(0);
-                    let b0 = 0, b1 = 0, b2 = 0;
+                    let lastOut = 0.0;
                     for (let i = 0; i < bufferSize; i++) {
                         const white = Math.random() * 2 - 1;
-                        b0 = 0.99765 * b0 + white * 0.099046;
-                        b1 = 0.96300 * b1 + white * 0.2965164;
-                        b2 = 0.57000 * b2 + white * 1.0526913;
-                        output[i] = (b0 + b1 + b2 + white * 0.1848) * 0.08;
+                        output[i] = (lastOut + 0.04 * white) / 1.04;
+                        lastOut = output[i];
+                        output[i] *= 2.8;
                     }
 
-                    const windSrc = this.audioCtx.createBufferSource();
-                    windSrc.buffer = noiseBuffer;
-                    windSrc.loop = true;
-                    const windFilter = this.audioCtx.createBiquadFilter();
-                    windFilter.type = 'bandpass';
-                    windFilter.frequency.value = 340;
-                    windFilter.Q.value = 1.4;
+                    // 1. 산들바람 & 빗소리 노이즈 채널
+                    const windNoise = this.audioCtx.createBufferSource();
+                    windNoise.buffer = noiseBuffer;
+                    windNoise.loop = true;
+
+                    const filter = this.audioCtx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.value = 340;
+
                     this.windGain = this.audioCtx.createGain();
-                    this.windGain.gain.value = 0;
-                    windSrc.connect(windFilter);
-                    windFilter.connect(this.windGain);
-                    this.windGain.connect(this.masterGain);
-                    windSrc.start();
+                    this.windGain.gain.value = 0.0;
 
-                    const rainSrc = this.audioCtx.createBufferSource();
-                    rainSrc.buffer = noiseBuffer;
-                    rainSrc.loop = true;
-                    const rainFilter = this.audioCtx.createBiquadFilter();
-                    rainFilter.type = 'highpass';
-                    rainFilter.frequency.value = 950;
-                    this.rainGain = this.audioCtx.createGain();
-                    this.rainGain.gain.value = 0;
-                    rainSrc.connect(rainFilter);
-                    rainFilter.connect(this.rainGain);
-                    this.rainGain.connect(this.masterGain);
-                    rainSrc.start();
+                    windNoise.connect(filter);
+                    filter.connect(this.windGain);
+                    this.windGain.connect(this.audioCtx.destination);
+                    windNoise.start();
+
+                    // 2. 잔잔한 해안 파도 소리 채널 (밀려왔다 쓸려나가는 파도 주파수·음량 변조)
+                    const waveNoise = this.audioCtx.createBufferSource();
+                    waveNoise.buffer = noiseBuffer;
+                    waveNoise.loop = true;
+
+                    this.waveFilter = this.audioCtx.createBiquadFilter();
+                    this.waveFilter.type = 'lowpass';
+                    this.waveFilter.frequency.value = 260;
+
+                    this.waveGain = this.audioCtx.createGain();
+                    this.waveGain.gain.value = 0.032;
+
+                    waveNoise.connect(this.waveFilter);
+                    this.waveFilter.connect(this.waveGain);
+                    this.waveGain.connect(this.audioCtx.destination);
+                    waveNoise.start();
                 }
-
                 if (this.audioCtx.state === 'suspended') {
                     this.audioCtx.resume();
-                }
-                if (this.masterGain) {
-                    this.masterGain.gain.setTargetAtTime(0.25, this.audioCtx.currentTime, 0.2);
                 }
             }
 
             playBirdChirp(manual = false) {
                 if (!this.soundEnabled || !this.audioCtx) return;
-                const now = this.audioCtx.currentTime;
-                const notes = manual
-                    ? [2100, 2650, 2350, 3100]
-                    : [1950, 2480, 2850];
-                notes.forEach((freq, idx) => {
+                const now = performance.now();
+                if (!manual && now - this.lastBirdChirpTime < 2200) return;
+                this.lastBirdChirpTime = now;
+
+                const t = this.audioCtx.currentTime;
+                const notes = [1950 + Math.random() * 450, 2400 + Math.random() * 550, 2150 + Math.random() * 400];
+
+                notes.forEach((freq, i) => {
                     const osc = this.audioCtx.createOscillator();
                     const gain = this.audioCtx.createGain();
                     osc.type = 'sine';
-                    const t = now + idx * 0.13;
-                    osc.frequency.setValueAtTime(freq, t);
-                    osc.frequency.exponentialRampToValueAtTime(freq * 1.24, t + 0.06);
-                    osc.frequency.exponentialRampToValueAtTime(freq * 0.92, t + 0.12);
-                    gain.gain.setValueAtTime(0.0001, t);
-                    gain.gain.linearRampToValueAtTime(0.12, t + 0.025);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.125);
+                    const start = t + i * 0.11;
+                    osc.frequency.setValueAtTime(freq, start);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 1.24, start + 0.06);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 0.92, start + 0.11);
+
+                    gain.gain.setValueAtTime(0.0001, start);
+                    gain.gain.exponentialRampToValueAtTime(0.035, start + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.11);
+
                     osc.connect(gain);
-                    gain.connect(this.masterGain);
-                    osc.start(t);
-                    osc.stop(t + 0.13);
+                    gain.connect(this.audioCtx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.12);
                 });
             }
 
-            // ================= 정원 생태계 Canvas 시뮬레이션 =================
+            initCanvas() {
+                this.resizeCanvas();
+            }
+
             resizeCanvas() {
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const dpr = window.devicePixelRatio || 1;
                 this.width = window.innerWidth;
                 this.height = window.innerHeight;
                 this.canvas.width = this.width * dpr;
                 this.canvas.height = this.height * dpr;
                 this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                this.groundY = this.height * 0.62;
             }
 
             initWorldEntities() {
+                this.stars = [];
                 for (let i = 0; i < 65; i++) {
                     this.stars.push({
                         x: Math.random(),
-                        y: Math.random() * 0.48,
+                        y: Math.random() * 0.45,
                         r: 0.7 + Math.random() * 1.5,
+                        twinkle: Math.random() * Math.PI * 2
+                    });
+                }
+
+                this.clouds = [];
+                for (let i = 0; i < 4; i++) {
+                    this.clouds.push({
+                        x: Math.random() * this.width,
+                        y: this.height * (0.14 + Math.random() * 0.18),
+                        speed: 8 + Math.random() * 10,
+                        scale: 0.8 + Math.random() * 0.65
+                    });
+                }
+
+                // 바다 위 멀리 수평선 가까이 떠가는 돛단배 2~3척 랜덤 배치
+                this.sailboats = [];
+                const boatCount = 2 + Math.floor(Math.random() * 2); // 2~3척
+                for (let i = 0; i < boatCount; i++) {
+                    const depthRatio = 0.08 + Math.random() * 0.16; // 수평선 가까이 배치
+                    this.sailboats.push({
+                        x: this.width * (0.14 + (i / boatCount) * 0.56 + Math.random() * 0.08),
+                        depthRatio,
+                        dir: i % 2 === 0 ? 1 : -1,
+                        speed: 3.5 + Math.random() * 3.0,
+                        scale: 0.52 + depthRatio * 1.35,
+                        bobPhase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                this.birdFlock = null;
+                this.birdFlockTimer = 6.0;
+
+                // 실제 렌더링되는 산책길과 100% 동일한 좌표계로 길 영역(중심 X, 반폭)을 역산
+                const getPathMetrics = (yRatioOfSpan) => {
+                    const clampedPersp = Math.max(0, Math.min(1, yRatioOfSpan));
+                    const tPath = Math.pow(clampedPersp, 1 / 1.28);
+                    const centerX = 0.50 + Math.sin(tPath * Math.PI * 1.35) * (0.14 * (1 - tPath * 0.45));
+                    const halfW = 0.009 + Math.pow(tPath, 1.45) * 0.088;
+                    return { tPath, centerX, halfW };
+                };
+
+                // renderEcosystem 기준: pathStartY = gy - 11, pathEndY = h * 0.86, gy = h * 0.63
+                const estSpanRatio = Math.max(0.15, 0.23 + 11 / Math.max(400, this.height));
+
+                // 정원 내 크고 작은 돌/바위 5~7개 랜덤 배치 (산책길 침범 제외)
+                this.gardenRocks = [];
+                const rockCount = 5 + Math.floor(Math.random() * 3); // 5, 6, 7개 랜덤
+                for (let i = 0; i < rockCount; i++) {
+                    const yOffset = 6 + Math.random() * 68;
+                    const yRatioOfSpan = (yOffset + 11) / (this.height * estSpanRatio);
+                    const { tPath, centerX, halfW } = getPathMetrics(yRatioOfSpan);
+
+                    const side = i % 2 === 0 ? -1 : 1;
+                    const xRatio = Math.max(0.05, Math.min(0.95, centerX + side * (halfW * 1.35 + 0.04 + Math.random() * 0.26)));
+                    const perspScale = 0.55 + Math.pow(tPath, 0.8) * 0.65;
+                    const sizeFactor = (0.65 + Math.random() * 0.95) * perspScale;
+
+                    this.gardenRocks.push({
+                        xRatio,
+                        yOffset,
+                        rx: (12 + Math.random() * 14) * sizeFactor,
+                        ry: (7 + Math.random() * 8) * sizeFactor,
+                        skew: (Math.random() - 0.5) * 0.28,
+                        toneOffset: Math.floor((Math.random() - 0.5) * 24),
+                        hasCompanion: Math.random() < 0.65
+                    });
+                }
+                // 위쪽(먼 곳) 바위부터 먼저 그려 자연스러운 앞뒤 겹침 순서 유지
+                this.gardenRocks.sort((a, b) => a.yOffset - b.yOffset);
+
+                // 척박한 땅 표현용 메마른 땅 틈 & 작은 자갈 생성
+                this.soilCracks = [];
+                for (let i = 0; i < 22; i++) {
+                    const yOffset = 8 + Math.random() * 68;
+                    const yRatioOfSpan = (yOffset + 11) / (this.height * estSpanRatio);
+                    const { centerX, halfW } = getPathMetrics(yRatioOfSpan);
+                    let xRatio = 0.04 + Math.random() * 0.92;
+                    if (Math.abs(xRatio - centerX) < halfW * 1.15) {
+                        const side = xRatio < centerX ? -1 : 1;
+                        xRatio = Math.max(0.04, Math.min(0.96, centerX + side * (halfW * 1.25 + Math.random() * 0.25)));
+                    }
+                    const branches = [];
+                    const segCount = 3 + Math.floor(Math.random() * 3);
+                    let cx = 0, cy = 0;
+                    for (let s = 0; s < segCount; s++) {
+                        cx += (Math.random() - 0.5) * 22;
+                        cy += 4 + Math.random() * 8;
+                        branches.push({ x: cx, y: cy });
+                    }
+                    this.soilCracks.push({ xRatio, yOffset, branches });
+                }
+
+                this.pebbles = [];
+                for (let i = 0; i < 34; i++) {
+                    const yOffset = 6 + Math.random() * 72;
+                    const yRatioOfSpan = (yOffset + 11) / (this.height * estSpanRatio);
+                    const { centerX, halfW } = getPathMetrics(yRatioOfSpan);
+                    let xRatio = 0.03 + Math.random() * 0.94;
+                    if (Math.abs(xRatio - centerX) < halfW * 1.1) {
+                        const side = xRatio < centerX ? -1 : 1;
+                        xRatio = Math.max(0.03, Math.min(0.97, centerX + side * (halfW * 1.15 + Math.random() * 0.3)));
+                    }
+                    this.pebbles.push({
+                        xRatio,
+                        yOffset,
+                        r: 1.5 + Math.random() * 2.5
+                    });
+                }
+
+                this.grassBlades = [];
+                let roadGrassCount = 0;
+                for (let i = 0; i < 95; i++) {
+                    const yOffset = 2 + Math.random() * 72;
+                    const yRatioOfSpan = (yOffset + 11) / (this.height * estSpanRatio);
+                    const { centerX, halfW } = getPathMetrics(yRatioOfSpan);
+
+                    let xRatio = 0.03 + Math.random() * 0.94;
+                    let onRoad = false;
+
+                    // 길 위에는 최대 2포기의 아주 작은 들풀만 허용하고 나머지는 모두 길 바깥으로 배치
+                    if (Math.abs(xRatio - centerX) < halfW * 1.12) {
+                        if (roadGrassCount < 2 && Math.random() < 0.04) {
+                            roadGrassCount++;
+                            onRoad = true;
+                            const innerEdge = (Math.random() < 0.5 ? -1 : 1) * halfW * (0.65 + Math.random() * 0.25);
+                            xRatio = centerX + innerEdge;
+                        } else {
+                            const side = xRatio < centerX ? -1 : 1;
+                            xRatio = Math.max(0.03, Math.min(0.97, centerX + side * (halfW * 1.18 + Math.random() * 0.28)));
+                        }
+                    }
+
+                    this.grassBlades.push({
+                        xRatio,
+                        yOffset,
+                        h: onRoad ? (4 + Math.random() * 4) : (12 + Math.random() * 18),
                         phase: Math.random() * Math.PI * 2
                     });
                 }
 
-                for (let i = 0; i < 5; i++) {
-                    this.clouds.push({
-                        x: Math.random() * this.width,
-                        y: this.height * (0.1 + Math.random() * 0.18),
-                        scale: 0.75 + Math.random() * 0.65,
-                        speed: 5 + Math.random() * 7
+                const flowerPalette = ['#F48FB1', '#FFE082', '#CE93D8', '#FFAB91', '#90CAF9'];
+                this.sprouts = [];
+                for (let i = 0; i < 30; i++) {
+                    const tPath = i / 29;
+                    const side = i % 2 === 0 ? -1 : 1;
+                    const perspY = Math.pow(tPath, 1.28);
+                    const pathCenterX = 0.50 + Math.sin(tPath * Math.PI * 1.35) * (0.14 * (1 - tPath * 0.45));
+                    const roadHalfWidth = 0.009 + Math.pow(tPath, 1.45) * 0.088;
+                    // 길 경계선 바깥쪽(1.18배 이상)에만 새싹과 꽃을 심어 길 침범을 원천 차단
+                    const borderMargin = roadHalfWidth * 1.18 + 0.008 + Math.random() * 0.042;
+                    const perspectiveScale = 0.48 + Math.pow(tPath, 0.85) * 0.82;
+                    const yOffset = Math.max(2, perspY * (this.height * estSpanRatio) - 11);
+
+                    this.sprouts.push({
+                        xRatio: Math.max(0.04, Math.min(0.96, pathCenterX + side * borderMargin)),
+                        yOffset,
+                        maxHeight: (22 + Math.random() * 16) * perspectiveScale,
+                        growth: 0,
+                        swayPhase: Math.random() * Math.PI * 2,
+                        hasFlower: i % 2 === 0 || i % 3 === 0,
+                        flowerColor: flowerPalette[i % flowerPalette.length]
                     });
                 }
 
-                for (let i = 0; i < 18; i++) {
-                    this.soilCracks.push({
-                        x: 0.05 + Math.random() * 0.9,
-                        yOffset: 10 + Math.random() * 75,
-                        len: 22 + Math.random() * 38,
-                        angle: (Math.random() - 0.5) * 0.5
+                this.rabbits = [
+                    { x: this.width * 0.28, dir: 1, hopPhase: 0, alpha: 0 },
+                    { x: this.width * 0.72, dir: -1, hopPhase: 1.8, alpha: 0 }
+                ];
+
+                const butterflyColors = ['#FFD54F', '#F48FB1', '#81D4FA', '#CE93D8'];
+                this.butterflies = [];
+                for (let i = 0; i < 6; i++) {
+                    this.butterflies.push({
+                        x: this.width * (0.15 + Math.random() * 0.7),
+                        y: this.height * (0.44 + Math.random() * 0.16),
+                        vx: (Math.random() - 0.5) * 28,
+                        vy: (Math.random() - 0.5) * 14,
+                        phase: Math.random() * Math.PI * 2,
+                        color: butterflyColors[i % butterflyColors.length]
                     });
                 }
 
-                for (let i = 0; i < 24; i++) {
-                    this.pebbles.push({
-                        x: 0.04 + Math.random() * 0.92,
-                        yOffset: 6 + Math.random() * 80,
-                        rx: 3 + Math.random() * 5,
-                        ry: 2 + Math.random() * 3
-                    });
-                }
-
+                this.windRibbons = [];
                 for (let i = 0; i < 10; i++) {
                     this.windRibbons.push({
                         x: Math.random() * this.width,
@@ -1055,78 +1278,36 @@
             }
 
             spawnOrGrowSprout() {
-                if (this.sprouts.length < 42 && (this.sprouts.length === 0 || Math.random() < 0.45)) {
-                    const colors = ['#E88D9C', '#F2C96B', '#9CC5E8', '#D8A7E8', '#F49E72'];
-                    this.sprouts.push({
-                        xRatio: 0.08 + Math.random() * 0.84,
-                        yOffset: -2 + Math.random() * 18,
-                        maxHeight: 28 + Math.random() * 44,
-                        growth: 0.08,
-                        swayPhase: Math.random() * Math.PI * 2,
-                        flowerColor: colors[Math.floor(Math.random() * colors.length)],
-                        hasFlower: Math.random() > 0.25
-                    });
-                } else if (this.sprouts.length > 0) {
-                    const target = this.sprouts[Math.floor(Math.random() * this.sprouts.length)];
-                    target.growth = Math.min(1.0, target.growth + 0.14);
+                const targetCount = Math.ceil(this.vitality * this.sprouts.length);
+                for (let i = 0; i < this.sprouts.length; i++) {
+                    if (i < targetCount) {
+                        this.sprouts[i].growth = Math.min(1, this.sprouts[i].growth + 0.14);
+                    }
                 }
             }
 
-            startEcosystemLoop() {
-                let lastTime = performance.now();
-                const loop = (now) => {
-                    const dt = Math.min(0.05, (now - lastTime) / 1000);
-                    lastTime = now;
-                    this.updateEcosystem(dt, now);
-                    this.renderEcosystem(now);
-                    requestAnimationFrame(loop);
-                };
-                requestAnimationFrame(loop);
-            }
-
-            updateEcosystem(dt, now) {
-                // 60초 주기 낮·밤 자동 순환 (여명 0.24 시작)
+            updateSimulation(dt, now) {
                 this.dayPhase = (this.dayPhase + dt / this.dayCycleDuration) % 1.0;
-                const isNight = this.dayPhase > 0.72 || this.dayPhase < 0.14;
-                if (isNight !== this.isNightTheme) {
-                    this.isNightTheme = isNight;
-                    document.body.setAttribute('data-theme', isNight ? 'dark' : 'light');
+                const shouldBeNight = this.dayPhase >= 0.72 || this.dayPhase < 0.16;
+                if (shouldBeNight !== this.isNightTheme) {
+                    this.isNightTheme = shouldBeNight;
+                    document.body.setAttribute('data-theme', shouldBeNight ? 'dark' : 'light');
                 }
 
-                // 타이핑 정지 시 생명력 서서히 감소
                 const idleSec = (now - this.lastKeystrokeTime) / 1000;
                 if (idleSec > 3.5 && this.vitality > 0) {
                     this.vitality = Math.max(0, this.vitality - 0.0048 * dt);
-                    if (this.vitality <= 0.01) {
-                        this.correctKeystrokes = 0;
-                    }
                 }
 
-                // 생명력에 따른 식물 성장/쇠퇴 동기화
-                const targetSproutCount = this.vitality < 0.04 ? 0 : Math.floor(this.vitality * 42);
-                while (this.sprouts.length > targetSproutCount) {
-                    this.sprouts.pop();
-                }
-                this.sprouts.forEach(s => {
-                    const desired = Math.min(1.0, this.vitality * 1.25);
-                    s.growth += (desired - s.growth) * Math.min(1, dt * 1.8);
+                const activeSprouts = Math.floor(this.vitality * this.sprouts.length);
+                this.sprouts.forEach((s, idx) => {
+                    if (idx < activeSprouts) {
+                        s.growth = Math.min(1, s.growth + dt * 0.25);
+                    } else {
+                        s.growth = Math.max(0, s.growth - dt * 0.12);
+                    }
                 });
 
-                // 잔디 밀도 조절
-                const desiredGrass = this.vitality < 0.05 ? 0 : Math.floor(this.vitality * 110);
-                while (this.grassBlades.length < desiredGrass) {
-                    this.grassBlades.push({
-                        xRatio: 0.03 + Math.random() * 0.94,
-                        yOffset: -2 + Math.random() * 24,
-                        h: 8 + Math.random() * 14,
-                        phase: Math.random() * Math.PI * 2
-                    });
-                }
-                while (this.grassBlades.length > desiredGrass) {
-                    this.grassBlades.pop();
-                }
-
-                // 4단계(60%+) 가랑비 및 동물(토끼, 땅벌레)
                 if (this.vitality >= 0.60) {
                     this.drizzleTimer -= dt;
                     if (this.drizzleTimer <= 0) {
@@ -1137,100 +1318,128 @@
                     this.drizzleActive = false;
                 }
 
-                // 주기적 비바람(스콜)
                 this.squallTimer -= dt;
                 if (this.squallTimer <= 0) {
                     this.squallActive = !this.squallActive;
-                    this.squallTimer = this.squallActive ? 4.5 : 150.0;
-                    if (this.squallActive) {
-                        this.vitality = Math.min(1.0, this.vitality + 0.05);
+                    this.squallTimer = this.squallActive ? 4.0 : 150.0;
+                }
+                if (this.squallActive) {
+                    this.vitality = Math.min(1.0, this.vitality + 0.015 * dt);
+                }
+
+                // 2~3분(120~180초) 주기로 3~5마리의 철새 떼가 편대를 지어 날아감
+                if (!this.birdFlock) {
+                    this.birdFlockTimer -= dt;
+                    if (this.birdFlockTimer <= 0) {
+                        const dir = Math.random() < 0.5 ? 1 : -1;
+                        const count = 3 + Math.floor(Math.random() * 3); // 3~5마리
+                        const birds = [];
+                        for (let b = 0; b < count; b++) {
+                            const rank = Math.ceil(b / 2);
+                            const side = b === 0 ? 0 : (b % 2 === 1 ? -1 : 1);
+                            birds.push({
+                                dx: -rank * (18 + Math.random() * 6) * dir,
+                                dy: side * rank * (10 + Math.random() * 4),
+                                flapPhase: b * 0.85 + Math.random() * 0.4,
+                                scale: 0.82 + (1 - rank * 0.08) * 0.28
+                            });
+                        }
+                        this.birdFlock = {
+                            x: dir === 1 ? -70 : this.width + 70,
+                            y: this.height * (0.13 + Math.random() * 0.14),
+                            dir,
+                            speed: 52 + Math.random() * 16,
+                            glidePhase: Math.random() * Math.PI * 2,
+                            birds
+                        };
+                        this.birdFlockTimer = 120 + Math.random() * 60; // 2~3분 후 다음 철새 무리
+                    }
+                } else {
+                    this.birdFlock.x += this.birdFlock.dir * this.birdFlock.speed * dt;
+                    this.birdFlock.glidePhase += dt * 1.4;
+                    this.birdFlock.birds.forEach(bd => {
+                        bd.flapPhase += dt * 6.2;
+                    });
+                    if ((this.birdFlock.dir === 1 && this.birdFlock.x > this.width + 130) ||
+                        (this.birdFlock.dir === -1 && this.birdFlock.x < -130)) {
+                        this.birdFlock = null;
                     }
                 }
 
-                this.drizzleBadge.classList.toggle('hidden', !this.drizzleActive);
-                this.squallBadge.classList.toggle('hidden', !this.squallActive);
-
-                const raining = this.drizzleActive || this.squallActive;
-                if (raining) {
-                    const spawnRate = this.squallActive ? 8 : 3;
-                    for (let i = 0; i < spawnRate; i++) {
+                const isRaining = this.drizzleActive || this.squallActive;
+                if (isRaining) {
+                    const spawnCount = this.squallActive ? 6 : 2;
+                    for (let i = 0; i < spawnCount; i++) {
                         this.rainDrops.push({
-                            x: Math.random() * (this.width + 120) - 60,
+                            x: Math.random() * this.width,
                             y: -15,
-                            vy: this.squallActive ? 680 : 420,
-                            vx: this.squallActive ? -130 : -35,
-                            len: this.squallActive ? 20 : 13
+                            vx: this.squallActive ? -95 : -18,
+                            vy: this.squallActive ? 540 : 340,
+                            len: this.squallActive ? 18 : 11
                         });
                     }
                 }
 
+                const gy = this.height * 0.63;
                 for (let i = this.rainDrops.length - 1; i >= 0; i--) {
                     const d = this.rainDrops[i];
                     d.x += d.vx * dt;
                     d.y += d.vy * dt;
-                    if (d.y >= this.groundY + Math.random() * 20) {
-                        this.ripples.push({ x: d.x, y: d.y, r: 1, alpha: 0.55 });
+                    if (d.y >= gy + 10) {
+                        if (Math.random() < 0.35) {
+                            this.ripples.push({ x: d.x, y: gy + 10 + Math.random() * 24, r: 1, alpha: 0.85 });
+                        }
                         this.rainDrops.splice(i, 1);
                     }
                 }
 
                 for (let i = this.ripples.length - 1; i >= 0; i--) {
                     const rp = this.ripples[i];
-                    rp.r += 24 * dt;
-                    rp.alpha -= 0.7 * dt;
+                    rp.r += 18 * dt;
+                    rp.alpha -= 0.9 * dt;
                     if (rp.alpha <= 0) this.ripples.splice(i, 1);
                 }
 
-                // 4단계+ 토끼 및 땅벌레
-                const desiredRabbits = this.vitality >= 0.60 ? (this.vitality >= 0.82 ? 2 : 1) : 0;
-                while (this.rabbits.length < desiredRabbits) {
-                    this.rabbits.push({
-                        x: this.width * (0.2 + Math.random() * 0.6),
-                        dir: Math.random() > 0.5 ? 1 : -1,
-                        hopPhase: Math.random() * Math.PI * 2,
-                        alpha: 0
-                    });
-                }
-                while (this.rabbits.length > desiredRabbits) {
-                    this.rabbits.pop();
-                }
                 this.rabbits.forEach(rb => {
-                    rb.alpha = Math.min(1, rb.alpha + dt * 0.8);
-                    rb.hopPhase += dt * 3.2;
-                    rb.x += rb.dir * 18 * dt;
-                    if (rb.x < this.width * 0.1) rb.dir = 1;
-                    if (rb.x > this.width * 0.9) rb.dir = -1;
+                    const targetAlpha = this.vitality >= 0.60 ? 1 : 0;
+                    rb.alpha += (targetAlpha - rb.alpha) * Math.min(1, dt * 2);
+                    if (rb.alpha > 0.05) {
+                        rb.hopPhase += dt * 4.2;
+                        rb.x += rb.dir * 22 * dt;
+                        if (rb.x > this.width * 0.85) rb.dir = -1;
+                        if (rb.x < this.width * 0.15) rb.dir = 1;
+                    }
                 });
 
-                // 5단계(82%+) 나비와 꿀벌
-                const desiredButterflies = this.vitality >= 0.82 ? 4 : 0;
-                while (this.butterflies.length < desiredButterflies) {
-                    this.butterflies.push({
-                        x: this.width * (0.15 + Math.random() * 0.7),
-                        y: this.groundY - 40 - Math.random() * 85,
-                        phase: Math.random() * Math.PI * 2,
-                        color: Math.random() > 0.5 ? '#F7D060' : '#F4A4C0'
+                if (this.vitality >= 0.82) {
+                    this.butterflies.forEach(bf => {
+                        bf.phase += dt * 3.5;
+                        bf.x += (bf.vx + Math.sin(bf.phase) * 18) * dt;
+                        bf.y += (bf.vy + Math.cos(bf.phase * 1.3) * 12) * dt;
+                        if (bf.x < this.width * 0.1) bf.vx = Math.abs(bf.vx);
+                        if (bf.x > this.width * 0.9) bf.vx = -Math.abs(bf.vx);
+                        if (bf.y < this.height * 0.36) bf.vy = Math.abs(bf.vy);
+                        if (bf.y > gy - 12) bf.vy = -Math.abs(bf.vy);
                     });
                 }
-                while (this.butterflies.length > desiredButterflies) {
-                    this.butterflies.pop();
-                }
-                this.butterflies.forEach(bf => {
-                    bf.phase += dt * 4.5;
-                    bf.x += Math.cos(bf.phase * 0.35) * 24 * dt;
-                    bf.y += Math.sin(bf.phase * 0.8) * 14 * dt;
-                });
 
-                // 오디오 게인 부드럽게 조절
-                if (this.soundEnabled && this.audioCtx) {
-                    const t = this.audioCtx.currentTime;
-                    if (this.windGain) {
-                        const targetWind = this.vitality >= 0.38 ? (this.squallActive ? 0.35 : 0.12) : 0;
-                        this.windGain.gain.setTargetAtTime(targetWind, t, 0.5);
-                    }
-                    if (this.rainGain) {
-                        const targetRain = raining ? (this.squallActive ? 0.42 : 0.16) : 0;
-                        this.rainGain.gain.setTargetAtTime(targetRain, t, 0.4);
+                if (this.windGain && this.audioCtx) {
+                    const targetWind = this.soundEnabled && (this.vitality >= 0.38 || isRaining)
+                        ? (this.squallActive ? 0.045 : 0.015)
+                        : 0.0;
+                    this.windGain.gain.setTargetAtTime(targetWind, this.audioCtx.currentTime, 0.4);
+                }
+
+                // 잔잔한 파도 소리 연속 파동(약 7.5초 주기로 밀려오고 빠지는 소리)
+                if (this.waveGain && this.waveFilter && this.audioCtx) {
+                    if (this.soundEnabled) {
+                        const waveCycle = 0.5 - 0.5 * Math.cos((now / 1000) * 0.85);
+                        const targetWaveGain = 0.016 + Math.pow(waveCycle, 1.6) * 0.036;
+                        const targetWaveFreq = 180 + Math.pow(waveCycle, 1.4) * 260;
+                        this.waveGain.gain.setTargetAtTime(targetWaveGain, this.audioCtx.currentTime, 0.25);
+                        this.waveFilter.frequency.setTargetAtTime(targetWaveFreq, this.audioCtx.currentTime, 0.25);
+                    } else {
+                        this.waveGain.gain.setTargetAtTime(0.0, this.audioCtx.currentTime, 0.25);
                     }
                 }
 
@@ -1240,156 +1449,410 @@
             updateStageBadge() {
                 const pct = Math.round(this.vitality * 100);
                 this.vitalityPercent.textContent = `(${pct}%)`;
-                if (pct <= 15) {
-                    this.stageEmoji.textContent = '🏜️';
-                    this.stageLabelText.textContent = '1단계: 척박한 땅';
-                } else if (pct <= 37) {
-                    this.stageEmoji.textContent = '🌱';
-                    this.stageLabelText.textContent = '2단계: 따스한 햇살';
-                } else if (pct <= 59) {
-                    this.stageEmoji.textContent = '🍃';
-                    this.stageLabelText.textContent = '3단계: 산들바람';
-                } else if (pct <= 81) {
-                    this.stageEmoji.textContent = '🌦️';
-                    this.stageLabelText.textContent = '4단계: 촉촉한 단비';
-                } else {
-                    this.stageEmoji.textContent = '🌸';
-                    this.stageLabelText.textContent = '5단계: 꽃피는 정원';
+
+                let emoji = '🏜️';
+                let label = '1단계: 척박한 땅';
+                if (pct >= 82) {
+                    emoji = '🌸';
+                    label = '5단계: 꽃피는 정원';
+                } else if (pct >= 60) {
+                    emoji = '🌦️';
+                    label = '4단계: 촉촉한 단비';
+                } else if (pct >= 38) {
+                    emoji = '🍃';
+                    label = '3단계: 산들바람';
+                } else if (pct >= 16) {
+                    emoji = '🌱';
+                    label = '2단계: 따스한 햇살';
                 }
+
+                this.stageEmoji.textContent = emoji;
+                this.stageLabelText.textContent = label;
+                this.drizzleBadge.classList.toggle('hidden', !this.drizzleActive);
+                this.squallBadge.classList.toggle('hidden', !this.squallActive);
             }
 
-            renderEcosystem(now) {
+            animate(now) {
+                const dt = Math.min(0.1, (now - this.lastFrameTime) / 1000);
+                this.lastFrameTime = now;
+                this.updateSimulation(dt, now);
+                this.renderEcosystem(now / 1000);
+                requestAnimationFrame((ts) => this.animate(ts));
+            }
+
+            renderEcosystem(t) {
                 const ctx = this.ctx;
                 const w = this.width;
                 const h = this.height;
-                const gy = this.groundY;
-                const t = now / 1000;
+                const gy = h * 0.63;
+                const gardenTopY = gy - 8;
+                const seaHorizonY = gy - 115;
+                const seaBottomY = gy + 24;
+                const v = this.vitality;
 
-                // 1. 하늘 그라데이션 (여명 -> 청명한 하늘 -> 황혼 -> 밤)
-                const skyGrad = ctx.createLinearGradient(0, 0, 0, gy);
+                ctx.clearRect(0, 0, w, h);
+
+                // 1. 하늘 그라데이션
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, seaHorizonY + 10);
                 if (this.isNightTheme) {
-                    skyGrad.addColorStop(0, '#0B111E');
-                    skyGrad.addColorStop(1, '#1B283C');
-                } else if (this.dayPhase < 0.30) {
-                    skyGrad.addColorStop(0, '#78A8D8');
-                    skyGrad.addColorStop(0.65, '#C8DFEC');
-                    skyGrad.addColorStop(1, '#F3DFC8');
+                    skyGrad.addColorStop(0, '#0B101B');
+                    skyGrad.addColorStop(1, '#192436');
+                } else if (this.dayPhase < 0.25) {
+                    skyGrad.addColorStop(0, '#6B8EB5');
+                    skyGrad.addColorStop(0.55, '#E8C5A8');
+                    skyGrad.addColorStop(1, '#F7E7CE');
                 } else if (this.dayPhase > 0.62) {
-                    skyGrad.addColorStop(0, '#4A6FA5');
-                    skyGrad.addColorStop(0.6, '#E29578');
-                    skyGrad.addColorStop(1, '#F7D098');
+                    skyGrad.addColorStop(0, '#4E6B94');
+                    skyGrad.addColorStop(0.55, '#E39A7B');
+                    skyGrad.addColorStop(1, '#F6D1A6');
                 } else {
-                    skyGrad.addColorStop(0, '#58A6E8');
-                    skyGrad.addColorStop(0.7, '#9CD0F5');
-                    skyGrad.addColorStop(1, '#DCEFFA');
+                    skyGrad.addColorStop(0, '#5AA9E6');
+                    skyGrad.addColorStop(0.65, '#9BD1F2');
+                    skyGrad.addColorStop(1, '#E6F2F8');
                 }
                 ctx.fillStyle = skyGrad;
-                ctx.fillRect(0, 0, w, gy + 20);
+                ctx.fillRect(0, 0, w, seaHorizonY + 12);
 
-                // 별 또는 태양 (동시에 뜨지 않음)
                 if (this.isNightTheme) {
                     this.stars.forEach(st => {
-                        const twinkle = 0.4 + 0.6 * Math.sin(t * 2 + st.phase);
-                        ctx.fillStyle = `rgba(255, 252, 235, ${twinkle})`;
+                        const alpha = 0.35 + 0.55 * Math.abs(Math.sin(t * 1.4 + st.twinkle));
+                        ctx.fillStyle = `rgba(255, 250, 235, ${alpha})`;
                         ctx.beginPath();
                         ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
                         ctx.fill();
                     });
+
+                    ctx.fillStyle = 'rgba(255, 246, 210, 0.88)';
+                    ctx.beginPath();
+                    ctx.arc(w * 0.78, h * 0.14, 18, 0, Math.PI * 2);
+                    ctx.fill();
                 } else {
-                    const sunX = w * 0.78;
-                    const sunY = h * 0.17;
-                    const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 95);
-                    sunGlow.addColorStop(0, 'rgba(255, 248, 210, 0.92)');
-                    sunGlow.addColorStop(0.4, 'rgba(255, 235, 165, 0.32)');
-                    sunGlow.addColorStop(1, 'rgba(255, 235, 165, 0)');
+                    const sunX = w * 0.24;
+                    const sunY = h * 0.15;
+                    const sunGlow = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 54);
+                    sunGlow.addColorStop(0, 'rgba(255, 244, 198, 0.95)');
+                    sunGlow.addColorStop(0.45, 'rgba(255, 224, 150, 0.35)');
+                    sunGlow.addColorStop(1, 'rgba(255, 224, 150, 0)');
                     ctx.fillStyle = sunGlow;
                     ctx.beginPath();
-                    ctx.arc(sunX, sunY, 95, 0, Math.PI * 2);
+                    ctx.arc(sunX, sunY, 54, 0, Math.PI * 2);
                     ctx.fill();
                 }
 
-                // 2. 원경 산맥 & 산속 작은 폭포와 개울물
-                ctx.fillStyle = this.isNightTheme ? '#172233' : '#8BAEC4';
-                ctx.beginPath();
-                ctx.moveTo(0, gy);
-                ctx.lineTo(0, gy - 95);
-                ctx.quadraticCurveTo(w * 0.22, gy - 175, w * 0.46, gy - 85);
-                ctx.quadraticCurveTo(w * 0.72, gy - 190, w, gy - 105);
-                ctx.lineTo(w, gy);
-                ctx.closePath();
-                ctx.fill();
+                // 2. 화면 전체 너비로 잔잔하게 펼쳐진 푸른 바다 & 곡선 백사장 해안선
+                const seaGrad = ctx.createLinearGradient(0, seaHorizonY, 0, seaBottomY);
+                if (this.isNightTheme) {
+                    seaGrad.addColorStop(0, '#0B1D30');
+                    seaGrad.addColorStop(0.55, '#112B44');
+                    seaGrad.addColorStop(1, '#183C5C');
+                } else if (this.dayPhase < 0.25 || this.dayPhase > 0.62) {
+                    seaGrad.addColorStop(0, '#47769E');
+                    seaGrad.addColorStop(0.55, '#6394B8');
+                    seaGrad.addColorStop(1, '#8BBAD2');
+                } else {
+                    seaGrad.addColorStop(0, '#227FB3');
+                    seaGrad.addColorStop(0.55, '#46ACD0');
+                    seaGrad.addColorStop(1, '#84CFE0');
+                }
+                ctx.fillStyle = seaGrad;
+                ctx.fillRect(0, seaHorizonY, w, seaBottomY - seaHorizonY);
 
-                // 산속 작은 폭포
-                const wfX = w * 0.24;
-                const wfTop = gy - 122;
-                ctx.strokeStyle = this.isNightTheme ? 'rgba(170, 210, 240, 0.45)' : 'rgba(255, 255, 255, 0.78)';
-                ctx.lineWidth = 4;
+                // 탁 트인 수평선
+                ctx.strokeStyle = this.isNightTheme ? 'rgba(180, 215, 245, 0.26)' : 'rgba(255, 255, 255, 0.68)';
+                ctx.lineWidth = 1.2;
                 ctx.beginPath();
-                ctx.moveTo(wfX, wfTop);
-                ctx.lineTo(wfX + 4, gy - 4);
+                ctx.moveTo(0, seaHorizonY);
+                ctx.lineTo(w, seaHorizonY);
                 ctx.stroke();
 
-                // 구름
-                if (!this.isNightTheme) {
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-                    this.clouds.forEach(c => {
-                        c.x = (c.x + c.speed * 0.016) % (w + 160);
-                        const cx = c.x - 80;
+                // 바다 위 잔잔한 윤슬
+                for (let row = 0; row < 10; row++) {
+                    const ry = seaHorizonY + 8 + row * 9;
+                    const waveShift = Math.sin(t * 1.4 + row * 1.1) * 14;
+                    ctx.strokeStyle = this.isNightTheme
+                        ? `rgba(215, 232, 250, ${0.13 + (row % 2) * 0.07})`
+                        : `rgba(255, 255, 255, ${0.24 + (row % 2) * 0.14})`;
+                    ctx.lineWidth = 1.3;
+                    for (let sx = 18 + (row % 2) * 28; sx < w - 24; sx += 64) {
+                        const segLen = 15 + Math.sin(t * 2 + sx * 0.05) * 6;
                         ctx.beginPath();
-                        ctx.arc(cx, c.y, 22 * c.scale, 0, Math.PI * 2);
-                        ctx.arc(cx + 20 * c.scale, c.y - 6 * c.scale, 26 * c.scale, 0, Math.PI * 2);
-                        ctx.arc(cx + 42 * c.scale, c.y, 20 * c.scale, 0, Math.PI * 2);
-                        ctx.fill();
+                        ctx.moveTo(sx + waveShift, ry);
+                        ctx.lineTo(sx + waveShift + segLen, ry);
+                        ctx.stroke();
+                    }
+                }
+
+                // 바다 위 멀리 잔잔히 떠가는 돛단배 2~3척
+                this.sailboats.forEach(sb => {
+                    sb.x += sb.dir * sb.speed * 0.016;
+                    if (sb.x > w + 30) sb.x = -30;
+                    if (sb.x < -30) sb.x = w + 30;
+
+                    const by = seaHorizonY + (seaBottomY - seaHorizonY) * sb.depthRatio + Math.sin(t * 1.6 + sb.bobPhase) * 1.1;
+                    const s = sb.scale;
+
+                    ctx.save();
+                    ctx.translate(sb.x, by);
+                    ctx.scale(sb.dir * s, s);
+
+                    // 바다 위 잔물결 그림자
+                    ctx.strokeStyle = this.isNightTheme ? 'rgba(180, 215, 245, 0.22)' : 'rgba(255, 255, 255, 0.52)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(-14, 1.5);
+                    ctx.lineTo(14, 1.5);
+                    ctx.stroke();
+
+                    // 선체(배 몸통)
+                    ctx.fillStyle = this.isNightTheme ? '#364556' : '#5D4037';
+                    ctx.beginPath();
+                    ctx.moveTo(-11, -1.5);
+                    ctx.lineTo(12, -1.5);
+                    ctx.lineTo(8.5, 2);
+                    ctx.lineTo(-8, 2);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // 돛대
+                    ctx.strokeStyle = this.isNightTheme ? '#90A4AE' : '#6D4C41';
+                    ctx.lineWidth = 1.1;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -1.5);
+                    ctx.lineTo(0, -19);
+                    ctx.stroke();
+
+                    // 앞·뒤 하얀 삼각 돛
+                    ctx.fillStyle = this.isNightTheme ? 'rgba(210, 224, 238, 0.78)' : 'rgba(255, 253, 246, 0.94)';
+                    ctx.beginPath();
+                    ctx.moveTo(0.8, -18);
+                    ctx.quadraticCurveTo(8, -10, 10, -2.5);
+                    ctx.lineTo(0.8, -2.5);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.fillStyle = this.isNightTheme ? 'rgba(185, 202, 220, 0.72)' : 'rgba(245, 240, 228, 0.90)';
+                    ctx.beginPath();
+                    ctx.moveTo(-0.8, -16);
+                    ctx.quadraticCurveTo(-6.5, -9, -8.5, -2.5);
+                    ctx.lineTo(-0.8, -2.5);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.restore();
+                });
+
+                // 3~5마리 철새 무리 비행 렌더링
+                if (this.birdFlock) {
+                    const fl = this.birdFlock;
+                    const baseY = fl.y + Math.sin(fl.glidePhase) * 6;
+                    ctx.strokeStyle = this.isNightTheme
+                        ? 'rgba(215, 228, 242, 0.72)'
+                        : 'rgba(42, 54, 68, 0.76)';
+                    ctx.lineWidth = 1.6;
+                    ctx.lineCap = 'round';
+
+                    fl.birds.forEach(bd => {
+                        const bx = fl.x + bd.dx;
+                        const by = baseY + bd.dy + Math.sin(bd.flapPhase * 0.5) * 2.2;
+                        const wingSpan = 9.5 * bd.scale;
+                        const wingLift = Math.sin(bd.flapPhase) * 5.2 * bd.scale;
+
+                        ctx.beginPath();
+                        ctx.moveTo(bx - wingSpan, by - wingLift);
+                        ctx.quadraticCurveTo(bx - wingSpan * 0.45, by - wingLift * 0.85 - 2.2 * bd.scale, bx, by);
+                        ctx.quadraticCurveTo(bx + wingSpan * 0.45, by - wingLift * 0.85 - 2.2 * bd.scale, bx + wingSpan, by - wingLift);
+                        ctx.stroke();
                     });
                 }
 
-                // 3. 대지 (생명력에 따라 메마른 황토에서 푸른 초원으로 변화)
-                const v = this.vitality;
-                const earthGrad = ctx.createLinearGradient(0, gy - 10, 0, h);
+                // 곡선 해안선 모래사장 & 밀려오는 하얀 파도 거품
+                const tideOffset = Math.sin(t * 1.35) * 3.8;
+                ctx.fillStyle = this.isNightTheme ? '#2B2924' : '#EAE0C0';
+                ctx.beginPath();
+                ctx.moveTo(0, seaHorizonY + 62);
+                ctx.bezierCurveTo(
+                    w * 0.28, seaHorizonY + 74,
+                    w * 0.68, seaHorizonY + 52,
+                    w, seaHorizonY + 66
+                );
+                ctx.lineTo(w, seaBottomY);
+                ctx.lineTo(0, seaBottomY);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = this.isNightTheme
+                    ? 'rgba(210, 232, 248, 0.28)'
+                    : 'rgba(255, 255, 255, 0.82)';
+                ctx.lineWidth = 2.0;
+                ctx.beginPath();
+                ctx.moveTo(0, seaHorizonY + 61 + tideOffset);
+                ctx.bezierCurveTo(
+                    w * 0.28, seaHorizonY + 73 + tideOffset,
+                    w * 0.68, seaHorizonY + 51 + tideOffset,
+                    w, seaHorizonY + 65 + tideOffset
+                );
+                ctx.stroke();
+
+                // 3. 바다 가까이에 있는 정원 대지 (시작 시 척박한 황토·메마른 대지에서 시작)
+                const earthGrad = ctx.createLinearGradient(0, gardenTopY - 8, 0, h);
                 if (this.isNightTheme) {
-                    earthGrad.addColorStop(0, v > 0.4 ? '#1B3328' : '#26231F');
+                    earthGrad.addColorStop(0, v > 0.35 ? '#1B3328' : '#2A231C');
                     earthGrad.addColorStop(1, '#10151C');
                 } else {
-                    const rTop = Math.round(205 - v * 115);
-                    const gTop = Math.round(182 - v * 22);
-                    const bTop = Math.round(142 - v * 58);
+                    const rTop = Math.round(196 - v * 106);
+                    const gTop = Math.round(166 - v * 6);
+                    const bTop = Math.round(122 - v * 38);
                     earthGrad.addColorStop(0, `rgb(${rTop}, ${gTop}, ${bTop})`);
-                    earthGrad.addColorStop(1, v > 0.4 ? '#5D8C5A' : '#B59B72');
+                    earthGrad.addColorStop(1, v > 0.35 ? '#5D8C5A' : '#A6885E');
                 }
                 ctx.fillStyle = earthGrad;
                 ctx.beginPath();
-                ctx.moveTo(0, gy);
-                ctx.quadraticCurveTo(w * 0.5, gy - 16, w, gy + 4);
+                ctx.moveTo(0, gardenTopY + 4);
+                ctx.bezierCurveTo(
+                    w * 0.30, gardenTopY - 8,
+                    w * 0.70, gardenTopY - 8,
+                    w, gardenTopY + 4
+                );
                 ctx.lineTo(w, h);
                 ctx.lineTo(0, h);
                 ctx.closePath();
                 ctx.fill();
 
-                // 개울물
-                ctx.strokeStyle = this.isNightTheme ? 'rgba(130, 185, 225, 0.35)' : 'rgba(130, 205, 245, 0.65)';
-                ctx.lineWidth = 7;
-                ctx.beginPath();
-                ctx.moveTo(wfX + 4, gy - 2);
-                ctx.bezierCurveTo(wfX + 40, gy + 45, w * 0.14, gy + 95, w * 0.32, h);
-                ctx.stroke();
-
-                // 1단계 척박한 땅 틈과 조약돌 (생명력 낮을수록 선명)
-                if (v < 0.45) {
-                    const crackAlpha = (1 - v / 0.45) * 0.35;
-                    ctx.strokeStyle = `rgba(95, 75, 52, ${crackAlpha})`;
-                    ctx.lineWidth = 1.2;
+                // 척박한 땅 표현: 갈라진 땅 틈 & 메마른 작은 자갈 (생명력이 낮을 때 뚜렷하고 푸르러지면 옅어짐)
+                const barrenAlpha = Math.max(0, 1 - v * 1.45);
+                if (barrenAlpha > 0.03) {
+                    ctx.strokeStyle = this.isNightTheme
+                        ? `rgba(18, 15, 12, ${0.55 * barrenAlpha})`
+                        : `rgba(118, 92, 60, ${0.48 * barrenAlpha})`;
+                    ctx.lineWidth = 1.25;
                     this.soilCracks.forEach(cr => {
-                        const sx = cr.x * w;
+                        const sx = cr.xRatio * w;
                         const sy = gy + cr.yOffset;
                         ctx.beginPath();
                         ctx.moveTo(sx, sy);
-                        ctx.lineTo(sx + cr.len * 0.5, sy + 5);
-                        ctx.lineTo(sx + cr.len, sy - 2);
+                        cr.branches.forEach(pt => {
+                            ctx.lineTo(sx + pt.x, sy + pt.y);
+                        });
+                        ctx.stroke();
+                    });
+
+                    ctx.fillStyle = this.isNightTheme
+                        ? `rgba(92, 86, 78, ${0.45 * barrenAlpha})`
+                        : `rgba(136, 120, 96, ${0.52 * barrenAlpha})`;
+                    this.pebbles.forEach(pb => {
+                        ctx.beginPath();
+                        ctx.ellipse(pb.xRatio * w, gy + pb.yOffset, pb.r * 1.3, pb.r * 0.85, 0.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                }
+
+                // 4. 정원에서 바닷가로 이어지는 원근감 깊은 S자 산책길 & 징검돌
+                const pathStartY = gardenTopY - 3;
+                const pathEndY = h * 0.86;
+                const pathSpanY = pathEndY - pathStartY;
+                const pathSteps = 28;
+                const leftEdge = [];
+                const rightEdge = [];
+
+                for (let step = 0; step <= pathSteps; step++) {
+                    const tPath = step / pathSteps;
+                    // 원근감 비선형 매핑으로 멀리 바다 쪽은 촘촘하고 가늘게, 앞쪽은 넓게 펼쳐짐
+                    const perspY = Math.pow(tPath, 1.28);
+                    const py = pathStartY + perspY * pathSpanY;
+                    const centerX = w * (0.50 + Math.sin(tPath * Math.PI * 1.35) * (0.14 * (1 - tPath * 0.45)));
+                    const halfW = w * (0.009 + Math.pow(tPath, 1.45) * 0.088);
+                    leftEdge.push({ x: centerX - halfW, y: py });
+                    rightEdge.push({ x: centerX + halfW, y: py });
+                }
+
+                ctx.fillStyle = this.isNightTheme ? 'rgba(62, 58, 50, 0.80)' : 'rgba(235, 224, 198, 0.90)';
+                ctx.beginPath();
+                ctx.moveTo(leftEdge[0].x, leftEdge[0].y);
+                for (let i = 1; i < leftEdge.length; i++) {
+                    ctx.lineTo(leftEdge[i].x, leftEdge[i].y);
+                }
+                for (let i = rightEdge.length - 1; i >= 0; i--) {
+                    ctx.lineTo(rightEdge[i].x, rightEdge[i].y);
+                }
+                ctx.closePath();
+                ctx.fill();
+
+                // 산책길 양옆 가장자리 부드러운 흙선
+                ctx.strokeStyle = this.isNightTheme ? 'rgba(130, 184, 142, 0.22)' : 'rgba(165, 144, 108, 0.44)';
+                ctx.lineWidth = 1.1;
+                ctx.stroke();
+
+                // 원근감에 따라 크기가 작아지며 멀어지는 산책길 징검돌
+                const stoneCount = 12;
+                for (let sIdx = 0; sIdx < stoneCount; sIdx++) {
+                    const st = (sIdx + 0.4) / stoneCount;
+                    const perspY = Math.pow(st, 1.28);
+                    const sx = w * (0.50 + Math.sin(st * Math.PI * 1.35) * (0.14 * (1 - st * 0.45)));
+                    const sy = pathStartY + perspY * pathSpanY;
+                    const scale = 0.25 + Math.pow(st, 1.35) * 1.15;
+                    const rx = 9 * scale;
+                    const ry = 3.8 * scale;
+                    ctx.fillStyle = this.isNightTheme ? 'rgba(140, 148, 156, 0.45)' : 'rgba(182, 174, 158, 0.72)';
+                    ctx.beginPath();
+                    ctx.ellipse(sx, sy, rx, ry, 0.08, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 4-2. 정원 내 크고 작은 자연석 돌·바위 (5~7개 랜덤)
+                this.gardenRocks.forEach(rk => {
+                    const rxPos = rk.xRatio * w;
+                    const ryPos = gy + rk.yOffset;
+                    const baseTone = this.isNightTheme ? 58 + rk.toneOffset * 0.4 : 138 + rk.toneOffset;
+                    const hiTone = this.isNightTheme ? 82 + rk.toneOffset * 0.4 : 172 + rk.toneOffset;
+
+                    // 바위 바닥 그림자
+                    ctx.fillStyle = this.isNightTheme ? 'rgba(10, 14, 20, 0.45)' : 'rgba(65, 62, 54, 0.22)';
+                    ctx.beginPath();
+                    ctx.ellipse(rxPos + 2, ryPos + rk.ry * 0.45, rk.rx * 1.06, rk.ry * 0.42, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 메인 바위 몸체
+                    const rockGrad = ctx.createLinearGradient(rxPos - rk.rx, ryPos - rk.ry, rxPos + rk.rx, ryPos + rk.ry);
+                    rockGrad.addColorStop(0, `rgb(${hiTone}, ${hiTone - 2}, ${hiTone - 6})`);
+                    rockGrad.addColorStop(1, `rgb(${baseTone - 14}, ${baseTone - 16}, ${baseTone - 18})`);
+                    ctx.fillStyle = rockGrad;
+                    ctx.beginPath();
+                    ctx.ellipse(rxPos, ryPos, rk.rx, rk.ry, rk.skew, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 곁에 놓인 작은 돌멩이
+                    if (rk.hasCompanion) {
+                        const cX = rxPos + (rk.skew >= 0 ? rk.rx * 0.88 : -rk.rx * 0.88);
+                        const cY = ryPos + rk.ry * 0.35;
+                        ctx.fillStyle = `rgb(${baseTone - 4}, ${baseTone - 6}, ${baseTone - 10})`;
+                        ctx.beginPath();
+                        ctx.ellipse(cX, cY, rk.rx * 0.48, rk.ry * 0.45, -rk.skew, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // 생명력이 오르면 바위 밑동에 은은한 초록 이끼 표현
+                    if (v > 0.25) {
+                        ctx.fillStyle = this.isNightTheme ? 'rgba(72, 130, 88, 0.45)' : 'rgba(74, 142, 78, 0.42)';
+                        ctx.beginPath();
+                        ctx.ellipse(rxPos, ryPos + rk.ry * 0.42, rk.rx * 0.85, rk.ry * 0.24, 0, 0, Math.PI);
+                        ctx.fill();
+                    }
+                });
+
+                if (v >= 0.38 || this.squallActive) {
+                    ctx.strokeStyle = this.isNightTheme ? 'rgba(200, 230, 215, 0.14)' : 'rgba(255, 255, 255, 0.32)';
+                    ctx.lineWidth = 1.3;
+                    this.windRibbons.forEach(rb => {
+                        rb.x = (rb.x + rb.speed * 0.016) % (w + 120);
+                        const rx = rb.x - 60;
+                        const ry = rb.y + Math.sin(t * 2 + rb.phase) * 6;
+                        ctx.beginPath();
+                        ctx.moveTo(rx, ry);
+                        ctx.quadraticCurveTo(rx + rb.len * 0.5, ry - 7, rx + rb.len, ry);
                         ctx.stroke();
                     });
                 }
 
-                // 잔디
                 this.grassBlades.forEach(g => {
                     const gx = g.xRatio * w;
                     const base = gy + g.yOffset;
@@ -1402,7 +1865,6 @@
                     ctx.stroke();
                 });
 
-                // 새싹과 꽃
                 this.sprouts.forEach(s => {
                     const sx = s.xRatio * w;
                     const base = gy + s.yOffset;
@@ -1417,7 +1879,6 @@
                     ctx.quadraticCurveTo(sx + sway * 0.4, base - stemH * 0.5, sx + sway, base - stemH);
                     ctx.stroke();
 
-                    // 잎사귀
                     const leafSize = Math.min(9, stemH * 0.24);
                     ctx.fillStyle = this.isNightTheme ? '#78C48A' : '#439652';
                     ctx.beginPath();
@@ -1425,7 +1886,6 @@
                     ctx.ellipse(sx + sway * 0.6 + leafSize * 0.8, base - stemH * 0.55, leafSize, leafSize * 0.45, 0.45, 0, Math.PI * 2);
                     ctx.fill();
 
-                    // 5단계 꽃 개화
                     if (v >= 0.82 && s.hasFlower && s.growth > 0.65) {
                         const bloom = Math.min(1, (v - 0.82) / 0.15);
                         const fx = sx + sway;
@@ -1444,8 +1904,8 @@
                     }
                 });
 
-                // 아기 토끼 (4단계+)
                 this.rabbits.forEach(rb => {
+                    if (rb.alpha <= 0.02) return;
                     const hop = Math.abs(Math.sin(rb.hopPhase)) * 7;
                     const ry = gy + 6 - hop;
                     ctx.save();
@@ -1464,17 +1924,17 @@
                     ctx.restore();
                 });
 
-                // 나비 (5단계+)
-                this.butterflies.forEach(bf => {
-                    const wing = Math.abs(Math.sin(bf.phase * 2.2));
-                    ctx.fillStyle = bf.color;
-                    ctx.beginPath();
-                    ctx.ellipse(bf.x - 3 * wing, bf.y, 5 * wing + 1, 3.5, -0.3, 0, Math.PI * 2);
-                    ctx.ellipse(bf.x + 3 * wing, bf.y, 5 * wing + 1, 3.5, 0.3, 0, Math.PI * 2);
-                    ctx.fill();
-                });
+                if (v >= 0.82) {
+                    this.butterflies.forEach(bf => {
+                        const wing = Math.abs(Math.sin(bf.phase * 2.2));
+                        ctx.fillStyle = bf.color;
+                        ctx.beginPath();
+                        ctx.ellipse(bf.x - 3 * wing, bf.y, 5 * wing + 1, 3.5, -0.3, 0, Math.PI * 2);
+                        ctx.ellipse(bf.x + 3 * wing, bf.y, 5 * wing + 1, 3.5, 0.3, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                }
 
-                // 빗방울 & 물결 파문
                 if (this.rainDrops.length > 0) {
                     ctx.strokeStyle = this.isNightTheme ? 'rgba(180, 215, 245, 0.45)' : 'rgba(120, 175, 220, 0.55)';
                     ctx.lineWidth = 1.2;
