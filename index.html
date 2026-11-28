@@ -621,10 +621,11 @@
 
             loadCompletedCount() {
                 try {
-                    return parseInt(localStorage.getItem(this.STORAGE_COUNT_KEY) || '0', 10) || 0;
+                    localStorage.setItem(this.STORAGE_COUNT_KEY, '0');
                 } catch (e) {
-                    return 0;
+                    // 스토리지 접근 제한 무시
                 }
+                return 0;
             }
 
             saveCompletedCount() {
@@ -2214,11 +2215,14 @@
                 const windSwayFactor = this.windGustTimer > 0 ? 2.0 : 1.0;
 
                 this.grassBlades.forEach(g => {
+                    const grassVisibility = Math.max(0, Math.min(1, (v - 0.02) * 1.45));
+                    if (grassVisibility <= 0.01 && !g.hasFlower) return;
+
                     const gx = g.xRatio * w;
                     const base = gy + g.yOffset;
                     const sway = Math.sin(t * 2.2 * windSwayFactor + g.phase) * (2 + v * 4) * windSwayFactor;
                     const tipX = gx + sway;
-                    const tipY = base - g.h * Math.min(1, Math.max(g.hasFlower ? 0.85 : 0, v * 1.4));
+                    const tipY = base - g.h * (g.hasFlower ? Math.max(grassVisibility, 0.85) : grassVisibility);
                     ctx.strokeStyle = this.isNightTheme ? '#4A855C' : '#3E8849';
                     ctx.lineWidth = 1.6;
                     ctx.beginPath();
@@ -2247,6 +2251,7 @@
                 });
 
                 this.sprouts.forEach(s => {
+                    if (v <= 0.005 || s.growth <= 0.01) return;
                     const sx = s.xRatio * w;
                     const base = gy + s.yOffset;
                     const stemH = s.maxHeight * s.growth;
