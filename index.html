@@ -44,6 +44,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
 
     <style>
+        /* 라이트/다크 테마 디자인 토큰 */
         :root,
         [data-theme="light"] {
             --bg-primary: #F7F5EE;
@@ -93,6 +94,7 @@
             position: relative;
         }
 
+        /* 한지 질감 오버레이 */
         .hanji-grain {
             position: fixed;
             inset: 0;
@@ -106,6 +108,7 @@
             opacity: 0.13;
         }
 
+        /* 전체 화면 배경 생태계 Canvas */
         #ecosystemCanvas {
             position: fixed;
             inset: 0;
@@ -127,6 +130,7 @@
             box-shadow: var(--card-shadow);
         }
 
+        /* 실제 키 입력 및 한글 IME를 처리하는 숨겨진 입력창 */
         #hiddenTypingInput {
             position: fixed;
             top: 50%;
@@ -310,7 +314,7 @@
 
     <!-- 상단 헤더 -->
     <header class="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-6 pb-3 flex flex-col gap-2.5">
-        <!-- 1번째 줄: 브랜드 + 현재 생태 단계 알약 + 카테고리 필터 바 -->
+        <!-- 1번째 줄: 브랜드 + 현재 생태 단계 알약 + 정확 글자수/완료 문장수 + 카테고리 필터 바 -->
         <div class="w-full flex flex-wrap items-center justify-between gap-3">
             <!-- 브랜드 -->
             <div class="flex items-center gap-3">
@@ -337,7 +341,7 @@
             </div>
         </div>
 
-        <!-- 2번째 줄: 진행 순서 및 문장·사운드 조작 버튼 -->
+        <!-- 2번째 줄: 진행 순서 및 문장·사운드 조작 버튼 + 정확 글자수/완료 문장수 배지 -->
         <div class="w-full flex flex-wrap items-center justify-end gap-2 font-sans-ui text-xs">
             <button id="orderToggleBtn" type="button" class="zen-pill-btn px-3 py-1.5 flex items-center gap-1 cursor-pointer" title="순서대로 / 무작위 전환">
                 <span id="orderIcon">🔀</span>
@@ -358,6 +362,14 @@
                 <span id="soundIcon">🔊</span>
                 <span id="soundLabel" class="hidden sm:inline">소리 켜짐</span>
             </button>
+
+            <!-- <소리 켜짐> 버튼 오른쪽: 정확하게 입력한 글자수 / 완료된 문장수 -->
+            <div id="typingStatsPill" class="zen-pill-btn px-3 py-1.5 flex items-center gap-1.5" title="누적 정확하게 입력한 글자 수 / 완료된 문장 수">
+                <span aria-hidden="true">✓</span>
+                <span id="correctCharsCount" class="font-medium" style="color: var(--text-main);">0</span>
+                <span class="opacity-50">/</span>
+                <span id="completedSentencesCount" class="font-medium" style="color: var(--accent-color);">0</span>
+            </div>
         </div>
     </header>
 
@@ -407,6 +419,12 @@
             { category: "ORDINARY", text: "오늘도 무사히 퇴근해서 따뜻한 밥 한 끼 먹을 수 있다면, 그걸로 충분히 성공한 하루야.", source: "퇴근길 버스 안 직장인의 메모" }
         ];
 
+        /**
+         * 마음정원 타자 메인 컨트롤러
+         * - 타이핑 상태 판정 및 생명력(vitality) 성장/회귀 시뮬레이션
+         * - 120초 주기 낮·밤/여명/황혼 연속 보간 및 해·달 궤적 렌더링
+         * - Web Audio API 기반 바람·비·산새 소리 합성
+         */
         class MindGardenTypingApp {
             constructor() {
                 this.STORAGE_QUOTES_KEY = 'sprout_type_quotes_v3';
@@ -435,11 +453,13 @@
                 const now = performance.now();
                 this.vitality = 0.0;
                 this.correctKeystrokes = 0;
+                this.sentenceCountedChars = 0;
                 this.lastKeystrokeTime = now - 10000;
                 this.calmScore = 1.0;
                 this.errorFlash = 0.0;
                 this.mistPulse = 0.0;
 
+                // 하루 순환 주기: 120초(2분)
                 this.dayPhase = 0.24;
                 this.dayCycleDuration = 120.0;
                 this.isNightTheme = false;
@@ -447,6 +467,7 @@
                 this.moonPhaseType = this.moonTypes[Math.floor(Math.random() * this.moonTypes.length)];
                 this.wasNightCycle = false;
 
+                // 날씨 및 특별 기상 이벤트 상태
                 this.drizzleActive = false;
                 this.drizzleTimer = 6.0;
                 this.squallActive = false;
@@ -456,6 +477,7 @@
                 this.rainbowTimer = 0.0;
                 this.rainbowCooldown = 0.0;
 
+                // 생태 엔티티 컬렉션
                 this.sprouts = [];
                 this.grassBlades = [];
                 this.gardenRocks = [];
@@ -477,6 +499,7 @@
                 this.pebbles = [];
                 this.bloomElapsed = 0;
 
+                // 오디오 상태
                 this.soundEnabled = true;
                 this.audioCtx = null;
                 this.windGain = null;
@@ -496,6 +519,7 @@
                 this.renderCategoryBar();
                 this.bindEvents();
                 this.loadSentence(this.currentIndex, false);
+                this.updateStageBadge();
                 this.focusInput();
                 this.startBreathCycle();
 
@@ -506,9 +530,12 @@
                 this.initCloudSync();
             }
 
+            /**
+             * 필요한 DOM 노드를 캐싱합니다.
+             */
             cacheDOM() {
                 this.canvas = document.getElementById('ecosystemCanvas');
-                this.ctx = this.canvas.getContext('2d');
+                this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
                 this.practiceStage = document.getElementById('practiceStage');
                 this.quoteFadeWrapper = document.getElementById('quoteFadeWrapper');
                 this.sentenceDisplay = document.getElementById('sentenceDisplay');
@@ -521,6 +548,9 @@
                 this.stageEmoji = document.getElementById('stageEmoji');
                 this.stageLabelText = document.getElementById('stageLabelText');
                 this.vitalityPercent = document.getElementById('vitalityPercent');
+                this.typingStatsPill = document.getElementById('typingStatsPill');
+                this.correctCharsCountEl = document.getElementById('correctCharsCount');
+                this.completedSentencesCountEl = document.getElementById('completedSentencesCount');
                 this.drizzleBadge = document.getElementById('drizzleBadge');
                 this.squallBadge = document.getElementById('squallBadge');
                 this.categoryFilterBar = document.getElementById('categoryFilterBar');
@@ -536,6 +566,9 @@
                 this.soundLabel = document.getElementById('soundLabel');
             }
 
+            /**
+             * 코드펜/마크다운 코드블록이 섞인 JSON 텍스트를 안전하게 파싱합니다.
+             */
             parseSafeJsonText(rawText) {
                 if (!rawText) return null;
                 let cleaned = String(rawText).trim();
@@ -561,7 +594,9 @@
                             }));
                         }
                     }
-                } catch (e) {}
+                } catch (e) {
+                    // 스토리지 접근 불가 시 기본 카테고리 사용
+                }
                 return DEFAULT_CATEGORIES.map(c => ({ ...c }));
             }
 
@@ -578,7 +613,9 @@
                             })).filter(q => q.text.length > 0);
                         }
                     }
-                } catch (e) {}
+                } catch (e) {
+                    // 스토리지 접근 불가 시 기본 문장 사용
+                }
                 return DEFAULT_QUOTES.map(q => ({ ...q }));
             }
 
@@ -593,7 +630,9 @@
             saveCompletedCount() {
                 try {
                     localStorage.setItem(this.STORAGE_COUNT_KEY, String(this.completedCount));
-                } catch (e) {}
+                } catch (e) {
+                    // 스토리지 용량 초과 또는 제한 무시
+                }
             }
 
             async fetchRepoSentencesJson() {
@@ -635,7 +674,9 @@
                             : 0;
                         this.loadSentence(this.currentIndex, false);
                     }
-                } catch (e) {}
+                } catch (e) {
+                    // 외부 sentences.json이 없는 단독 배포 환경에서도 정상 동작
+                }
             }
 
             async initCloudSync() {
@@ -672,7 +713,9 @@
                             this.renderCategoryBar();
                         }
                     }, () => {});
-                } catch (e) {}
+                } catch (e) {
+                    // 클라우드 동기화 미설정 환경 무시
+                }
             }
 
             getFilteredIndices() {
@@ -722,7 +765,9 @@
             }
 
             bindEvents() {
-                this.practiceStage.addEventListener('click', () => this.focusInput());
+                if (this.practiceStage) {
+                    this.practiceStage.addEventListener('click', () => this.focusInput());
+                }
                 window.addEventListener('keydown', (e) => {
                     if (e.target === this.hiddenInput) return;
                     if (!e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -730,65 +775,81 @@
                     }
                 });
 
-                this.hiddenInput.addEventListener('compositionstart', () => {
-                    this.isComposing = true;
-                });
+                if (this.hiddenInput) {
+                    this.hiddenInput.addEventListener('compositionstart', () => {
+                        this.isComposing = true;
+                    });
 
-                this.hiddenInput.addEventListener('compositionend', () => {
-                    this.isComposing = false;
-                    this.handleTypingInput();
-                });
+                    this.hiddenInput.addEventListener('compositionend', () => {
+                        this.isComposing = false;
+                        this.handleTypingInput();
+                    });
 
-                this.hiddenInput.addEventListener('input', () => {
-                    this.handleTypingInput();
-                });
+                    this.hiddenInput.addEventListener('input', () => {
+                        this.handleTypingInput();
+                    });
+                }
 
-                this.orderToggleBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    this.isRandomOrder = !this.isRandomOrder;
-                    this.orderIcon.textContent = this.isRandomOrder ? '🔀' : '🔁';
-                    this.orderLabel.textContent = this.isRandomOrder ? '무작위' : '순서대로';
-                    this.showToast(this.isRandomOrder ? '무작위 순서로 진행합니다.' : '차례대로 진행합니다.');
-                    this.focusInput();
-                });
+                if (this.orderToggleBtn) {
+                    this.orderToggleBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.isRandomOrder = !this.isRandomOrder;
+                        this.orderIcon.textContent = this.isRandomOrder ? '🔀' : '🔁';
+                        this.orderLabel.textContent = this.isRandomOrder ? '무작위' : '순서대로';
+                        this.showToast(this.isRandomOrder ? '무작위 순서로 진행합니다.' : '차례대로 진행합니다.');
+                        this.focusInput();
+                    });
+                }
 
-                this.prevSentenceBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    this.moveSentence(-1);
-                    this.focusInput();
-                });
+                if (this.prevSentenceBtn) {
+                    this.prevSentenceBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.moveSentence(-1);
+                        this.focusInput();
+                    });
+                }
 
-                this.nextSentenceBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    this.moveSentence(1);
-                    this.focusInput();
-                });
+                if (this.nextSentenceBtn) {
+                    this.nextSentenceBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.moveSentence(1);
+                        this.focusInput();
+                    });
+                }
 
-                this.ringBowlBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    this.initAudio();
-                    this.playBirdChirp(true);
-                    this.focusInput();
-                });
-
-                this.soundToggleBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    this.soundEnabled = !this.soundEnabled;
-                    this.soundToggleBtn.classList.toggle('active', this.soundEnabled);
-                    this.soundIcon.textContent = this.soundEnabled ? '🔊' : '🔇';
-                    this.soundLabel.textContent = this.soundEnabled ? '소리 켜짐' : '소리 꺼짐';
-                    if (this.soundEnabled) {
+                if (this.ringBowlBtn) {
+                    this.ringBowlBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
                         this.initAudio();
-                    }
-                    this.focusInput();
-                });
+                        this.playBirdChirp(true);
+                        this.focusInput();
+                    });
+                }
+
+                if (this.soundToggleBtn) {
+                    this.soundToggleBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.soundEnabled = !this.soundEnabled;
+                        this.soundToggleBtn.classList.toggle('active', this.soundEnabled);
+                        this.soundIcon.textContent = this.soundEnabled ? '🔊' : '🔇';
+                        this.soundLabel.textContent = this.soundEnabled ? '소리 켜짐' : '소리 꺼짐';
+                        if (this.soundEnabled) {
+                            this.initAudio();
+                        }
+                        this.focusInput();
+                    });
+                }
 
                 window.addEventListener('resize', () => this.resizeCanvas());
             }
 
             focusInput() {
                 if (this.hiddenInput) {
-                    this.hiddenInput.focus({ preventScroll: true });
+                    try {
+                        this.hiddenInput.focus({ preventScroll: true });
+                    } catch (e) {
+                        this.hiddenInput.focus();
+                    }
                 }
             }
 
@@ -814,18 +875,22 @@
                 const quote = this.quotes[this.currentIndex];
 
                 const applyContent = () => {
-                    this.hiddenInput.value = '';
+                    if (this.hiddenInput) this.hiddenInput.value = '';
                     this.isComposing = false;
                     this.isSentenceDone = false;
-                    this.sourceDisplay.textContent = quote.source ? `— ${quote.source}` : '';
+                    // 새 문장으로 넘어가도 이전 문장까지의 누적 정확 글자 수는 유지하고 현재 문장 기준 카운터만 초기화
+                    this.sentenceCountedChars = 0;
+                    if (this.sourceDisplay) {
+                        this.sourceDisplay.textContent = quote.source ? `— ${quote.source}` : '';
+                    }
                     this.renderSentenceChars('');
-                    if (animate) {
+                    if (animate && this.quoteFadeWrapper) {
                         this.quoteFadeWrapper.classList.remove('quote-fade-out');
                         this.quoteFadeWrapper.classList.add('quote-fade-in');
                     }
                 };
 
-                if (animate) {
+                if (animate && this.quoteFadeWrapper) {
                     this.quoteFadeWrapper.classList.remove('quote-fade-in');
                     this.quoteFadeWrapper.classList.add('quote-fade-out');
                     setTimeout(applyContent, 240);
@@ -834,10 +899,13 @@
                 }
             }
 
+            /**
+             * 글자 입력 및 문장 완성을 판정하여 생명력과 정원 상태를 갱신합니다.
+             */
             handleTypingInput() {
                 this.initAudio();
                 const quote = this.quotes[this.currentIndex];
-                if (!quote || this.isSentenceDone) return;
+                if (!quote || this.isSentenceDone || !this.hiddenInput) return;
 
                 const target = quote.text;
                 let typed = this.hiddenInput.value;
@@ -860,7 +928,7 @@
 
                     if (!this.isComposing && isLatinTyped && isHangulExpected) {
                         this.showGentleNotice('한/영 키를 눌러 한글로 전환해 주세요.');
-                    } else if (this.gentleNotice.textContent === '한/영 키를 눌러 한글로 전환해 주세요.') {
+                    } else if (this.gentleNotice && this.gentleNotice.textContent === '한/영 키를 눌러 한글로 전환해 주세요.') {
                         this.gentleNotice.style.opacity = '0';
                     }
 
@@ -874,10 +942,19 @@
                     }
 
                     if (!hasError && checkLen > 0) {
-                        const paceBonus = delta > 140 ? 0.016 : 0.011;
+                        const paceBonus = delta > 140 ? 0.004 : 0.00275;
                         const stageScale = this.vitality >= 0.38 ? 0.5 : 1.0;
                         this.vitality = Math.min(1.0, this.vitality + paceBonus * stageScale);
-                        this.correctKeystrokes++;
+                        const currentSentenceAccurate = this.countAccurateCharacters(typed, target, this.isComposing);
+                        if (currentSentenceAccurate > this.sentenceCountedChars) {
+                            this.correctKeystrokes += (currentSentenceAccurate - this.sentenceCountedChars);
+                            this.sentenceCountedChars = currentSentenceAccurate;
+                        } else if (currentSentenceAccurate < this.sentenceCountedChars) {
+                            // 지우거나 수정으로 현재 문장의 확정 일치 글자 수가 줄어든 만큼만 반영
+                            this.correctKeystrokes = Math.max(0, this.correctKeystrokes - (this.sentenceCountedChars - currentSentenceAccurate));
+                            this.sentenceCountedChars = currentSentenceAccurate;
+                        }
+                        this.updateTypingStatsBadge();
                         this.spawnOrGrowSprout();
                     } else if (hasError) {
                         this.errorFlash = 1.0;
@@ -886,6 +963,7 @@
 
                 this.renderSentenceChars(typed);
 
+                // 공백과 기호를 제외한 핵심 글자 일치 여부 확인
                 const normalizeCoreText = (str) => String(str || '').replace(/[^\p{L}\p{N}]/gu, '');
                 const isCoreMatched = typed.length >= target.length &&
                     normalizeCoreText(typed) === normalizeCoreText(target);
@@ -895,9 +973,12 @@
                     this.completedCount++;
                     this.sessionCompletedCount++;
                     this.saveCompletedCount();
+                    this.updateTypingStatsBadge();
+
                     if (this.completedCount >= 10) {
                         this.convertOneGrassToFlower();
                     }
+
                     const completeScale = this.vitality >= 0.38 ? 0.5 : 1.0;
                     this.vitality = Math.min(1.0, this.vitality + 0.05 * completeScale);
                     if (this.vitality >= 0.38) {
@@ -912,9 +993,36 @@
                 }
             }
 
+            /**
+             * 한글(완성형 음절·자모), 영문, 숫자, 기호를 기준으로
+             * 원문과 정확히 일치하는 글자 수를 계산합니다.
+             * 한글 조합 중인 마지막 글자는 확정 후 집계합니다.
+             */
+            countAccurateCharacters(typed, target, isComposing = false) {
+                if (!typed || !target) return 0;
+                const evalLength = isComposing ? Math.max(0, typed.length - 1) : typed.length;
+                let accurateCount = 0;
+
+                for (let i = 0; i < evalLength && i < target.length; i++) {
+                    const ch = typed[i];
+                    const expected = target[i];
+
+                    // 한글(완성형 가-힣, 자모 ㄱ-ㅎㅏ-ㅣ), 영문(A-Za-z), 숫자(0-9), 기호/공백 구분 판별
+                    const isHangul = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(ch);
+                    const isEnglish = /[A-Za-z]/.test(ch);
+                    const isDigitOrSymbol = /[0-9\p{P}\p{S}\s]/u.test(ch);
+
+                    if ((isHangul || isEnglish || isDigitOrSymbol) && ch === expected) {
+                        accurateCount++;
+                    }
+                }
+
+                return accurateCount;
+            }
+
             renderSentenceChars(typed) {
                 const quote = this.quotes[this.currentIndex];
-                if (!quote) return;
+                if (!quote || !this.sentenceDisplay) return;
                 const target = quote.text;
 
                 const lines = target.split('\n');
@@ -986,20 +1094,26 @@
             }
 
             showGentleNotice(msg) {
+                if (!this.gentleNotice) return;
                 this.gentleNotice.textContent = msg;
                 this.gentleNotice.style.opacity = '1';
                 clearTimeout(this.noticeTimer);
                 this.noticeTimer = setTimeout(() => {
-                    this.gentleNotice.style.opacity = '0';
+                    if (this.gentleNotice) {
+                        this.gentleNotice.style.opacity = '0';
+                    }
                 }, 2600);
             }
 
             showToast(msg) {
+                if (!this.zenToast) return;
                 this.zenToast.textContent = msg;
                 this.zenToast.classList.add('show');
                 clearTimeout(this.toastTimer);
                 this.toastTimer = setTimeout(() => {
-                    this.zenToast.classList.remove('show');
+                    if (this.zenToast) {
+                        this.zenToast.classList.remove('show');
+                    }
                 }, 2200);
             }
 
@@ -1007,47 +1121,52 @@
                 let idx = 0;
                 setInterval(() => {
                     idx = (idx + 1) % this.breathMessages.length;
-                    this.breathGuideText.textContent = this.breathMessages[idx];
+                    if (this.breathGuideText) {
+                        this.breathGuideText.textContent = this.breathMessages[idx];
+                    }
                 }, 12000);
             }
 
             initAudio() {
                 if (!this.soundEnabled) return;
-                if (!this.audioCtx) {
-                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioContextClass) return;
-                    this.audioCtx = new AudioContextClass();
+                try {
+                    if (!this.audioCtx) {
+                        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioContextClass) return;
+                        this.audioCtx = new AudioContextClass();
 
-                    const bufferSize = this.audioCtx.sampleRate * 4;
-                    const noiseBuffer = this.audioCtx.createBuffer(1, bufferSize, this.audioCtx.sampleRate);
-                    const output = noiseBuffer.getChannelData(0);
-                    let lastOut = 0.0;
-                    for (let i = 0; i < bufferSize; i++) {
-                        const white = Math.random() * 2 - 1;
-                        output[i] = (lastOut + 0.04 * white) / 1.04;
-                        lastOut = output[i];
-                        output[i] *= 2.8;
+                        const bufferSize = this.audioCtx.sampleRate * 4;
+                        const noiseBuffer = this.audioCtx.createBuffer(1, bufferSize, this.audioCtx.sampleRate);
+                        const output = noiseBuffer.getChannelData(0);
+                        let lastOut = 0.0;
+                        for (let i = 0; i < bufferSize; i++) {
+                            const white = Math.random() * 2 - 1;
+                            output[i] = (lastOut + 0.04 * white) / 1.04;
+                            lastOut = output[i];
+                            output[i] *= 2.8;
+                        }
+
+                        const windNoise = this.audioCtx.createBufferSource();
+                        windNoise.buffer = noiseBuffer;
+                        windNoise.loop = true;
+
+                        const filter = this.audioCtx.createBiquadFilter();
+                        filter.type = 'lowpass';
+                        filter.frequency.value = 340;
+
+                        this.windGain = this.audioCtx.createGain();
+                        this.windGain.gain.value = 0.0;
+
+                        windNoise.connect(filter);
+                        filter.connect(this.windGain);
+                        this.windGain.connect(this.audioCtx.destination);
+                        windNoise.start();
                     }
-
-                    // 산들바람 & 빗소리 노이즈 채널
-                    const windNoise = this.audioCtx.createBufferSource();
-                    windNoise.buffer = noiseBuffer;
-                    windNoise.loop = true;
-
-                    const filter = this.audioCtx.createBiquadFilter();
-                    filter.type = 'lowpass';
-                    filter.frequency.value = 340;
-
-                    this.windGain = this.audioCtx.createGain();
-                    this.windGain.gain.value = 0.0;
-
-                    windNoise.connect(filter);
-                    filter.connect(this.windGain);
-                    this.windGain.connect(this.audioCtx.destination);
-                    windNoise.start();
-                }
-                if (this.audioCtx.state === 'suspended') {
-                    this.audioCtx.resume();
+                    if (this.audioCtx.state === 'suspended') {
+                        this.audioCtx.resume();
+                    }
+                } catch (e) {
+                    // 오디오 컨텍스트 제한 환경 무시
                 }
             }
 
@@ -1057,27 +1176,31 @@
                 if (!manual && now - this.lastBirdChirpTime < 2200) return;
                 this.lastBirdChirpTime = now;
 
-                const t = this.audioCtx.currentTime;
-                const notes = [1950 + Math.random() * 450, 2400 + Math.random() * 550, 2150 + Math.random() * 400];
+                try {
+                    const t = this.audioCtx.currentTime;
+                    const notes = [1950 + Math.random() * 450, 2400 + Math.random() * 550, 2150 + Math.random() * 400];
 
-                notes.forEach((freq, i) => {
-                    const osc = this.audioCtx.createOscillator();
-                    const gain = this.audioCtx.createGain();
-                    osc.type = 'sine';
-                    const start = t + i * 0.11;
-                    osc.frequency.setValueAtTime(freq, start);
-                    osc.frequency.exponentialRampToValueAtTime(freq * 1.24, start + 0.06);
-                    osc.frequency.exponentialRampToValueAtTime(freq * 0.92, start + 0.11);
+                    notes.forEach((freq, i) => {
+                        const osc = this.audioCtx.createOscillator();
+                        const gain = this.audioCtx.createGain();
+                        osc.type = 'sine';
+                        const start = t + i * 0.11;
+                        osc.frequency.setValueAtTime(freq, start);
+                        osc.frequency.exponentialRampToValueAtTime(freq * 1.24, start + 0.06);
+                        osc.frequency.exponentialRampToValueAtTime(freq * 0.92, start + 0.11);
 
-                    gain.gain.setValueAtTime(0.0001, start);
-                    gain.gain.exponentialRampToValueAtTime(0.035, start + 0.025);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.11);
+                        gain.gain.setValueAtTime(0.0001, start);
+                        gain.gain.exponentialRampToValueAtTime(0.035, start + 0.025);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.11);
 
-                    osc.connect(gain);
-                    gain.connect(this.audioCtx.destination);
-                    osc.start(start);
-                    osc.stop(start + 0.12);
-                });
+                        osc.connect(gain);
+                        gain.connect(this.audioCtx.destination);
+                        osc.start(start);
+                        osc.stop(start + 0.12);
+                    });
+                } catch (e) {
+                    // 합성 오디오 오류 무시
+                }
             }
 
             initCanvas() {
@@ -1085,9 +1208,10 @@
             }
 
             resizeCanvas() {
+                if (!this.canvas || !this.ctx) return;
                 const dpr = window.devicePixelRatio || 1;
-                this.width = window.innerWidth;
-                this.height = window.innerHeight;
+                this.width = Math.max(320, window.innerWidth);
+                this.height = Math.max(320, window.innerHeight);
                 this.canvas.width = this.width * dpr;
                 this.canvas.height = this.height * dpr;
                 this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1530,9 +1654,21 @@
                 this.updateStageBadge();
             }
 
+            updateTypingStatsBadge() {
+                if (this.correctCharsCountEl) {
+                    this.correctCharsCountEl.textContent = this.correctKeystrokes.toLocaleString();
+                }
+                if (this.completedSentencesCountEl) {
+                    this.completedSentencesCountEl.textContent = this.completedCount.toLocaleString();
+                }
+            }
+
             updateStageBadge() {
+                this.updateTypingStatsBadge();
                 const pct = Math.round(this.vitality * 100);
-                this.vitalityPercent.textContent = `(${pct}%)`;
+                if (this.vitalityPercent) {
+                    this.vitalityPercent.textContent = `(${pct}%)`;
+                }
 
                 let emoji = '🏜️';
                 let label = '1단계: 척박한 땅';
@@ -1550,10 +1686,10 @@
                     label = '2단계: 따스한 햇살';
                 }
 
-                this.stageEmoji.textContent = emoji;
-                this.stageLabelText.textContent = label;
-                this.drizzleBadge.classList.toggle('hidden', !this.drizzleActive);
-                this.squallBadge.classList.toggle('hidden', !this.squallActive);
+                if (this.stageEmoji) this.stageEmoji.textContent = emoji;
+                if (this.stageLabelText) this.stageLabelText.textContent = label;
+                if (this.drizzleBadge) this.drizzleBadge.classList.toggle('hidden', !this.drizzleActive);
+                if (this.squallBadge) this.squallBadge.classList.toggle('hidden', !this.squallActive);
             }
 
             animate(now) {
@@ -1565,6 +1701,7 @@
             }
 
             renderEcosystem(t) {
+                if (!this.ctx) return;
                 const ctx = this.ctx;
                 const w = this.width;
                 const h = this.height;
@@ -1574,7 +1711,6 @@
                 const seaBottomY = gy + 24;
                 const v = this.vitality;
 
-                // 연속 시간대 보간 헬퍼 (밤 -> 여명 -> 낮 -> 황혼 -> 밤)
                 const smoothstep = (e0, e1, x) => {
                     const u = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
                     return u * u * (3 - 2 * u);
@@ -1598,7 +1734,6 @@
 
                 ctx.clearRect(0, 0, w, h);
 
-                // 1. 하늘 그라데이션 (밤 -> 여명 -> 낮 -> 황혼 연속 보간)
                 let skyTop = lerpRgb([90, 169, 230], [11, 16, 27], nightFactor);
                 let skyMid = lerpRgb([155, 209, 242], [20, 29, 44], nightFactor);
                 let skyBot = lerpRgb([230, 242, 248], [25, 36, 54], nightFactor);
@@ -1621,7 +1756,6 @@
                 ctx.fillStyle = skyGrad;
                 ctx.fillRect(0, 0, w, seaHorizonY + 12);
 
-                // 밤하늘 별과 달 (여명이 밝아지면서 서서히 희미해짐)
                 if (nightFactor > 0.02) {
                     this.stars.forEach(st => {
                         const alpha = (0.35 + 0.55 * Math.abs(Math.sin(t * 1.4 + st.twinkle))) * nightFactor;
@@ -1632,7 +1766,6 @@
                     });
                 }
 
-                // 달의 자연스러운 월출 -> 밤하늘 포물선 이동 -> 월몰 (해와 동일하게 왼쪽 -> 오른쪽 동선)
                 if (this.moonPhaseType !== 'none') {
                     const moonProgress = p >= 0.70 ? (p - 0.70) / 0.45 : (p < 0.15 ? (p + 0.30) / 0.45 : -1);
                     if (moonProgress >= 0 && moonProgress <= 1) {
@@ -1677,7 +1810,6 @@
                     }
                 }
 
-                // 해의 자연스러운 일출 -> 낮 하늘 포물선 이동 -> 일몰 (왼쪽 -> 오른쪽 동선)
                 if (p >= 0.09 && p <= 0.76) {
                     const sunProgress = (p - 0.09) / 0.67;
                     const sunFade = smoothstep(0.0, 0.12, sunProgress) * (1 - smoothstep(0.88, 1.0, sunProgress));
@@ -1708,7 +1840,6 @@
                     ctx.restore();
                 }
 
-                // 1-1. 가랑비가 그친 직후 떠오르는 은은한 일곱 빛깔 무지개
                 if (this.rainbowAlpha > 0.01) {
                     const rbCenterX = w * 0.56;
                     const rbCenterY = seaHorizonY + 12;
@@ -1740,7 +1871,6 @@
                     ctx.restore();
                 }
 
-                // 1-2. 크고 작은 뭉게구름 3~5개 이동
                 let cloudShadowRgb = lerpRgb([205, 222, 238], [34, 46, 66], nightFactor);
                 let cloudBodyRgb = lerpRgb([255, 255, 255], [54, 70, 96], nightFactor);
                 if (dawnFactor > 0.001) {
@@ -1776,7 +1906,6 @@
                     ctx.restore();
                 });
 
-                // 2. 잔잔하게 펼쳐진 푸른 바다 & 곡선 백사장 해안선 (연속 보간)
                 let seaTop = lerpRgb([34, 127, 179], [11, 29, 48], nightFactor);
                 let seaMid = lerpRgb([70, 172, 208], [17, 43, 68], nightFactor);
                 let seaBot = lerpRgb([132, 207, 224], [24, 60, 92], nightFactor);
@@ -1816,7 +1945,6 @@
                     }
                 }
 
-                // 바다 위 멀리 잔잔히 떠가는 돛단배 2~3척
                 this.sailboats.forEach(sb => {
                     sb.x += sb.dir * sb.speed * 0.016;
                     if (sb.x > w + 30) sb.x = -30;
@@ -1871,7 +1999,6 @@
                     ctx.restore();
                 });
 
-                // 3~5마리 철새 무리 비행 렌더링
                 if (this.birdFlock) {
                     const fl = this.birdFlock;
                     const baseY = fl.y + Math.sin(fl.glidePhase) * 6;
@@ -1895,7 +2022,6 @@
                     });
                 }
 
-                // 곡선 해안선 모래사장 & 밀려오는 하얀 파도 거품
                 const tideOffset = Math.sin(t * 1.35) * 3.8;
                 ctx.fillStyle = toRgbStr(lerpRgb([234, 224, 192], [43, 41, 36], nightFactor));
                 ctx.beginPath();
@@ -1921,7 +2047,6 @@
                 );
                 ctx.stroke();
 
-                // 3. 바다 가까이에 있는 정원 대지 (연속 보간)
                 const dayEarthTop = [
                     Math.round(196 - v * 106),
                     Math.round(166 - v * 6),
@@ -1947,7 +2072,6 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // 3-2. 정원 대지 위로 흘러가는 구름 그림자
                 this.clouds.forEach((cl, idx) => {
                     const shadowX = cl.x + 28;
                     const shadowY = gy + 24 + (idx % 3) * 16;
@@ -1961,7 +2085,6 @@
                     ctx.fill();
                 });
 
-                // 척박한 땅 표현: 갈라진 땅 틈 & 메마른 작은 자갈
                 const barrenAlpha = Math.max(0, 1 - v * 1.45);
                 if (barrenAlpha > 0.03) {
                     ctx.strokeStyle = this.isNightTheme
@@ -1989,7 +2112,6 @@
                     });
                 }
 
-                // 4. 정원에서 바닷가로 이어지는 원근감 깊은 S자 산책길 & 징검돌
                 const pathStartY = gardenTopY - 3;
                 const pathEndY = h * 0.86;
                 const pathSpanY = pathEndY - pathStartY;
@@ -2038,7 +2160,6 @@
                     ctx.fill();
                 }
 
-                // 4-2. 정원 내 크고 작은 자연석 돌·바위 (5~7개 랜덤)
                 this.gardenRocks.forEach(rk => {
                     const rxPos = rk.xRatio * w;
                     const ryPos = gy + rk.yOffset;
