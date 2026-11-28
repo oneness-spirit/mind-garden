@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>마음정원 타자 — 문장 관리</title>
+
+    <!-- Google tag (gtag.js) - GA4 방문자 및 체류 시간 분석 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DKLWPY50RS"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-DKLWPY50RS');
+    </script>
+
+    <meta name="description" content="마음정원 타자 연습 문장과 카테고리를 추가, 수정, 삭제하고 .txt 파일로 관리하는 페이지입니다.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23F7F5EE' stroke='%232E6B3E' stroke-width='3'/%3E%3Cpath d='M32 48V28' stroke='%232E6B3E' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 32C22 32 18 22 22 16C28 16 32 24 32 32Z' fill='%234D9B56'/%3E%3Cpath d='M32 28C42 28 46 18 42 12C36 12 32 20 32 28Z' fill='%232E6B3E'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-primary: #F7F5EE;
+            --bg-solid: #FCFBF7;
+            --bg-sub: #F2EFE5;
+            --text-main: #1F2620;
+            --text-muted: #5A645B;
+            --accent-color: #2E6B3E;
+            --accent-soft: rgba(46, 107, 62, 0.14);
+            --agitated-color: 184, 88, 62;
+            --border-color: rgba(31, 38, 32, 0.15);
+            --card-shadow: 0 18px 44px -14px rgba(31, 38, 32, 0.1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #0F1319;
+                --bg-solid: #151B24;
+                --bg-sub: #1C232F;
+                --text-main: #EAE7E0;
+                --text-muted: #9BA2AE;
+                --accent-color: #82B88E;
+                --accent-soft: rgba(130, 184, 142, 0.16);
+                --agitated-color: 217, 138, 112;
+                --border-color: rgba(234, 231, 224, 0.14);
+                --card-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.45);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: 'Noto Sans KR', sans-serif;
+            position: relative;
+        }
+
+        .font-serif-kr {
+            font-family: 'Noto Serif KR', serif;
+        }
+
+        .hanji-grain {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.28;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.18'/%3E%3C/svg%3E");
+        }
+
+        .zen-pill-btn {
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-solid);
+            color: var(--text-muted);
+            border-radius: 9999px;
+            transition: all 0.22s ease;
+        }
+
+        .zen-pill-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--text-main);
+            background-color: var(--accent-soft);
+        }
+
+        .zen-pill-btn.active {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            background-color: var(--accent-soft);
+            font-weight: 500;
+        }
+
+        .drop-zone-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background-color: rgba(15, 19, 25, 0.72);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .drop-zone-overlay.active {
+            display: flex;
+        }
+
+        .zen-toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(14px);
+            z-index: 90;
+            padding: 0.65rem 1.4rem;
+            border-radius: 9999px;
+            background-color: var(--text-main);
+            color: var(--bg-primary);
+            font-size: 0.82rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s ease;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+        }
+
+        .zen-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="hanji-grain"></div>
+
+    <div id="dropZoneOverlay" class="drop-zone-overlay">
+        <div class="p-8 sm:p-10 rounded-3xl border-2 border-dashed text-center max-w-md w-full" style="border-color: var(--accent-color); background-color: var(--bg-solid); color: var(--text-main);">
+            <div class="text-3xl mb-3">🌱</div>
+            <p class="text-lg font-medium mb-2 font-serif-kr">텍스트 파일(.txt)을 놓아주세요</p>
+            <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
+                한 줄 문장 또는 빈 줄로 구분된 여러 문단 글을<br>
+                마음정원 타자 목록으로 바로 불러옵니다.
+            </p>
+        </div>
+    </div>
+
+    <!-- 상단 헤더 -->
+    <header class="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-8 pt-7 pb-5 flex flex-wrap items-center justify-between gap-4 border-b" style="border-color: var(--border-color);">
+        <div class="flex items-center gap-3">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full border text-base" style="border-color: var(--accent-color); color: var(--accent-color); background-color: var(--accent-soft);" aria-hidden="true">
+                🌱
+            </span>
+            <div>
+                <h1 class="text-lg sm:text-xl font-medium tracking-wider font-serif-kr">마음정원 타자 · 문장 관리</h1>
+                <p class="text-xs mt-0.5" style="color: var(--text-muted);">
+                    카테고리별로 문장을 분류하고 추가·수정·삭제할 수 있습니다.
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+            <button id="exportJsonBtn" type="button" class="zen-pill-btn px-4 py-2 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer" title="GitHub 저장소 루트에 업로드할 sentences.json 파일 다운로드">
+                <span>📦 sentences.json 받기</span>
+            </button>
+            <button id="downloadHtmlBtn" type="button" class="zen-pill-btn px-4 py-2 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer" title="이 문장 관리 페이지를 HTML 파일로 다운로드">
+                <span>💾 HTML 파일 받기</span>
+            </button>
+            <a href="sprout_type.html" class="zen-pill-btn active px-4 py-2 text-xs sm:text-sm flex items-center gap-1.5 no-underline">
+                <span>← 타자 정원으로 돌아가기</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- 메인 문장 관리 컨텐츠 -->
+    <main class="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-8 py-6 space-y-6">
+        <!-- GitHub 저장소 연동 설정 (선택 사항: 토큰 입력 시 원클릭 직접 커밋 지원) -->
+        <section class="p-5 rounded-3xl border space-y-3" style="border-color: var(--border-color); background-color: var(--bg-solid); box-shadow: var(--card-shadow);">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <h2 class="text-sm font-medium" style="color: var(--text-main);">🐙 GitHub 저장소 문장 파일(sentences.json) 연동</h2>
+                <span id="githubSyncStatus" class="text-xs px-2.5 py-0.5 rounded-full" style="background-color: var(--accent-soft); color: var(--accent-color);">로컬·저장소 기준 대기</span>
+            </div>
+            <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
+                메인 페이지(<code class="px-1 py-0.5 rounded" style="background-color: var(--bg-sub);">index.html</code>)는 같은 저장소 폴더의 <code class="px-1 py-0.5 rounded" style="background-color: var(--bg-sub);">sentences.json</code> 파일을 자동으로 읽어 모든 방문자에게 보여줍니다. 아래에 저장소 정보를 입력해 두면 수정 즉시 GitHub에 바로 반영할 수 있습니다.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input type="text" id="ghOwnerInput" placeholder="GitHub 아이디 (예: gildong)" class="px-3.5 py-2 rounded-2xl text-xs border outline-none" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);">
+                <input type="text" id="ghRepoInput" placeholder="저장소 이름 (예: mind-garden)" class="px-3.5 py-2 rounded-2xl text-xs border outline-none" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);">
+                <input type="password" id="ghTokenInput" placeholder="GitHub Token (선택, 즉시 반영용)" class="px-3.5 py-2 rounded-2xl text-xs border outline-none" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);">
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button id="pullGithubBtn" type="button" class="zen-pill-btn px-3.5 py-1.5 text-xs cursor-pointer">
+                    🔄 저장소 sentences.json 불러오기
+                </button>
+                <button id="pushGithubBtn" type="button" class="zen-pill-btn active px-4 py-1.5 text-xs cursor-pointer">
+                    ☁️ 지금 GitHub 저장소에 즉시 반영
+                </button>
+            </div>
+        </section>
+
+        <!-- 0. 카테고리 관리 (추가 · 수정 · 삭제) -->
+        <section class="p-5 rounded-3xl border space-y-3.5" style="border-color: var(--border-color); background-color: var(--bg-solid); box-shadow: var(--card-shadow);">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <h2 class="text-sm font-medium" style="color: var(--text-main);">카테고리 관리 (추가 · 수정 · 삭제)</h2>
+                <button id="resetCategoriesBtn" type="button" class="text-xs opacity-75 hover:opacity-100 underline cursor-pointer" style="color: var(--text-muted);">
+                    기본 4개 카테고리 복원
+                </button>
+            </div>
+
+            <form id="addCategoryForm" class="flex flex-wrap items-center gap-2">
+                <input type="text" id="newCatIcon" maxlength="4" value="🌿" placeholder="아이콘" aria-label="카테고리 아이콘" class="w-14 px-2 py-2 rounded-2xl text-xs sm:text-sm border outline-none text-center" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);">
+                <input type="text" id="newCatName" maxlength="20" required placeholder="새 카테고리 이름 (예: POEM, BOOK, 힐링)" class="flex-1 min-w-[160px] px-4 py-2 rounded-2xl text-xs sm:text-sm border outline-none" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);">
+                <button type="submit" class="zen-pill-btn active px-4 py-2 text-xs sm:text-sm cursor-pointer whitespace-nowrap">
+                    + 카테고리 추가
+                </button>
+            </form>
+
+            <div id="categoryManageList" class="flex flex-wrap gap-2 pt-1"></div>
+        </section>
+
+        <!-- 1. 로컬 .txt 파일 연동 -->
+        <section class="p-5 rounded-3xl border space-y-3" style="border-color: var(--border-color); background-color: var(--bg-solid); box-shadow: var(--card-shadow);">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h2 class="text-sm font-medium" style="color: var(--text-main);">텍스트 파일(.txt) 연동</h2>
+                <div class="flex items-center gap-3 text-xs">
+                    <button id="downloadSampleBtn" type="button" class="underline opacity-85 hover:opacity-100 cursor-pointer" style="color: var(--accent-color);">
+                        샘플.txt 받기
+                    </button>
+                    <span class="opacity-30">|</span>
+                    <button id="exportTxtBtn" type="button" class="underline opacity-85 hover:opacity-100 cursor-pointer" style="color: var(--text-muted);">
+                        현재 목록 .txt 저장
+                    </button>
+                </div>
+            </div>
+
+            <label class="zen-pill-btn active w-full py-3 px-4 text-xs sm:text-sm text-center cursor-pointer flex items-center justify-center gap-2">
+                <span>📂 .txt 파일 불러오기 (또는 화면에 파일 드래그)</span>
+                <input type="file" id="txtFileInput" accept=".txt,text/plain" class="hidden">
+            </label>
+
+            <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
+                형식 안내: 한 줄 문장 또는 <strong>빈 줄로 구분된 여러 문단</strong>을 지원합니다. 출처는 마지막 줄에 <code class="px-1.5 py-0.5 rounded" style="background-color: var(--bg-sub);">| 출처</code>로 적거나 항목 간 <code class="px-1.5 py-0.5 rounded" style="background-color: var(--bg-sub);">---</code>로 구분하세요.
+            </p>
+        </section>
+
+        <!-- 2. 새 문장/문단 직접 추가 -->
+        <form id="addSentenceForm" class="p-5 rounded-3xl border space-y-3.5" style="border-color: var(--border-color); background-color: var(--bg-solid); box-shadow: var(--card-shadow);">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <h2 class="text-sm font-medium" style="color: var(--text-main);">새 글 추가 (카테고리 및 여러 문단 지원)</h2>
+                <select id="newSentenceCategory" class="px-3.5 py-1.5 rounded-full text-xs border outline-none cursor-pointer" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);" aria-label="카테고리 선택"></select>
+            </div>
+            <div>
+                <textarea id="newSentenceText" rows="3" required placeholder="마음에 새길 문장이나 여러 문단의 글을 입력하세요 (Enter로 문단 구분)" class="w-full px-4 py-2.5 rounded-2xl text-xs sm:text-sm border outline-none resize-y leading-relaxed" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);"></textarea>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <input type="text" id="newSentenceSource" placeholder="출처 또는 작품명 (선택, 예: 드라마 〈나의 아저씨〉)" class="flex-1 px-4 py-2 rounded-2xl text-xs sm:text-sm border outline-none" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);">
+                <button type="submit" class="zen-pill-btn active px-5 py-2 text-xs sm:text-sm cursor-pointer whitespace-nowrap">
+                    + 목록에 추가
+                </button>
+            </div>
+        </form>
+
+        <!-- 3. 등록된 문장 목록 -->
+        <section class="p-5 rounded-3xl border space-y-4" style="border-color: var(--border-color); background-color: var(--bg-solid); box-shadow: var(--card-shadow);">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <h2 class="text-sm font-medium" style="color: var(--text-main);">
+                    등록된 문장 목록 (<span id="listCountBadge">70</span>개)
+                </h2>
+                <button id="resetDefaultBtn" type="button" class="text-xs opacity-75 hover:opacity-100 underline cursor-pointer" style="color: var(--text-muted);">
+                    기본 70선 복원
+                </button>
+            </div>
+
+            <div id="managerCategoryTabs" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+            <div id="sentenceListContainer" class="space-y-3"></div>
+        </section>
+    </main>
+
+    <div id="zenToast" class="zen-toast"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const DEFAULT_CATEGORIES = [
+            { id: "SMILE", label: "SMILE", icon: "😊" },
+            { id: "SONG", label: "SONG", icon: "🎵" },
+            { id: "DRAMA", label: "DRAMA", icon: "📺" },
+            { id: "MOVIE", label: "MOVIE", icon: "🎬" }
+        ];
+
+        const DEFAULT_QUOTES = [
+// ... existing code ... -->
+            { category: "MOVIE", text: "오늘 하루도 네가 너답게 숨 쉬고 웃을 수 있다면, 그것만으로도 충분히 빛나는 하루야.", source: "영화 〈리틀 포레스트〉" }
+        ];
+
+        class SproutSentenceManager {
+            constructor() {
+                this.STORAGE_QUOTES_KEY = 'sprout_type_quotes_v3';
+                this.STORAGE_CATEGORIES_KEY = 'sprout_type_categories_v1';
+                this.STORAGE_GH_CONFIG_KEY = 'sprout_type_gh_config_v1';
+                this.categories = this.loadCategories();
+                this.quotes = this.loadQuotes();
+                this.selectedCategory = 'ALL';
+                this.editingIndex = null;
+                this.editingCategoryIndex = null;
+
+                this.db = null;
+                this.auth = null;
+                this.user = null;
+                this.appId = typeof __app_id !== 'undefined' ? __app_id : 'mind-garden-type';
+                this.isCloudReady = false;
+                this.isApplyingRemote = false;
+
+                this.listContainer = document.getElementById('sentenceListContainer');
+                this.countBadge = document.getElementById('listCountBadge');
+                this.zenToast = document.getElementById('zenToast');
+                this.categoryManageList = document.getElementById('categoryManageList');
+                this.managerCategoryTabs = document.getElementById('managerCategoryTabs');
+                this.newSentenceCategorySelect = document.getElementById('newSentenceCategory');
+
+                this.loadGithubConfig();
+                this.bindEvents();
+                this.renderCategoriesUI();
+                this.renderList();
+                this.fetchRepoSentencesJson(true);
+                this.initCloudSync();
+            }
+
+            loadGithubConfig() {
+                try {
+                    const raw = localStorage.getItem(this.STORAGE_GH_CONFIG_KEY);
+                    if (!raw) return;
+                    const cfg = JSON.parse(raw);
+                    if (cfg.owner) document.getElementById('ghOwnerInput').value = cfg.owner;
+                    if (cfg.repo) document.getElementById('ghRepoInput').value = cfg.repo;
+                    if (cfg.token) document.getElementById('ghTokenInput').value = cfg.token;
+                } catch (e) {}
+            }
+
+            saveGithubConfig() {
+                const owner = document.getElementById('ghOwnerInput').value.trim();
+                const repo = document.getElementById('ghRepoInput').value.trim();
+                const token = document.getElementById('ghTokenInput').value.trim();
+                try {
+                    localStorage.setItem(this.STORAGE_GH_CONFIG_KEY, JSON.stringify({ owner, repo, token }));
+                } catch (e) {}
+                return { owner, repo, token };
+            }
+
+            buildSentencesPayload() {
+                return {
+                    version: 1,
+                    updatedAt: new Date().toISOString(),
+                    categories: this.categories,
+                    quotes: this.quotes
+                };
+            }
+
+            downloadSentencesJson() {
+                const jsonStr = JSON.stringify(this.buildSentencesPayload(), null, 2);
+                const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'sentences.json';
+                a.click();
+                URL.revokeObjectURL(url);
+                this.showToast('sentences.json 파일을 저장했습니다. GitHub 저장소에 업로드해 주세요.');
+            }
+
+            async fetchRepoSentencesJson(silent = false) {
+                const statusEl = document.getElementById('githubSyncStatus');
+                const { owner, repo } = this.saveGithubConfig();
+                const urls = [`./sentences.json?t=${Date.now()}`];
+                if (owner && repo) {
+                    urls.unshift(`https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/main/sentences.json?t=${Date.now()}`);
+                }
+
+                for (const url of urls) {
+                    try {
+                        const res = await fetch(url, { cache: 'no-store' });
+                        if (!res.ok) continue;
+                        const data = await res.json();
+                        if (Array.isArray(data.categories) && data.categories.length > 0) {
+                            this.categories = data.categories;
+                            localStorage.setItem(this.STORAGE_CATEGORIES_KEY, JSON.stringify(this.categories));
+                        }
+                        if (Array.isArray(data.quotes) && data.quotes.length > 0) {
+                            this.quotes = data.quotes;
+                            localStorage.setItem(this.STORAGE_QUOTES_KEY, JSON.stringify(this.quotes));
+                        }
+                        this.renderCategoriesUI();
+                        this.renderList();
+                        if (statusEl) statusEl.textContent = '✓ 저장소 sentences.json 동기화됨';
+                        if (!silent) this.showToast('GitHub 저장소의 sentences.json을 불러왔습니다.');
+                        return true;
+                    } catch (e) {}
+                }
+                if (!silent) {
+                    this.showToast('저장소에서 sentences.json 파일을 찾지 못했습니다.');
+                }
+                return false;
+            }
+
+            async pushToGithubRepo(autoMode = false) {
+                const { owner, repo, token } = this.saveGithubConfig();
+                const statusEl = document.getElementById('githubSyncStatus');
+                if (!owner || !repo || !token) {
+                    if (!autoMode) {
+                        this.showToast('GitHub 아이디, 저장소 이름, Token을 입력하거나 상단 [sentences.json 받기]를 이용해 주세요.');
+                    }
+                    return;
+                }
+
+                const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/sentences.json`;
+                const headers = {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/vnd.github+json',
+                    'Content-Type': 'application/json'
+                };
+
+                try {
+                    if (statusEl) statusEl.textContent = '⏳ GitHub 반영 중...';
+                    let sha = undefined;
+                    const getRes = await fetch(apiUrl, { headers });
+                    if (getRes.ok) {
+                        const existing = await getRes.json();
+                        sha = existing.sha;
+                    }
+
+                    const jsonText = JSON.stringify(this.buildSentencesPayload(), null, 2);
+                    const utf8Bytes = new TextEncoder().encode(jsonText);
+                    let binary = '';
+                    for (let i = 0; i < utf8Bytes.length; i++) {
+                        binary += String.fromCharCode(utf8Bytes[i]);
+                    }
+                    const contentBase64 = btoa(binary);
+
+                    const putRes = await fetch(apiUrl, {
+                        method: 'PUT',
+                        headers,
+                        body: JSON.stringify({
+                            message: 'Update sentences.json from Mind Garden Manager',
+                            content: contentBase64,
+                            ...(sha ? { sha } : {})
+                        })
+                    });
+
+                    if (putRes.ok) {
+                        if (statusEl) statusEl.textContent = '✓ GitHub 저장소 반영 완료';
+                        this.showToast('GitHub 저장소의 sentences.json이 즉시 업데이트되었습니다!');
+                    } else {
+                        if (statusEl) statusEl.textContent = '⚠ GitHub 반영 실패 (권한 확인)';
+                        if (!autoMode) this.showToast('GitHub 반영에 실패했습니다. 아이디·저장소명·Token 권한을 확인해 주세요.');
+                    }
+                } catch (e) {
+                    if (statusEl) statusEl.textContent = '⚠ 네트워크 오류';
+                    if (!autoMode) this.showToast('GitHub 연결 중 오류가 발생했습니다.');
+                }
+            }
+
+            async initCloudSync() {
+                try {
+                    if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    this.auth = getAuth(app);
+                    this.db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(this.auth, __initial_auth_token);
+                        this.user = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(this.auth);
+                        this.user = cred.user;
+                    }
+
+                    if (!this.user) return;
+                    this.isCloudReady = true;
+
+                    const libCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'garden_library');
+                    onSnapshot(libCol, (snapshot) => {
+                        if (this.isApplyingRemote) return;
+                        snapshot.forEach((docSnap) => {
+                            const data = docSnap.data();
+                            if (docSnap.id === 'categories' && Array.isArray(data.items) && data.items.length > 0) {
+                                this.categories = data.items;
+                                try {
+                                    localStorage.setItem(this.STORAGE_CATEGORIES_KEY, JSON.stringify(this.categories));
+                                } catch (e) {}
+                                this.renderCategoriesUI();
+                                this.renderList();
+                            } else if (docSnap.id === 'quotes' && Array.isArray(data.items) && data.items.length > 0) {
+                                this.quotes = data.items;
+                                try {
+                                    localStorage.setItem(this.STORAGE_QUOTES_KEY, JSON.stringify(this.quotes));
+                                } catch (e) {}
+                                this.renderCategoriesUI();
+                                this.renderList();
+                            }
+                        });
+                    }, () => {
+                        // 오프라인 또는 권한 대기 시 로컬 저장소 유지
+                    });
+                } catch (e) {
+                    // Firebase 미연결 환경에서는 로컬 저장소로 동작
+                }
+            }
+
+            async pushCategoriesToCloud() {
+                if (!this.isCloudReady || !this.db || !this.user) return;
+                try {
+                    this.isApplyingRemote = true;
+                    const ref = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'garden_library', 'categories');
+                    await setDoc(ref, { items: this.categories, updatedAt: Date.now() });
+                } catch (e) {
+                    // 무시
+                } finally {
+                    setTimeout(() => { this.isApplyingRemote = false; }, 350);
+                }
+            }
+
+            async pushQuotesToCloud() {
+                if (!this.isCloudReady || !this.db || !this.user) return;
+                try {
+                    this.isApplyingRemote = true;
+                    const ref = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'garden_library', 'quotes');
+                    await setDoc(ref, { items: this.quotes, updatedAt: Date.now() });
+                } catch (e) {
+                    // 무시
+                } finally {
+                    setTimeout(() => { this.isApplyingRemote = false; }, 350);
+                }
+            }
+
+            loadCategories() {
+                try {
+                    const raw = localStorage.getItem(this.STORAGE_CATEGORIES_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            return parsed.map(c => ({
+                                id: String(c.id || c.label || 'SMILE').trim(),
+                                label: String(c.label || c.id || 'SMILE').trim(),
+                                icon: String(c.icon || '🌿').trim()
+                            }));
+                        }
+                    }
+                } catch (e) {
+                    // 무시
+                }
+                return DEFAULT_CATEGORIES.map(c => ({ ...c }));
+            }
+
+            saveCategories() {
+                try {
+                    localStorage.setItem(this.STORAGE_CATEGORIES_KEY, JSON.stringify(this.categories));
+                } catch (e) {
+                    // 무시
+                }
+                this.pushCategoriesToCloud();
+                this.pushToGithubRepo(true);
+            }
+
+            getCategoryObj(catId) {
+                return this.categories.find(c => c.id === catId) || this.categories[0] || { id: catId, label: catId, icon: '🌿' };
+            }
+
+            loadQuotes() {
+                try {
+                    const raw = localStorage.getItem(this.STORAGE_QUOTES_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            return parsed.map(q => ({
+                                category: String(q.category || (this.categories[0] ? this.categories[0].id : 'SMILE')).trim(),
+                                text: String(q.text || '').trim(),
+                                source: String(q.source || '').trim()
+                            })).filter(q => q.text.length > 0);
+                        }
+                    }
+                } catch (e) {
+                    // 무시
+                }
+                return DEFAULT_QUOTES.map(q => ({ ...q }));
+            }
+
+            saveQuotes() {
+                try {
+                    localStorage.setItem(this.STORAGE_QUOTES_KEY, JSON.stringify(this.quotes));
+                } catch (e) {
+                    // 무시
+                }
+                this.countBadge.textContent = this.quotes.length;
+                this.pushQuotesToCloud();
+                this.pushToGithubRepo(true);
+            }
+
+            renderCategoriesUI() {
+// ... existing code ... -->
+            bindEvents() {
+                document.getElementById('exportJsonBtn').addEventListener('click', () => {
+                    this.downloadSentencesJson();
+                });
+
+                document.getElementById('pullGithubBtn').addEventListener('click', () => {
+                    this.fetchRepoSentencesJson(false);
+                });
+
+                document.getElementById('pushGithubBtn').addEventListener('click', () => {
+                    this.pushToGithubRepo(false);
+                });
+
+                ['ghOwnerInput', 'ghRepoInput', 'ghTokenInput'].forEach(id => {
+                    document.getElementById(id).addEventListener('change', () => this.saveGithubConfig());
+                });
+
+                // 현재 문장 관리 페이지 전체를 독립 HTML 파일로 다운로드
+// ... existing code ... -->

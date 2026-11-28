@@ -5,9 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>마음정원 타자 — 호흡과 새싹이 자라나는 명상 필사 타자연습</title>
 
+    <!-- Google tag (gtag.js) - GA4 방문자 및 체류 시간 분석 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DKLWPY50RS"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-DKLWPY50RS');
+    </script>
+
     <!-- SEO 검색 엔진 최적화 메타 태그 -->
-    <meta name="description" content="한 글자씩 천천히 타이핑하며 척박한 대지에 새싹과 꽃을 피워내는 감성 명상 타자 사이트입니다. 산새 소리와 단비 속에서 좋은 글귀와 나만의 텍스트(.txt)를 필사해 보세요.">
-    <meta name="keywords" content="마음정원 타자, Mind Garden Type, 명상 타자, 힐링 타자, 온라인 필사, 감성 타자연습, 긴 글 타자연습, 좋은 글귀 타자, 한글 타자연습 사이트, txt 파일 타자연습">
+    <meta name="description" content="한 글자씩 천천히 타이핑하며 척박한 대지에 새싹과 꽃을 피워내는 감성 명상 타자 사이트입니다. 산새 소리와 단비 속에서 좋은 글귀와 나만의 텍스트를 필사해 보세요.">
+    <meta name="keywords" content="마음정원 타자, Mind Garden Type, 명상 타자, 힐링 타자, 온라인 필사, 감성 타자연습, 긴 글 타자연습, 좋은 글귀 타자, 한글 타자연습 사이트">
     <meta name="author" content="마음정원 타자">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#F7F5EE">
@@ -22,29 +31,10 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="마음정원 타자 — 호흡과 새싹이 자라나는 명상 필사 타자연습">
-    <meta name="twitter:description" content="산새 소리와 단비 속에서 좋은 글귀와 나만의 텍스트(.txt)를 필사해 보세요.">
+    <meta name="twitter:description" content="산새 소리와 단비 속에서 좋은 글귀와 명대사를 필사해 보세요.">
 
     <!-- 외부 이미지 파일 없이 동작하는 인라인 SVG 파비콘 -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23F7F5EE' stroke='%232E6B3E' stroke-width='3'/%3E%3Cpath d='M32 48V28' stroke='%232E6B3E' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 32C22 32 18 22 22 16C28 16 32 24 32 32Z' fill='%234D9B56'/%3E%3Cpath d='M32 28C42 28 46 18 42 12C36 12 32 20 32 28Z' fill='%232E6B3E'/%3E%3C/svg%3E">
-
-    <!-- 검색 엔진 구조화 데이터 (JSON-LD) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "마음정원 타자",
-      "alternateName": "Mind Garden Type",
-      "description": "한 글자씩 천천히 타이핑하며 척박한 대지에 새싹과 꽃을 피워내는 감성 명상 필사 타자연습 웹사이트",
-      "applicationCategory": "EducationalApplication",
-      "operatingSystem": "Web Browser",
-      "inLanguage": "ko",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "KRW"
-      }
-    }
-    </script>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -80,7 +70,7 @@
             --text-faint: #576070;
             --accent-color: #82B88E;
             --accent-soft: rgba(130, 184, 142, 0.18);
-            --agitated-color: #D98A70;
+            --agitated-color: 217, 138, 112;
             --border-color: rgba(234, 231, 224, 0.14);
             --card-shadow: 0 22px 54px -14px rgba(0, 0, 0, 0.45);
         }
@@ -346,8 +336,8 @@
 
             <!-- 진행 순서 토글 -->
             <button id="orderToggleBtn" type="button" class="zen-pill-btn px-3 py-1.5 flex items-center gap-1 cursor-pointer" title="순서대로 / 무작위 전환">
-                <span id="orderIcon">↕</span>
-                <span id="orderLabel" class="hidden sm:inline">순서대로</span>
+                <span id="orderIcon">🔀</span>
+                <span id="orderLabel" class="hidden sm:inline">무작위</span>
             </button>
 
             <!-- 이전 / 다음 문장 컨트롤 -->
@@ -393,1367 +383,193 @@
 
     <div id="zenToast" class="zen-toast font-sans-ui"></div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
         const DEFAULT_CATEGORIES = [
             { id: "SMILE", label: "SMILE", icon: "😊" },
-            { id: "SONG", label: "SONG", icon: "🎵" },
             { id: "DRAMA", label: "DRAMA", icon: "📺" },
-            { id: "MOVIE", label: "MOVIE", icon: "🎬" }
+            { id: "MOVIE", label: "MOVIE", icon: "🎬" },
+            { id: "SENIOR", label: "SENIOR", icon: "📜" },
+            { id: "ORDINARY", label: "ORDINARY", icon: "🌿" }
         ];
 
         const DEFAULT_QUOTES = [
-            // [1] SMILE: 미소와 웃음에 관한 좋은 문장 10개
-            { category: "SMILE", text: "미소는 두 사람 사이의 가장 짧은 거리이다.", source: "빅토르 보르게" },
-            { category: "SMILE", text: "평화는 미소로부터 시작된다. 하루에 다섯 번씩, 웃고 싶지 않은 사람에게도 미소를 지어 보아라.", source: "마더 테레사" },
-            { category: "SMILE", text: "행복해서 웃는 것이 아니라, 웃기 때문에 행복한 것이다.", source: "윌리엄 제임스" },
-            { category: "SMILE", text: "당신의 얼굴에 띤 작은 미소 하나가 누군가의 흐린 하루를 맑게 비추는 햇살이 된다.", source: "마음정원 잠언" },
-            { category: "SMILE", text: "웃음은 영혼의 창문을 열어 신선한 아침 공기를 들이는 가장 고요한 기적이다.", source: "마음정원 잠언" },
-            { category: "SMILE", text: "진심 어린 미소는 어떤 언어로도 번역할 필요가 없는 온 세상의 공통된 인사이다.", source: "마음정원 잠언" },
-            { category: "SMILE", text: "숨을 내쉬며 입가에 옅은 미소를 머금으면, 굳어 있던 마음의 매듭도 스르르 풀려나간다.", source: "틱낫한 영감" },
-            { category: "SMILE", text: "웃음이 머무는 자리에는 근심이 오래 머물지 못하고 조용히 자리를 비켜준다.", source: "마음정원 잠언" },
-            { category: "SMILE", text: "오늘 거울 속의 나에게 먼저 다정한 미소를 건네 보자. 세상이 그 미소로 화답할 것이다.", source: "마음정원 잠언" },
-            { category: "SMILE", text: "따뜻한 미소는 주는 이의 마음을 가난하게 만들지 않으면서도 받는 이의 하루를 풍요롭게 한다.", source: "프랭크 어빙 플레처" },
-
-            // [2] SONG: 힐링이 되는 가사 중 좋은 문장 10개
-            { category: "SONG", text: "수고했어 오늘도, 아무도 너의 슬픔에 관심 없대도 난 늘 응원해.", source: "옥상달빛, 〈수고했어, 오늘도〉" },
-            { category: "SONG", text: "지나간 것은 지나간 대로 그런 의미가 있죠. 우리 다 함께 노래합시다, 후회 없이 꿈을 꾸었다 말해요.", source: "전인권, 〈걱정말아요 그대〉" },
-            { category: "SONG", text: "숨이 벅차올라도 괜찮아요. 아무도 그댈 탓하진 않아, 가끔은 실수해도 돼 누구든 그랬으니까.", source: "이하이, 〈한숨〉" },
-            { category: "SONG", text: "아무것도 생각하지 마, 넌 아무 말도 꺼내지도 마, 그저 내게 웃어줘.", source: "방탄소년단, 〈Butterfly〉" },
-            { category: "SONG", text: "어두운 밤이 지나면 반드시 밝은 아침이 찾아오듯, 너의 계절도 곧 피어날 거야.", source: "힐링 노랫말" },
-            { category: "SONG", text: "가끔은 길을 잃어도 괜찮아, 천천히 걸어가다 보면 어느새 꽃길 위에 서 있을 테니까.", source: "힐링 노랫말" },
-            { category: "SONG", text: "너는 그 자체로 이미 충분히 빛나고 아름다운 사람이라는 걸 잊지 말아줘.", source: "힐링 노랫말" },
-            { category: "SONG", text: "밤하늘의 별빛처럼 조용히 너의 곁을 비춰줄게, 오늘 밤은 아무 걱정 없이 편히 쉬어요.", source: "힐링 노랫말" },
-            { category: "SONG", text: "거센 바람이 불어와도 흔들리며 피는 꽃처럼, 너는 결국 너만의 향기로 피어날 거야.", source: "힐링 노랫말" },
-            { category: "SONG", text: "오늘 하루도 잘 버텨준 너에게 따뜻한 위로의 노래를 건네고 싶어.", source: "힐링 노랫말" },
-
-            // [3] DRAMA: 한국 드라마 대사 중 감동의 대사 20개
-            { category: "DRAMA", text: "너와 함께한 시간 모두 눈부셨다. 날이 좋아서, 날이 좋지 않아서, 날이 적당해서, 모든 날이 좋았다.", source: "드라마 〈도깨비〉" },
-            { category: "DRAMA", text: "네가 뭘 하든 나는 네 편이야. 네가 어떤 선택을 하든 나는 언제나 너를 응원해.", source: "드라마 〈나의 아저씨〉" },
-            { category: "DRAMA", text: "경직되지 마. 다 아무것도 아니야. 네가 별거 아니라고 생각하면 진짜 별거 아닌 게 돼.", source: "드라마 〈나의 아저씨〉" },
-            { category: "DRAMA", text: "편안함에 이르렀나. 이제 그만 미워하고, 그만 아파하고, 네 스스로를 행복하게 해줘.", source: "드라마 〈나의 아저씨〉" },
-            { category: "DRAMA", text: "어른이 된다는 건, 아파도 아프지 않은 척하는 게 아니라 내 상처를 똑바로 바라보고 안아주는 일이다.", source: "드라마 〈괜찮아, 사랑이야〉" },
-            { category: "DRAMA", text: "오늘을 살아가세요. 눈이 부시게, 당신은 그럴 자격이 있습니다.", source: "드라마 〈눈이 부시게〉" },
-            { category: "DRAMA", text: "내 삶은 때론 불행했고 때론 행복했습니다. 삶이 한낱 꿈에 불과하다지만, 그럼에도 살아서 좋았습니다.", source: "드라마 〈눈이 부시게〉" },
-            { category: "DRAMA", text: "기적은 거창한 게 아니야. 평범한 오늘이 무사히 지나가고, 사랑하는 사람과 밥 한 끼 함께 먹는 게 기적이지.", source: "드라마 〈슬기로운 의사생활〉" },
-            { category: "DRAMA", text: "시간이 흐르면 다 지나간다고들 하지만, 버티는 하루하루가 모여서 결국 너를 더 단단하게 만들어 줄 거야.", source: "드라마 〈미생〉" },
-            { category: "DRAMA", text: "길이란 걷는 것이 아니라, 걸으면서 나아가는 것이 중요하다. 나아가지 못하면 길은 이미 길이 아니다.", source: "드라마 〈미생〉" },
-            { category: "DRAMA", text: "신이 모든 곳에 있을 수 없어서 어머니를 만들었다고 한다. 엄마는 언제나 세상에서 가장 강한 이름이다.", source: "드라마 〈응답하라 1988〉" },
-            { category: "DRAMA", text: "어른들도 단지 견디고 있을 뿐이다. 어른들 역시 그저 어른의 무게를 묵묵히 버텨내고 있을 뿐이었다.", source: "드라마 〈응답하라 1988〉" },
-            { category: "DRAMA", text: "누구나 가슴속에 작은 별 하나씩은 품고 살아간다. 지금은 구름에 가려 보이지 않아도 분명 빛나고 있다.", source: "드라마 〈나의 해방일지〉" },
-            { category: "DRAMA", text: "나는 내가 한 번도 채워진 적이 없는 것 같았어. 그래서 나를 온전히 추앙해 주길 바랐던 거야.", source: "드라마 〈나의 해방일지〉" },
-            { category: "DRAMA", text: "괜찮아, 서툴러도 괜찮아. 처음 살아보는 인생인데 누구나 실수하고 넘어지면서 배우는 거니까.", source: "드라마 〈동백꽃 필 무렵〉" },
-            { category: "DRAMA", text: "사람이 사람에게 기적이 될 수 있을까. 누군가의 진심 어린 눈빛 하나가 한 사람의 인생을 구원하기도 한다.", source: "드라마 〈동백꽃 필 무렵〉" },
-            { category: "DRAMA", text: "가장 어두운 밤이 지나야 가장 빛나는 새벽이 온다. 너의 청춘은 이제 막 시작되었을 뿐이다.", source: "드라마 〈이태원 클라쓰〉" },
-            { category: "DRAMA", text: "우리가 함께 걸어온 모든 계절이 헛되지 않았음을, 오늘 피어난 이 작은 꽃이 증명해 주고 있어.", source: "드라마 〈스물다섯 스물하나〉" },
-            { category: "DRAMA", text: "마음이 가는 대로 걸어가. 조금 돌아가면 어때, 그 길 위에서만 만날 수 있는 풍경이 있는 법이야.", source: "드라마 〈갯마을 차차차〉" },
-            { category: "DRAMA", text: "네가 살아온 모든 날들이 결코 헛되지 않았어. 너는 이미 충분히 잘해왔고, 앞으로도 잘 해낼 거야.", source: "드라마 〈우리들의 블루스〉" },
-
-            // [4] MOVIE: 영화 대사 중 감동의 대사 30개
-            { category: "MOVIE", text: "인생은 초콜릿 상자와 같은 거야. 무엇을 집을지 아무도 알 수 없거든.", source: "영화 〈포레스트 검프〉" },
-            { category: "MOVIE", text: "카르페 디엠, 현재를 즐겨라. 너희들의 삶을 특별하게 만들어라.", source: "영화 〈죽은 시인의 사회〉" },
-            { category: "MOVIE", text: "오직 마음으로 보아야만 정확하게 볼 수 있어. 가장 중요한 것은 눈에 보이지 않거든.", source: "영화 〈어린 왕자〉" },
-            { category: "MOVIE", text: "희망은 좋은 것이죠. 세상에서 가장 좋은 것일지도 모릅니다. 그리고 좋은 것은 절대 사라지지 않아요.", source: "영화 〈쇼생크 탈출〉" },
-            { category: "MOVIE", text: "어제는 역사이고, 내일은 미스터리이며, 오늘은 신이 주신 선물이다. 그래서 오늘을 프레젠트라고 부른다.", source: "영화 〈쿵푸팬더〉" },
-            { category: "MOVIE", text: "우리는 모두 시간 여행자야. 매일매일 함께 미래를 향해 여행하고 있지. 우리가 할 수 있는 건 이 멋진 여행을 만끽하는 것뿐이야.", source: "영화 〈어바웃 타임〉" },
-            { category: "MOVIE", text: "인생의 모든 날을 두 번씩 살아보려 노력해. 처음엔 긴장 속에서 놓쳤던 세상의 아름다움을 두 번째엔 온전히 느끼면서 말이야.", source: "영화 〈어바웃 타임〉" },
-            { category: "MOVIE", text: "네가 누군가를 진심으로 사랑하게 되면, 그 사람의 모든 순간이 너의 기억 속에 영원히 살아 숨 쉬게 된단다.", source: "영화 〈코코〉" },
-            { category: "MOVIE", text: "기억해 줘. 비록 멀리 떠나야 할지라도, 내가 너와 함께했던 그 따뜻한 노래만은 잊지 말아 줘.", source: "영화 〈코코〉" },
-            { category: "MOVIE", text: "때로는 슬픔이 있어야 기쁨의 깊이도 알 수 있는 법이야. 네 안의 모든 감정은 다 소중한 너의 일부란다.", source: "영화 〈인사이드 아웃〉" },
-            { category: "MOVIE", text: "불꽃은 삶의 목적이 아니야. 네가 살아갈 준비가 되었을 때, 평범한 일상의 순간들이 바로 그 불꽃이 되는 거란다.", source: "영화 〈소울〉" },
-            { category: "MOVIE", text: "하늘을 바라보고 바람을 느끼며 걷는 이 평범한 하루가 얼마나 눈부신 기적인지 나는 이제야 알게 되었어.", source: "영화 〈소울〉" },
-            { category: "MOVIE", text: "세상을 보고 무수한 장애물을 넘어 벽을 허물고 더 가까이 다가가 서로를 알아가고 느끼는 것, 그것이 바로 인생의 목적이다.", source: "영화 〈월터의 상상은 현실이 된다〉" },
-            { category: "MOVIE", text: "아름다운 것들은 결코 스스로의 관심을 구걸하지 않는 법이지. 그저 그 자리에 고요히 존재할 뿐이야.", source: "영화 〈월터의 상상은 현실이 된다〉" },
-            { category: "MOVIE", text: "가장 중요한 것은 시련이 닥쳤을 때 포기하지 않고 다시 한 걸음 내딛는 용기이다.", source: "영화 〈반지의 제왕〉" },
-            { category: "MOVIE", text: "우리는 모두 각자의 속도로 피어나는 꽃이다. 남들과 비교하지 말고 너만의 계절을 기다려라.", source: "영화 〈원더〉" },
-            { category: "MOVIE", text: "옳음과 친절함 중에서 하나를 선택해야 할 때는, 언제나 친절함을 선택하라.", source: "영화 〈원더〉" },
-            { category: "MOVIE", text: "네 꿈을 아무도 지키지 못하게 해. 무언가를 원한다면 스스로 쟁취해야 해, 절대 포기하지 마.", source: "영화 〈행복을 찾아서〉" },
-            { category: "MOVIE", text: "당신은 있는 그대로의 모습으로 이미 충분히 사랑받을 자격이 있는 사람입니다.", source: "영화 〈브리짓 존스의 일기〉" },
-            { category: "MOVIE", text: "과거는 아플 수 있어. 하지만 과거에서 도망칠 수도 있고, 과거로부터 배울 수도 있지.", source: "영화 〈라이온 킹〉" },
-            { category: "MOVIE", text: "너 자신이 누구인지 절대 잊지 마라. 네 안에는 위대한 빛이 깃들어 있단다.", source: "영화 〈라이온 킹〉" },
-            { category: "MOVIE", text: "사랑은 우리가 시공간을 초월해 느낄 수 있는 유일한 힘이다.", source: "영화 〈인터스텔라〉" },
-            { category: "MOVIE", text: "우리는 답을 찾을 것이다. 늘 그랬듯이.", source: "영화 〈인터스텔라〉" },
-            { category: "MOVIE", text: "인생이 아무리 고단하고 힘들어도, 살아간다는 것 자체는 언제나 아름다운 선물이다.", source: "영화 〈인생은 아름다워〉" },
-            { category: "MOVIE", text: "네가 정말로 원하는 것이 무엇인지 네 마음의 소리에 귀를 기울여 봐. 답은 이미 네 안에 있어.", source: "영화 〈굿 윌 헌팅〉" },
-            { category: "MOVIE", text: "네 잘못이 아니야. 이제 그 무거운 짐을 내려놓아도 괜찮아.", source: "영화 〈굿 윌 헌팅〉" },
-            { category: "MOVIE", text: "한 번 만난 인연은 절대 잊히지 않는 법이야. 다만 지금은 기억나지 않을 뿐이지.", source: "영화 〈센과 치히로의 행방불명〉" },
-            { category: "MOVIE", text: "살아가는 한 어떻게든 될 거야. 바람이 불면 바람에 몸을 맡기고 천천히 걸어가면 돼.", source: "영화 〈바람이 분다〉" },
-            { category: "MOVIE", text: "기적이란 하늘에서 뚝 떨어지는 것이 아니라, 우리가 서로를 아끼고 사랑하는 마음에서 피어나는 것이다.", source: "영화 〈기적〉" },
-            { category: "MOVIE", text: "오늘 하루도 네가 너답게 숨 쉬고 웃을 수 있다면, 그것만으로도 충분히 빛나는 하루야.", source: "영화 〈리틀 포레스트〉" }
+            { category: "SMILE", text: "웃음은 두 사람 사이의 가장 가까운 거리입니다.", source: "빅토르 보르게" },
+            { category: "SMILE", text: "평화는 미소로부터 시작됩니다.", source: "마더 테레사" },
+            { category: "DRAMA", text: "네가 뭘 하든 나는 네 편이야. 나는 네가 정말 행복했으면 좋겠어.", source: "한국 드라마 〈나의 아저씨〉" },
+            { category: "MOVIE", text: "희망은 좋은 것입니다. 어쩌면 가장 좋은 것일지도 모릅니다. 그리고 좋은 것은 절대 사라지지 않습니다.", source: "외국 영화 〈쇼생크 탈출〉" },
+            { category: "SENIOR", text: "천 리 길도 한 걸음부터 시작됩니다. 지금 내딛는 작은 걸음을 가볍게 여기지 마십시오.", source: "노자" },
+            { category: "ORDINARY", text: "오늘도 무사히 퇴근해서 따뜻한 밥 한 끼 먹을 수 있다면, 그걸로 충분히 성공한 하루야.", source: "퇴근길 버스 안 직장인의 메모" }
         ];
 
-        class GardenAudioEngine {
-            constructor() {
-                this.ctx = null;
-                this.enabled = true;
-                this.ambientInitialized = false;
-                this.windGain = null;
-                this.windFilter = null;
-                this.drizzleGain = null;
-                this.drizzleFilter = null;
-                this.stormGain = null;
-                this.stormWindGain = null;
-            }
-
-            ensureContext() {
-                if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    this.ctx = new AudioCtx();
-                }
-                if (this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
-                if (!this.ambientInitialized) {
-                    this.setupAmbientLayers();
-                }
-            }
-
-            setupAmbientLayers() {
-                try {
-                    const sampleRate = this.ctx.sampleRate;
-                    const length = sampleRate * 4;
-
-                    const pinkBuffer = this.ctx.createBuffer(1, length, sampleRate);
-                    const pinkData = pinkBuffer.getChannelData(0);
-                    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-                    for (let i = 0; i < length; i++) {
-                        const white = Math.random() * 2 - 1;
-                        b0 = 0.99886 * b0 + white * 0.0555179;
-                        b1 = 0.99332 * b1 + white * 0.0750759;
-                        b2 = 0.96900 * b2 + white * 0.1538520;
-                        b3 = 0.86650 * b3 + white * 0.3104856;
-                        b4 = 0.55000 * b4 + white * 0.5329522;
-                        b5 = -0.7616 * b5 - white * 0.0168980;
-                        pinkData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.055;
-                        b6 = white * 0.115926;
-                    }
-
-                    const windSource = this.ctx.createBufferSource();
-                    windSource.buffer = pinkBuffer;
-                    windSource.loop = true;
-
-                    this.windFilter = this.ctx.createBiquadFilter();
-                    this.windFilter.type = 'bandpass';
-                    this.windFilter.frequency.setValueAtTime(340, this.ctx.currentTime);
-                    this.windFilter.Q.setValueAtTime(1.5, this.ctx.currentTime);
-
-                    this.windGain = this.ctx.createGain();
-                    this.windGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-
-                    windSource.connect(this.windFilter);
-                    this.windFilter.connect(this.windGain);
-                    this.windGain.connect(this.ctx.destination);
-                    windSource.start();
-
-                    const drizzleBuffer = this.ctx.createBuffer(1, length, sampleRate);
-                    const drizzleData = drizzleBuffer.getChannelData(0);
-                    let lastOut = 0;
-                    for (let i = 0; i < length; i++) {
-                        const white = Math.random() * 2 - 1;
-                        lastOut = (lastOut + 0.04 * white) / 1.04;
-                        drizzleData[i] = (lastOut * 2.4 + white * 0.12) * 0.28;
-                    }
-
-                    const drizzleSource = this.ctx.createBufferSource();
-                    drizzleSource.buffer = drizzleBuffer;
-                    drizzleSource.loop = true;
-
-                    this.drizzleFilter = this.ctx.createBiquadFilter();
-                    this.drizzleFilter.type = 'bandpass';
-                    this.drizzleFilter.frequency.setValueAtTime(1450, this.ctx.currentTime);
-                    this.drizzleFilter.Q.setValueAtTime(0.65, this.ctx.currentTime);
-
-                    this.drizzleGain = this.ctx.createGain();
-                    this.drizzleGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-
-                    drizzleSource.connect(this.drizzleFilter);
-                    this.drizzleFilter.connect(this.drizzleGain);
-                    this.drizzleGain.connect(this.ctx.destination);
-                    drizzleSource.start();
-
-                    const stormRainSource = this.ctx.createBufferSource();
-                    stormRainSource.buffer = drizzleBuffer;
-                    stormRainSource.loop = true;
-
-                    const stormRainFilter = this.ctx.createBiquadFilter();
-                    stormRainFilter.type = 'lowpass';
-                    stormRainFilter.frequency.setValueAtTime(2400, this.ctx.currentTime);
-
-                    this.stormGain = this.ctx.createGain();
-                    this.stormGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-
-                    stormRainSource.connect(stormRainFilter);
-                    stormRainFilter.connect(this.stormGain);
-                    this.stormGain.connect(this.ctx.destination);
-                    stormRainSource.start();
-
-                    const stormWindSource = this.ctx.createBufferSource();
-                    stormWindSource.buffer = pinkBuffer;
-                    stormWindSource.loop = true;
-
-                    const stormWindFilter = this.ctx.createBiquadFilter();
-                    stormWindFilter.type = 'bandpass';
-                    stormWindFilter.frequency.setValueAtTime(520, this.ctx.currentTime);
-                    stormWindFilter.Q.setValueAtTime(2.2, this.ctx.currentTime);
-
-                    this.stormWindGain = this.ctx.createGain();
-                    this.stormWindGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-
-                    stormWindSource.connect(stormWindFilter);
-                    stormWindFilter.connect(this.stormWindGain);
-                    this.stormWindGain.connect(this.ctx.destination);
-                    stormWindSource.start();
-
-                    this.ambientInitialized = true;
-                } catch (e) {
-                    // 무시
-                }
-            }
-
-            updateEnvironmentAudio(vitality, drizzleIntensity = 0, squallIntensity = 0) {
-                if (!this.ctx || !this.ambientInitialized) return;
-                const now = this.ctx.currentTime;
-
-                if (!this.enabled) {
-                    this.windGain.gain.setTargetAtTime(0.0001, now, 0.25);
-                    this.drizzleGain.gain.setTargetAtTime(0.0001, now, 0.25);
-                    this.stormGain.gain.setTargetAtTime(0.0001, now, 0.25);
-                    this.stormWindGain.gain.setTargetAtTime(0.0001, now, 0.25);
-                    return;
-                }
-
-                const windStrength = vitality > 0.38 ? Math.min(1, (vitality - 0.38) / 0.32) : 0;
-                const targetWind = 0.0001 + windStrength * 0.055;
-                const targetDrizzle = 0.0001 + drizzleIntensity * 0.095;
-                const targetStormRain = 0.0001 + squallIntensity * 0.16;
-                const targetStormWind = 0.0001 + squallIntensity * 0.14;
-
-                this.windGain.gain.setTargetAtTime(targetWind, now, 0.45);
-                this.drizzleGain.gain.setTargetAtTime(targetDrizzle, now, 0.35);
-                this.stormGain.gain.setTargetAtTime(targetStormRain, now, 0.25);
-                this.stormWindGain.gain.setTargetAtTime(targetStormWind, now, 0.25);
-
-                if ((drizzleIntensity > 0.1 || squallIntensity > 0.1) && Math.random() < (0.04 + drizzleIntensity * 0.1 + squallIntensity * 0.18)) {
-                    this.playRainMicroDrop(squallIntensity > 0.2);
-                }
-            }
-
-            playRainMicroDrop(isHeavy = false) {
-                if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
-                try {
-                    const now = this.ctx.currentTime;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    const freq = (isHeavy ? 950 : 1250) + Math.random() * 900;
-
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now);
-                    osc.frequency.exponentialRampToValueAtTime(freq * 1.45, now + 0.045);
-
-                    gain.gain.setValueAtTime(0.0001, now);
-                    gain.gain.linearRampToValueAtTime(isHeavy ? 0.016 : 0.011, now + 0.006);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
-
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.07);
-                } catch (e) {
-                    // 무시
-                }
-            }
-
-            playRandomBirdSong() {
-                if (!this.enabled) return;
-                try {
-                    this.ensureContext();
-                    const now = this.ctx.currentTime;
-                    const species = Math.floor(Math.random() * 5);
-
-                    const chirp = (startTime, fStart, fPeak, fEnd, dur, amp = 0.065) => {
-                        const osc = this.ctx.createOscillator();
-                        const gain = this.ctx.createGain();
-                        osc.type = 'sine';
-                        osc.frequency.setValueAtTime(fStart, startTime);
-                        osc.frequency.exponentialRampToValueAtTime(fPeak, startTime + dur * 0.45);
-                        osc.frequency.exponentialRampToValueAtTime(fEnd, startTime + dur);
-
-                        gain.gain.setValueAtTime(0.0001, startTime);
-                        gain.gain.linearRampToValueAtTime(amp, startTime + dur * 0.18);
-                        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
-
-                        osc.connect(gain);
-                        gain.connect(this.ctx.destination);
-                        osc.start(startTime);
-                        osc.stop(startTime + dur + 0.02);
-                    };
-
-                    if (species === 0) {
-                        chirp(now, 1650, 2250, 2050, 0.24, 0.06);
-                        chirp(now + 0.28, 1950, 2680, 2400, 0.14, 0.065);
-                        chirp(now + 0.45, 2100, 2850, 2500, 0.16, 0.06);
-                        chirp(now + 0.65, 2300, 3100, 2750, 0.22, 0.055);
-                    } else if (species === 1) {
-                        chirp(now, 2400, 3200, 2600, 0.11, 0.06);
-                        chirp(now + 0.14, 2450, 3250, 2650, 0.11, 0.06);
-                        chirp(now + 0.29, 2800, 3550, 2900, 0.18, 0.065);
-                        chirp(now + 0.56, 2400, 3200, 2600, 0.11, 0.055);
-                        chirp(now + 0.70, 2850, 3600, 2950, 0.20, 0.06);
-                    } else if (species === 2) {
-                        chirp(now, 760, 810, 740, 0.22, 0.075);
-                        chirp(now + 0.26, 610, 625, 585, 0.28, 0.075);
-                        chirp(now + 0.78, 760, 810, 740, 0.22, 0.065);
-                        chirp(now + 1.04, 610, 625, 585, 0.28, 0.065);
-                    } else if (species === 3) {
-                        for (let k = 0; k < 6; k++) {
-                            const t = now + k * 0.105;
-                            const base = 2100 + (k % 2) * 450 + k * 90;
-                            chirp(t, base, base * 1.25, base * 0.95, 0.095, 0.055);
-                        }
-                    } else {
-                        chirp(now, 1450, 2150, 1850, 0.26, 0.065);
-                        chirp(now + 0.30, 1850, 1520, 1680, 0.22, 0.06);
-                        chirp(now + 0.55, 1750, 2480, 2200, 0.28, 0.065);
-                    }
-                } catch (e) {
-                    // 무시
-                }
-            }
-        }
-
-        class LivingGardenCanvas {
-            constructor(canvas) {
-                this.canvas = canvas;
-                this.ctx = canvas.getContext('2d');
-                this.vitality = 0.0;
-                this.drizzleIntensity = 0;
-                this.squallIntensity = 0;
-                this.nightFactor = 0.52;
-                this.starOnlyNight = false;
-                this.time = 0;
-
-                this.plants = [];
-                this.grassBlades = [];
-                this.cracks = [];
-                this.pebbles = [];
-                this.clouds = [];
-                this.stars = [];
-                this.windMotes = [];
-                this.windRibbons = [];
-                this.raindrops = [];
-                this.ripples = [];
-                this.butterflies = [];
-                this.bees = [];
-                this.crickets = [];
-                this.groundBugs = [];
-                this.rabbits = [];
-                this.hasEverRained = false;
-
-                this.resize();
-                this.initStaticTerrain();
-                window.addEventListener('resize', () => {
-                    this.resize();
-                    this.initStaticTerrain();
-                });
-
-                this.animate();
-            }
-
-            resize() {
-                this.canvas.width = window.innerWidth;
-                this.canvas.height = window.innerHeight;
-            }
-
-            getGroundY(x) {
-                const h = this.canvas.height;
-                const w = this.canvas.width;
-                const base = h * 0.63;
-                const hill1 = Math.sin((x / w) * Math.PI * 1.6 + 0.4) * (h * 0.028);
-                const hill2 = Math.cos((x / w) * Math.PI * 3.1) * (h * 0.011);
-                return base + hill1 + hill2;
-            }
-
-            initStaticTerrain() {
-                const w = this.canvas.width;
-                const h = this.canvas.height;
-
-                this.stars = [];
-                const starCount = Math.max(45, Math.floor(w / 18));
-                for (let i = 0; i < starCount; i++) {
-                    this.stars.push({
-                        x: Math.random() * w,
-                        y: Math.random() * (h * 0.62),
-                        r: 0.7 + Math.random() * 1.7,
-                        phase: Math.random() * Math.PI * 2,
-                        speed: 1.5 + Math.random() * 2.5,
-                        isBright: Math.random() > 0.82
-                    });
-                }
-
-                this.cracks = [];
-                const crackCount = Math.floor(w / 95);
-                for (let i = 0; i < crackCount; i++) {
-                    const cx = (i + 0.3 + Math.random() * 0.4) * (w / crackCount);
-                    const cy = this.getGroundY(cx) + 18 + Math.random() * (h * 0.12);
-                    const segments = [];
-                    let px = cx, py = cy;
-                    for (let s = 0; s < 4; s++) {
-                        px += (Math.random() - 0.5) * 38;
-                        py += 6 + Math.random() * 14;
-                        segments.push({ x: px, y: py });
-                    }
-                    this.cracks.push({ startX: cx, startY: cy, segments });
-                }
-
-                this.pebbles = [];
-                const pebbleCount = Math.floor(w / 70);
-                for (let i = 0; i < pebbleCount; i++) {
-                    const px = Math.random() * w;
-                    const py = this.getGroundY(px) + 10 + Math.random() * (h * 0.14);
-                    this.pebbles.push({
-                        x: px,
-                        y: py,
-                        rx: 3 + Math.random() * 5,
-                        ry: 2 + Math.random() * 3,
-                        rot: Math.random() * Math.PI
-                    });
-                }
-
-                this.grassBlades = [];
-                const grassCount = Math.floor(w / 11);
-                for (let i = 0; i < grassCount; i++) {
-                    this.grassBlades.push({
-                        x: (i / grassCount) * w + (Math.random() - 0.5) * 10,
-                        maxHeight: 16 + Math.random() * 24,
-                        lean: (Math.random() - 0.5) * 0.35,
-                        phase: Math.random() * Math.PI * 2,
-                        hueShift: (Math.random() - 0.5) * 16,
-                        appearThreshold: 0.032 + Math.random() * 0.24
-                    });
-                }
-
-                this.butterflies = [];
-                this.bees = [];
-                this.crickets = [];
-                this.clouds = [];
-                this.groundBugs = [];
-                this.rabbits = [];
-                this.raindrops = [];
-                this.ripples = [];
-                this.windMotes = [];
-                this.windRibbons = [];
-
-                const cloudCount = Math.max(4, Math.floor(w / 320));
-                for (let i = 0; i < cloudCount; i++) {
-                    this.clouds.push({
-                        x: (i / cloudCount) * w + Math.random() * 140,
-                        y: h * (0.11 + Math.random() * 0.16),
-                        scale: 0.72 + Math.random() * 0.55,
-                        speed: 5.5 + Math.random() * 5.0,
-                        puffSeed: Math.random() * Math.PI * 2
-                    });
-                }
-
-                for (let i = 0; i < 24; i++) {
-                    this.windMotes.push({
-                        x: Math.random() * w,
-                        y: h * (0.25 + Math.random() * 0.55),
-                        r: 1.4 + Math.random() * 2.2,
-                        speedX: 28 + Math.random() * 35,
-                        phase: Math.random() * Math.PI * 2
-                    });
-                }
-
-                for (let i = 0; i < 5; i++) {
-                    this.windRibbons.push({
-                        x: Math.random() * w,
-                        y: h * (0.32 + i * 0.09),
-                        len: 70 + Math.random() * 80,
-                        speedX: 42 + Math.random() * 32,
-                        phase: Math.random() * Math.PI * 2
-                    });
-                }
-
-                for (let i = 0; i < 140; i++) {
-                    this.raindrops.push({
-                        x: Math.random() * w,
-                        y: Math.random() * h,
-                        len: 8 + Math.random() * 12,
-                        speedY: 260 + Math.random() * 180,
-                        alpha: 0.25 + Math.random() * 0.35
-                    });
-                }
-
-                const butterflyColors = ['#FDE047', '#F9A8D4', '#BAE6FD', '#FDBA74'];
-                for (let i = 0; i < 6; i++) {
-                    this.butterflies.push({
-                        x: Math.random() * w,
-                        y: h * (0.45 + Math.random() * 0.28),
-                        vx: (Math.random() > 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.45),
-                        size: 6 + Math.random() * 3,
-                        phase: Math.random() * Math.PI * 2,
-                        color: butterflyColors[i % butterflyColors.length]
-                    });
-                }
-
-                for (let i = 0; i < 5; i++) {
-                    this.bees.push({
-                        x: Math.random() * w,
-                        y: h * (0.48 + Math.random() * 0.26),
-                        vx: (Math.random() > 0.5 ? 1 : -1) * (0.75 + Math.random() * 0.55),
-                        size: 4.5 + Math.random() * 1.5,
-                        phase: Math.random() * Math.PI * 2
-                    });
-                }
-
-                for (let i = 0; i < 5; i++) {
-                    const cx = 40 + Math.random() * Math.max(80, w - 80);
-                    this.crickets.push({
-                        x: cx,
-                        dir: Math.random() > 0.5 ? 1 : -1,
-                        hopTimer: 0.8 + Math.random() * 2.4,
-                        hopProgress: 0,
-                        hopDist: 14 + Math.random() * 16,
-                        hopHeight: 8 + Math.random() * 8,
-                        phase: Math.random() * Math.PI * 2,
-                        yOffset: 6 + Math.random() * 18,
-                        colorTone: i % 2 === 0 ? 'green' : 'olive'
-                    });
-                }
-
-                for (let i = 0; i < 4; i++) {
-                    this.groundBugs.push({
-                        x: 60 + Math.random() * Math.max(120, w - 120),
-                        dir: Math.random() > 0.5 ? 1 : -1,
-                        speed: 9 + Math.random() * 7,
-                        ageSec: 0,
-                        phase: Math.random() * Math.PI * 2,
-                        yOffset: 10 + Math.random() * 24,
-                        isBeetle: i % 2 === 1
-                    });
-                }
-
-                for (let i = 0; i < 3; i++) {
-                    this.rabbits.push({
-                        x: 90 + Math.random() * Math.max(140, w - 180),
-                        dir: Math.random() > 0.5 ? 1 : -1,
-                        hopTimer: 1.0 + Math.random() * 2.2,
-                        hopProgress: 0,
-                        hopDist: 22 + Math.random() * 18,
-                        hopHeight: 11 + Math.random() * 9,
-                        ageSec: 0,
-                        yOffset: 14 + Math.random() * 22,
-                        furTone: i === 0 ? 'warm' : (i === 1 ? 'cream' : 'softGray')
-                    });
-                }
-            }
-
-            spawnSprout() {
-                const w = this.canvas.width;
-                const palettes = [
-                    { petal: '#FDA4AF', center: '#FEF08A' },
-                    { petal: '#FDE047', center: '#D97706' },
-                    { petal: '#C4B5FD', center: '#FEF9C3' },
-                    { petal: '#FDBA74', center: '#FFFBEB' },
-                    { petal: '#93C5FD', center: '#FEF08A' }
-                ];
-
-                if (this.plants.length >= 135) {
-                    this.plants.shift();
-                }
-
-                this.plants.push({
-                    x: 24 + Math.random() * (w - 48),
-                    maxHeight: 28 + Math.random() * 36,
-                    growth: 0.14,
-                    curve: (Math.random() - 0.5) * 18,
-                    leafAngle: 0.55 + Math.random() * 0.25,
-                    swayPhase: Math.random() * Math.PI * 2,
-                    hasFlowerGene: Math.random() < 0.72,
-                    bloomDelay: Math.random() * 0.22,
-                    bloomProgress: 0,
-                    petalCount: 5 + Math.floor(Math.random() * 2),
-                    palette: palettes[Math.floor(Math.random() * palettes.length)],
-                    witherThreshold: 0.032 + Math.random() * 0.26
-                });
-            }
-
-            setVitality(v) {
-                this.vitality = Math.max(0, Math.min(1, v));
-                if (this.vitality <= 0.002 && this.plants.length > 0) {
-                    this.plants = [];
-                    this.hasEverRained = false;
-                }
-            }
-
-            setDrizzleIntensity(d) {
-                this.drizzleIntensity = Math.max(0, Math.min(1, d));
-                if (this.drizzleIntensity > 0.25) {
-                    this.hasEverRained = true;
-                }
-            }
-
-            setSquallIntensity(s) {
-                this.squallIntensity = Math.max(0, Math.min(1, s));
-                if (this.squallIntensity > 0.25) {
-                    this.hasEverRained = true;
-                }
-            }
-
-            setNightState(nightFactor, starOnlyNight) {
-                this.nightFactor = Math.max(0, Math.min(1, nightFactor));
-                this.starOnlyNight = Boolean(starOnlyNight);
-            }
-
-            lerp(a, b, t) {
-                return a + (b - a) * Math.max(0, Math.min(1, t));
-            }
-
-            lerpRGB(c1, c2, t) {
-                const k = Math.max(0, Math.min(1, t));
-                const r = Math.round(c1[0] + (c2[0] - c1[0]) * k);
-                const g = Math.round(c1[1] + (c2[1] - c1[1]) * k);
-                const b = Math.round(c1[2] + (c2[2] - c1[2]) * k);
-                return `rgb(${r}, ${g}, ${b})`;
-            }
-
-            lerpArr(c1, c2, t) {
-                const k = Math.max(0, Math.min(1, t));
-                return [
-                    Math.round(c1[0] + (c2[0] - c1[0]) * k),
-                    Math.round(c1[1] + (c2[1] - c1[1]) * k),
-                    Math.round(c1[2] + (c2[2] - c1[2]) * k)
-                ];
-            }
-
-            animate() {
-                this.time += 0.016;
-                const ctx = this.ctx;
-                const w = this.canvas.width;
-                const h = this.canvas.height;
-                const v = this.vitality;
-                const dr = this.drizzleIntensity;
-                const sq = this.squallIntensity;
-                const nf = this.nightFactor;
-                const duskFactor = Math.sin(nf * Math.PI);
-
-                ctx.clearRect(0, 0, w, h);
-
-                const daySkyTop = this.lerpArr([136, 196, 244], [64, 152, 232], v);
-                const daySkyMid = this.lerpArr([176, 218, 248], [122, 194, 244], v);
-                const daySkyBot = this.lerpArr([214, 234, 246], [176, 224, 248], v);
-
-                const nightSkyTop = [11, 17, 32];
-                const nightSkyMid = [18, 28, 50];
-                const nightSkyBot = [30, 44, 72];
-
-                let skyTopRGB = this.lerpArr(daySkyTop, nightSkyTop, nf);
-                let skyMidRGB = this.lerpArr(daySkyMid, nightSkyMid, nf);
-                let skyBotRGB = this.lerpArr(daySkyBot, nightSkyBot, nf);
-
-                if (duskFactor > 0.02) {
-                    skyMidRGB = this.lerpArr(skyMidRGB, [196, 132, 158], duskFactor * 0.45);
-                    skyBotRGB = this.lerpArr(skyBotRGB, [242, 174, 128], duskFactor * 0.58);
-                }
-
-                const overcast = Math.min(1, dr * 0.25 + sq * 0.55);
-                if (overcast > 0.01) {
-                    skyTopRGB = this.lerpArr(skyTopRGB, [82, 98, 118], overcast * 0.5);
-                    skyMidRGB = this.lerpArr(skyMidRGB, [108, 124, 142], overcast * 0.5);
-                    skyBotRGB = this.lerpArr(skyBotRGB, [132, 146, 162], overcast * 0.45);
-                }
-
-                const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.68);
-                skyGrad.addColorStop(0, `rgb(${skyTopRGB[0]}, ${skyTopRGB[1]}, ${skyTopRGB[2]})`);
-                skyGrad.addColorStop(0.55, `rgb(${skyMidRGB[0]}, ${skyMidRGB[1]}, ${skyMidRGB[2]})`);
-                skyGrad.addColorStop(1, `rgb(${skyBotRGB[0]}, ${skyBotRGB[1]}, ${skyBotRGB[2]})`);
-                ctx.fillStyle = skyGrad;
-                ctx.fillRect(0, 0, w, h);
-
-                const starAlpha = Math.max(0, (nf - 0.36) / 0.64);
-                if (starAlpha > 0.01) {
-                    ctx.save();
-                    for (const st of this.stars) {
-                        const twinkle = 0.45 + 0.55 * Math.sin(this.time * st.speed + st.phase);
-                        ctx.globalAlpha = starAlpha * twinkle * (1 - overcast * 0.75);
-                        ctx.fillStyle = st.isBright ? '#FEF9C3' : '#E0F2FE';
-                        ctx.beginPath();
-                        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                    ctx.restore();
-                }
-
-                const sunVisibility = Math.max(0, 1 - nf / 0.36) * (1 - overcast * 0.75);
-                if (sunVisibility > 0.01) {
-                    const sunX = w * 0.78;
-                    const sunY = h * (0.16 + nf * 0.52);
-                    const sunR = 26 + v * 6;
-                    ctx.save();
-                    ctx.globalAlpha = sunVisibility;
-                    const sunHalo = ctx.createRadialGradient(sunX, sunY, sunR * 0.3, sunX, sunY, sunR * 3.8);
-                    sunHalo.addColorStop(0, 'rgba(255, 251, 214, 0.92)');
-                    sunHalo.addColorStop(0.45, 'rgba(253, 230, 138, 0.32)');
-                    sunHalo.addColorStop(1, 'rgba(253, 230, 138, 0)');
-                    ctx.fillStyle = sunHalo;
-                    ctx.beginPath();
-                    ctx.arc(sunX, sunY, sunR * 3.8, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.fillStyle = '#FFFBEB';
-                    ctx.beginPath();
-                    ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();
-                }
-
-                const moonVisibility = Math.max(0, (nf - 0.52) / 0.48) * (1 - overcast * 0.75);
-                if (moonVisibility > 0.01 && !this.starOnlyNight) {
-                    const moonX = w * 0.22;
-                    const moonY = h * (0.34 - (nf - 0.52) * 0.34);
-                    const moonR = 22;
-                    ctx.save();
-                    ctx.globalAlpha = moonVisibility;
-                    const moonHalo = ctx.createRadialGradient(moonX, moonY, moonR * 0.4, moonX, moonY, moonR * 3.2);
-                    moonHalo.addColorStop(0, 'rgba(254, 249, 195, 0.45)');
-                    moonHalo.addColorStop(1, 'rgba(254, 249, 195, 0)');
-                    ctx.fillStyle = moonHalo;
-                    ctx.beginPath();
-                    ctx.arc(moonX, moonY, moonR * 3.2, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.fillStyle = '#FEF9C3';
-                    ctx.beginPath();
-                    ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();
-                }
-
-                for (const c of this.clouds) {
-                    c.x += (c.speed + sq * 26) * 0.016;
-                    if (c.x - 90 * c.scale > w) {
-                        c.x = -90 * c.scale;
-                    }
-                    ctx.save();
-                    ctx.translate(c.x, c.y);
-                    ctx.scale(c.scale, c.scale);
-                    ctx.fillStyle = nf > 0.5
-                        ? 'rgba(148, 163, 184, 0.14)'
-                        : (overcast > 0.2 ? 'rgba(226, 232, 240, 0.65)' : 'rgba(255, 255, 255, 0.84)');
-                    ctx.beginPath();
-                    ctx.arc(-28, 4, 24, 0, Math.PI * 2);
-                    ctx.arc(0, -4, 32, 0, Math.PI * 2);
-                    ctx.arc(30, 3, 25, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();
-                }
-
-                const farMtnColor = this.lerpRGB([148, 178, 206], [24, 34, 56], nf);
-                const nearMtnColor = this.lerpRGB([112, 152, 168], [18, 28, 44], nf);
-
-                ctx.fillStyle = farMtnColor;
-                ctx.beginPath();
-                ctx.moveTo(0, h);
-                for (let x = 0; x <= w; x += 24) {
-                    const y = h * 0.49
-                        - Math.sin(x * 0.0032 + 0.5) * (h * 0.072)
-                        - Math.cos(x * 0.0075 - 1.1) * (h * 0.03);
-                    ctx.lineTo(x, y);
-                }
-                ctx.lineTo(w, h);
-                ctx.closePath();
-                ctx.fill();
-
-                const getNearMtnY = (x) => h * 0.555
-                    - Math.sin(x * 0.0046 + 2.2) * (h * 0.048)
-                    - Math.cos(x * 0.011 + 0.4) * (h * 0.018);
-
-                ctx.fillStyle = nearMtnColor;
-                ctx.beginPath();
-                ctx.moveTo(0, h);
-                for (let x = 0; x <= w; x += 20) {
-                    ctx.lineTo(x, getNearMtnY(x));
-                }
-                ctx.lineTo(w, h);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.save();
-                const wfX = w * 0.34;
-                const wfTopY = getNearMtnY(wfX) + h * 0.018;
-                const wfBotY = wfTopY + h * 0.056;
-                const waterAlpha = nf > 0.5 ? 0.34 : (0.36 + v * 0.18);
-
-                const wfGrad = ctx.createLinearGradient(wfX, wfTopY, wfX, wfBotY);
-                wfGrad.addColorStop(0, `rgba(219, 244, 255, ${waterAlpha * 0.65})`);
-                wfGrad.addColorStop(0.5, `rgba(186, 232, 248, ${waterAlpha * 1.15})`);
-                wfGrad.addColorStop(1, `rgba(240, 249, 255, ${waterAlpha * 1.25})`);
-
-                ctx.strokeStyle = wfGrad;
-                ctx.lineWidth = 4.5 + v * 1.5;
-                ctx.lineCap = 'round';
-                ctx.beginPath();
-                ctx.moveTo(wfX, wfTopY);
-                ctx.quadraticCurveTo(wfX + Math.sin(this.time * 3) * 1.2, (wfTopY + wfBotY) * 0.5, wfX + 3, wfBotY);
-                ctx.stroke();
-
-                const mistPulse = 0.75 + 0.25 * Math.sin(this.time * 4.2);
-                ctx.fillStyle = `rgba(240, 249, 255, ${waterAlpha * 0.95 * mistPulse})`;
-                ctx.beginPath();
-                ctx.ellipse(wfX + 3, wfBotY + 1, 8 + v * 3, 2.8, 0, 0, Math.PI * 2);
-                ctx.fill();
-
-                const streamGrad = ctx.createLinearGradient(wfX, wfBotY, w * 0.76, this.getGroundY(w * 0.76));
-                streamGrad.addColorStop(0, `rgba(186, 232, 248, ${waterAlpha * 1.05})`);
-                streamGrad.addColorStop(0.55, `rgba(148, 212, 235, ${waterAlpha * 0.78})`);
-                streamGrad.addColorStop(1, `rgba(148, 212, 235, 0)`);
-
-                ctx.strokeStyle = streamGrad;
-                ctx.lineCap = 'round';
-                ctx.beginPath();
-                const streamSteps = 26;
-                for (let s = 0; s <= streamSteps; s++) {
-                    const t = s / streamSteps;
-                    const sx = wfX + 3 + t * (w * 0.42) + Math.sin(t * Math.PI * 2.4) * (18 + t * 24);
-                    const sy = wfBotY + t * (this.getGroundY(sx) - wfBotY + 4);
-                    if (s === 0) ctx.moveTo(sx, sy);
-                    else ctx.lineTo(sx, sy);
-                }
-                ctx.lineWidth = 5.5 + v * 2.5;
-                ctx.stroke();
-
-                ctx.strokeStyle = `rgba(255, 255, 255, ${waterAlpha * 0.85})`;
-                ctx.lineWidth = 1.1;
-                for (let k = 0; k < 6; k++) {
-                    const t = ((k / 6) + this.time * 0.06) % 0.88;
-                    const sx = wfX + 3 + t * (w * 0.42) + Math.sin(t * Math.PI * 2.4) * (18 + t * 24);
-                    const sy = wfBotY + t * (this.getGroundY(sx) - wfBotY + 4);
-                    ctx.beginPath();
-                    ctx.moveTo(sx - 5 * (1 - t * 0.4), sy);
-                    ctx.lineTo(sx + 5 * (1 - t * 0.4), sy);
-                    ctx.stroke();
-                }
-                ctx.restore();
-
-                const groundTopRGB = this.lerpArr(
-                    this.lerpArr([208, 178, 132], [86, 148, 88], v),
-                    this.lerpArr([42, 38, 34], [24, 52, 36], v),
-                    nf
-                );
-                const groundBotRGB = this.lerpArr(
-                    this.lerpArr([168, 136, 94], [52, 108, 62], v),
-                    this.lerpArr([24, 22, 20], [14, 32, 24], v),
-                    nf
-                );
-
-                const groundGrad = ctx.createLinearGradient(0, h * 0.58, 0, h);
-                groundGrad.addColorStop(0, `rgb(${groundTopRGB[0]}, ${groundTopRGB[1]}, ${groundTopRGB[2]})`);
-                groundGrad.addColorStop(1, `rgb(${groundBotRGB[0]}, ${groundBotRGB[1]}, ${groundBotRGB[2]})`);
-                ctx.fillStyle = groundGrad;
-
-                ctx.beginPath();
-                ctx.moveTo(0, h);
-                for (let x = 0; x <= w; x += 16) {
-                    ctx.lineTo(x, this.getGroundY(x));
-                }
-                ctx.lineTo(w, h);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.save();
-                ctx.beginPath();
-                ctx.moveTo(0, h);
-                for (let x = 0; x <= w; x += 16) {
-                    ctx.lineTo(x, this.getGroundY(x));
-                }
-                ctx.lineTo(w, h);
-                ctx.closePath();
-                ctx.clip();
-
-                for (const c of this.clouds) {
-                    const shadowX = c.x + 28;
-                    const shadowY = this.getGroundY(shadowX) + 34 + (c.y % 25);
-                    ctx.save();
-                    ctx.translate(shadowX, shadowY);
-                    ctx.scale(c.scale * 1.15, c.scale * 0.24);
-                    ctx.fillStyle = nf > 0.5 ? 'rgba(5, 8, 15, 0.28)' : 'rgba(38, 46, 36, 0.14)';
-                    ctx.beginPath();
-                    ctx.arc(-28, 0, 34, 0, Math.PI * 2);
-                    ctx.arc(6, -4, 42, 0, Math.PI * 2);
-                    ctx.arc(38, 2, 32, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();
-                }
-                ctx.restore();
-
-                const barrenFactor = Math.max(0, 1 - v * 2.2);
-                if (barrenFactor > 0.04) {
-                    ctx.save();
-                    ctx.globalAlpha = barrenFactor * 0.65;
-                    ctx.strokeStyle = nf > 0.5 ? '#57534E' : '#8C6D46';
-                    ctx.lineWidth = 1.4;
-                    for (const cr of this.cracks) {
-                        ctx.beginPath();
-                        ctx.moveTo(cr.startX, cr.startY);
-                        for (const seg of cr.segments) {
-                            ctx.lineTo(seg.x, seg.y);
-                        }
-                        ctx.stroke();
-                    }
-
-                    ctx.fillStyle = nf > 0.5 ? '#44403C' : '#9C8262';
-                    for (const p of this.pebbles) {
-                        ctx.save();
-                        ctx.translate(p.x, p.y);
-                        ctx.rotate(p.rot);
-                        ctx.beginPath();
-                        ctx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.restore();
-                    }
-                    ctx.restore();
-                }
-
-                const gustBend = Math.sin(this.time * 2.4) * (0.12 + v * 0.15) + sq * 0.52;
-                for (const g of this.grassBlades) {
-                    const localVitality = Math.max(0, (v - g.appearThreshold) / (1 - g.appearThreshold));
-                    if (localVitality <= 0.01) continue;
-
-                    const sizeFactor = Math.pow(localVitality, 0.72);
-                    const gy = this.getGroundY(g.x) + 4;
-                    const gh = g.maxHeight * sizeFactor;
-                    const sway = Math.sin(this.time * 2.1 + g.phase) * 5 * sizeFactor + gustBend * gh * 0.45;
-                    const grassCol = nf > 0.5
-                        ? `hsl(${138 + g.hueShift * 0.4}, 36%, ${26 + v * 12}%)`
-                        : `hsl(${108 + g.hueShift * 0.5}, ${38 + v * 24}%, ${34 + v * 12}%)`;
-
-                    ctx.strokeStyle = grassCol;
-                    ctx.lineWidth = Math.max(0.8, 2 * Math.min(1, sizeFactor * 1.4));
-                    ctx.lineCap = 'round';
-                    ctx.beginPath();
-                    ctx.moveTo(g.x, gy);
-                    ctx.quadraticCurveTo(g.x + sway * 0.5, gy - gh * 0.55, g.x + sway + g.lean * gh, gy - gh);
-                    ctx.stroke();
-                }
-
-                for (let idx = this.plants.length - 1; idx >= 0; idx--) {
-                    const pl = this.plants[idx];
-                    const vitalityScale = Math.max(0, Math.min(1, (v - pl.witherThreshold) / 0.24));
-
-                    if (vitalityScale <= 0.01) {
-                        this.plants.splice(idx, 1);
-                        continue;
-                    }
-
-                    pl.growth = Math.min(1, pl.growth + 0.008);
-                    const effectiveGrowth = pl.growth * vitalityScale;
-                    const py = this.getGroundY(pl.x) + 6;
-                    const stemH = pl.maxHeight * effectiveGrowth;
-                    const windLean = Math.sin(this.time * 2.0 + pl.swayPhase) * (3 + sq * 12) * vitalityScale;
-                    const tipX = pl.x + pl.curve * effectiveGrowth + windLean;
-                    const tipY = py - stemH;
-
-                    ctx.strokeStyle = nf > 0.5 ? '#4ADE80' : '#2F6F3E';
-                    ctx.lineWidth = Math.max(0.9, 2.4 * vitalityScale);
-                    ctx.lineCap = 'round';
-                    ctx.beginPath();
-                    ctx.moveTo(pl.x, py);
-                    ctx.quadraticCurveTo(pl.x + pl.curve * 0.5 * vitalityScale, py - stemH * 0.5, tipX, tipY);
-                    ctx.stroke();
-
-                    if (effectiveGrowth > 0.14) {
-                        const leafScale = Math.min(1, effectiveGrowth / 0.65);
-                        ctx.fillStyle = nf > 0.5 ? '#86EFAC' : '#4D9B56';
-                        ctx.beginPath();
-                        ctx.ellipse(tipX - 5 * leafScale, tipY + 6 * leafScale, 6 * leafScale, 2.8 * leafScale, -0.5, 0, Math.PI * 2);
-                        ctx.ellipse(tipX + 5 * leafScale, tipY + 6 * leafScale, 6 * leafScale, 2.8 * leafScale, 0.5, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-
-                    if (pl.hasFlowerGene) {
-                        if (v >= 0.45 + pl.bloomDelay) {
-                            pl.bloomProgress = Math.min(1, pl.bloomProgress + 0.0033);
-                        } else {
-                            pl.bloomProgress = Math.max(0, pl.bloomProgress - 0.0045);
-                        }
-
-                        const effectiveBloom = pl.bloomProgress * vitalityScale;
-                        if (effectiveBloom > 0.05) {
-                            const r = (4.5 + effectiveBloom * 6.5) * effectiveBloom;
-                            ctx.save();
-                            ctx.translate(tipX, tipY);
-                            ctx.fillStyle = pl.palette.petal;
-                            for (let p = 0; p < pl.petalCount; p++) {
-                                const ang = (p / pl.petalCount) * Math.PI * 2 + this.time * 0.25;
-                                ctx.beginPath();
-                                ctx.ellipse(Math.cos(ang) * r * 0.75, Math.sin(ang) * r * 0.75, r * 0.65, r * 0.42, ang, 0, Math.PI * 2);
-                                ctx.fill();
-                            }
-                            ctx.fillStyle = pl.palette.center;
-                            ctx.beginPath();
-                            ctx.arc(0, 0, r * 0.38, 0, Math.PI * 2);
-                            ctx.fill();
-                            ctx.restore();
-                        }
-                    }
-                }
-
-                const hasSprouted = this.plants.length > 0 && v >= 0.06;
-                const creatureSpawnFactor = (hasSprouted && this.hasEverRained)
-                    ? Math.max(0, Math.min(1, (v - 0.14) / 0.32))
-                    : 0;
-
-                if (creatureSpawnFactor > 0.02) {
-                    for (const bug of this.groundBugs) {
-                        bug.ageSec += 0.016;
-                        const maturityScale = Math.min(1.65, 0.55 + Math.min(1, bug.ageSec / 45) * 1.1) * (0.7 + 0.3 * creatureSpawnFactor);
-                        bug.x += bug.dir * bug.speed * 0.016;
-                        if (bug.x < 32) { bug.x = 32; bug.dir = 1; }
-                        if (bug.x > w - 32) { bug.x = w - 32; bug.dir = -1; }
-
-                        const by = this.getGroundY(bug.x) + bug.yOffset;
-                        const crawlWave = Math.sin(this.time * 8 + bug.phase) * 1.6;
-
-                        ctx.save();
-                        ctx.globalAlpha = creatureSpawnFactor * 0.92;
-                        ctx.translate(bug.x, by);
-                        ctx.scale(bug.dir * maturityScale, maturityScale);
-
-                        if (bug.isBeetle) {
-                            ctx.fillStyle = nf > 0.5 ? '#A3E635' : '#5C4033';
-                            ctx.beginPath();
-                            ctx.ellipse(0, -3.5, 6.5, 4, 0, 0, Math.PI * 2);
-                            ctx.fill();
-                        } else {
-                            ctx.strokeStyle = nf > 0.5 ? '#BEF264' : '#65A30D';
-                            ctx.lineWidth = 4.2;
-                            ctx.lineCap = 'round';
-                            ctx.beginPath();
-                            ctx.moveTo(-6, -2 + crawlWave * 0.5);
-                            ctx.quadraticCurveTo(0, -6 - crawlWave, 6, -2);
-                            ctx.stroke();
-                        }
-                        ctx.restore();
-                    }
-
-                    for (const rb of this.rabbits) {
-                        rb.ageSec += 0.016;
-                        const growthScale = Math.min(1.7, 0.52 + Math.min(1, rb.ageSec / 50) * 1.18) * (0.7 + 0.3 * creatureSpawnFactor);
-
-                        if (rb.hopProgress > 0) {
-                            rb.hopProgress += 0.032;
-                            rb.x += rb.dir * (rb.hopDist * 0.032);
-                            if (rb.hopProgress >= 1) {
-                                rb.hopProgress = 0;
-                                rb.hopTimer = 1.4 + Math.random() * 2.5;
-                            }
-                        } else {
-                            rb.hopTimer -= 0.016;
-                            if (rb.hopTimer <= 0) {
-                                rb.hopProgress = 0.01;
-                                if (Math.random() < 0.35) rb.dir *= -1;
-                            }
-                        }
-
-                        if (rb.x < 40) { rb.x = 40; rb.dir = 1; }
-                        if (rb.x > w - 40) { rb.x = w - 40; rb.dir = -1; }
-
-                        const baseRy = this.getGroundY(rb.x) + rb.yOffset;
-                        const jumpOffset = rb.hopProgress > 0
-                            ? Math.sin(Math.min(1, rb.hopProgress) * Math.PI) * rb.hopHeight
-                            : 0;
-                        const ry = baseRy - jumpOffset;
-
-                        const furCol = rb.furTone === 'warm'
-                            ? (nf > 0.5 ? '#D6C7B2' : '#E7D8C3')
-                            : (rb.furTone === 'cream'
-                                ? (nf > 0.5 ? '#E2E8F0' : '#FFFBEB')
-                                : (nf > 0.5 ? '#94A3B8' : '#CBD5E1'));
-
-                        ctx.save();
-                        ctx.globalAlpha = creatureSpawnFactor * 0.95;
-                        ctx.translate(rb.x, ry);
-                        ctx.scale(rb.dir * growthScale, growthScale);
-
-                        ctx.fillStyle = '#FFFFFF';
-                        ctx.beginPath();
-                        ctx.arc(-8, -5, 2.6, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        ctx.fillStyle = furCol;
-                        ctx.beginPath();
-                        ctx.ellipse(-1, -5.5, 7.5, 5, 0, 0, Math.PI * 2);
-                        ctx.arc(5.5, -8.5, 4.3, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        ctx.beginPath();
-                        ctx.ellipse(4.2, -15, 1.7, 5.2, -0.18, 0, Math.PI * 2);
-                        ctx.ellipse(6.8, -14.8, 1.6, 5.0, 0.12, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        ctx.fillStyle = '#1E293B';
-                        ctx.beginPath();
-                        ctx.arc(7, -9, 1.1, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.restore();
-                    }
-                } else {
-                    for (const bug of this.groundBugs) bug.ageSec = 0;
-                    for (const rb of this.rabbits) rb.ageSec = 0;
-                }
-
-                const windFactor = Math.max(0, Math.min(1, (v - 0.35) / 0.35));
-                if (windFactor > 0.02 || sq > 0.02) {
-                    ctx.save();
-                    ctx.strokeStyle = nf > 0.5
-                        ? `rgba(186, 230, 253, ${0.14 + sq * 0.22})`
-                        : `rgba(255, 255, 255, ${0.22 + sq * 0.28})`;
-                    ctx.lineWidth = 1.2 + sq * 1.1;
-                    for (const rb of this.windRibbons) {
-                        rb.x += (rb.speedX + sq * 160) * 0.016;
-                        if (rb.x - rb.len > w) rb.x = -rb.len;
-                        const ry = rb.y + Math.sin(this.time * 2.2 + rb.phase) * 8;
-                        ctx.beginPath();
-                        ctx.moveTo(rb.x - rb.len, ry);
-                        ctx.quadraticCurveTo(rb.x - rb.len * 0.5, ry - 5 - sq * 8, rb.x, ry + 2);
-                        ctx.stroke();
-                    }
-                    ctx.restore();
-                }
-
-                const totalRain = Math.min(1, dr * 0.72 + sq * 1.0);
-                if (totalRain > 0.02) {
-                    const tiltX = -2.2 - sq * 9.5;
-                    const activeDrops = Math.floor(28 + totalRain * (this.raindrops.length - 28));
-
-                    ctx.save();
-                    ctx.strokeStyle = nf > 0.5
-                        ? `rgba(186, 230, 253, ${0.32 + totalRain * 0.42})`
-                        : `rgba(255, 255, 255, ${0.42 + totalRain * 0.45})`;
-                    ctx.lineWidth = 1.0 + sq * 1.1;
-                    ctx.lineCap = 'round';
-
-                    for (let i = 0; i < activeDrops; i++) {
-                        const d = this.raindrops[i];
-                        const fallSpeed = d.speedY * (0.75 + sq * 1.45);
-                        d.x += tiltX * fallSpeed * 0.0038;
-                        d.y += fallSpeed * 0.016;
-
-                        const gy = this.getGroundY(d.x);
-                        if (d.y >= gy) {
-                            if (this.ripples.length < 45 && Math.random() < 0.25 + totalRain * 0.35) {
-                                this.ripples.push({
-                                    x: d.x,
-                                    y: gy + 2 + Math.random() * 18,
-                                    r: 1.5,
-                                    maxR: 9 + sq * 10,
-                                    alpha: 0.55
-                                });
-                            }
-                            d.x = Math.random() * w;
-                            d.y = -15;
-                        }
-
-                        ctx.beginPath();
-                        ctx.moveTo(d.x, d.y);
-                        ctx.lineTo(d.x + tiltX * (d.len * 0.35), d.y + d.len * (1 + sq * 0.55));
-                        ctx.stroke();
-                    }
-
-                    for (let i = this.ripples.length - 1; i >= 0; i--) {
-                        const rp = this.ripples[i];
-                        rp.r += 0.45;
-                        rp.alpha *= 0.93;
-                        if (rp.r >= rp.maxR || rp.alpha <= 0.03) {
-                            this.ripples.splice(i, 1);
-                            continue;
-                        }
-                        ctx.strokeStyle = nf > 0.5
-                            ? `rgba(186, 230, 253, ${rp.alpha})`
-                            : `rgba(255, 255, 255, ${rp.alpha * 1.15})`;
-                        ctx.beginPath();
-                        ctx.ellipse(rp.x, rp.y, rp.r * 1.5, rp.r * 0.45, 0, 0, Math.PI * 2);
-                        ctx.stroke();
-                    }
-                    ctx.restore();
-                }
-
-                const insectPresence = Math.max(0, Math.min(1, (v - 0.36) / 0.34)) * (1 - sq * 0.85);
-                if (insectPresence > 0.02) {
-                    for (const cr of this.crickets) {
-                        cr.phase += 0.16;
-                        if (cr.hopProgress > 0) {
-                            cr.hopProgress += 0.045;
-                            cr.x += cr.dir * (cr.hopDist * 0.045);
-                            if (cr.hopProgress >= 1) {
-                                cr.hopProgress = 0;
-                                cr.hopTimer = 1.2 + Math.random() * 2.8;
-                            }
-                        } else {
-                            cr.hopTimer -= 0.016;
-                            if (cr.hopTimer <= 0) {
-                                cr.hopProgress = 0.01;
-                                if (Math.random() < 0.35) cr.dir *= -1;
-                            }
-                        }
-
-                        if (cr.x < 28) { cr.x = 28; cr.dir = 1; }
-                        if (cr.x > w - 28) { cr.x = w - 28; cr.dir = -1; }
-
-                        const baseCY = this.getGroundY(cr.x) + cr.yOffset;
-                        const jumpY = cr.hopProgress > 0
-                            ? Math.sin(Math.min(1, cr.hopProgress) * Math.PI) * cr.hopHeight
-                            : 0;
-                        const cy = baseCY - jumpY;
-
-                        ctx.save();
-                        ctx.globalAlpha = insectPresence * 0.9;
-                        ctx.translate(cr.x, cy);
-                        ctx.scale(cr.dir, 1);
-
-                        const bodyCol = cr.colorTone === 'green'
-                            ? (nf > 0.5 ? '#86EFAC' : '#4D7C0F')
-                            : (nf > 0.5 ? '#BEF264' : '#65A30D');
-
-                        ctx.strokeStyle = bodyCol;
-                        ctx.lineWidth = 1.3;
-                        ctx.beginPath();
-                        ctx.moveTo(-1, -2);
-                        ctx.lineTo(-4.5, -5.5);
-                        ctx.lineTo(-6, 0);
-                        ctx.stroke();
-
-                        ctx.fillStyle = bodyCol;
-                        ctx.beginPath();
-                        ctx.ellipse(0, -2.5, 5.5, 2.2, -0.15, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        ctx.beginPath();
-                        ctx.moveTo(4.5, -3);
-                        ctx.quadraticCurveTo(8, -7, 10.5, -5.5);
-                        ctx.stroke();
-                        ctx.restore();
-                    }
-
-                    for (const b of this.butterflies) {
-                        b.phase += 0.18;
-                        b.x += b.vx + Math.sin(this.time + b.phase * 0.2) * 0.4;
-                        b.y += Math.sin(b.phase * 0.45) * 0.65;
-
-                        if (b.x < -20) b.x = w + 20;
-                        if (b.x > w + 20) b.x = -20;
-
-                        const wingFlap = Math.abs(Math.sin(b.phase));
-                        ctx.save();
-                        ctx.translate(b.x, b.y);
-                        ctx.globalAlpha = insectPresence * 0.88;
-                        ctx.fillStyle = b.color;
-
-                        ctx.beginPath();
-                        ctx.ellipse(-b.size * 0.45 * wingFlap, -2, b.size * 0.65 * wingFlap, b.size * 0.45, -0.3, 0, Math.PI * 2);
-                        ctx.ellipse(b.size * 0.45 * wingFlap, -2, b.size * 0.65 * wingFlap, b.size * 0.45, 0.3, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.restore();
-                    }
-
-                    for (const bee of this.bees) {
-                        bee.phase += 0.55;
-                        bee.x += bee.vx + Math.cos(this.time * 1.6 + bee.phase * 0.15) * 0.55;
-                        bee.y += Math.sin(bee.phase * 0.35) * 0.85;
-
-                        if (bee.x < -20) bee.x = w + 20;
-                        if (bee.x > w + 20) bee.x = -20;
-
-                        const dir = (bee.vx + Math.cos(this.time * 1.6 + bee.phase * 0.15) * 0.55) >= 0 ? 1 : -1;
-                        const wingLift = Math.sin(bee.phase) * 2.5;
-
-                        ctx.save();
-                        ctx.globalAlpha = insectPresence * 0.92;
-                        ctx.translate(bee.x, bee.y);
-                        ctx.scale(dir, 1);
-
-                        ctx.fillStyle = nf > 0.5 ? 'rgba(226, 232, 240, 0.65)' : 'rgba(255, 255, 255, 0.78)';
-                        ctx.beginPath();
-                        ctx.ellipse(-1, -4.5 + wingLift * 0.4, 3.2, 1.8, -0.35, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        ctx.fillStyle = '#FACC15';
-                        ctx.beginPath();
-                        ctx.ellipse(0, -1.5, bee.size, bee.size * 0.72, 0, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        ctx.fillStyle = '#3F2E18';
-                        ctx.fillRect(-1.5, -1.5 - bee.size * 0.65, 1.6, bee.size * 1.3);
-                        ctx.fillRect(1.5, -1.5 - bee.size * 0.6, 1.5, bee.size * 1.2);
-                        ctx.restore();
-                    }
-                }
-
-                requestAnimationFrame(() => this.animate());
-            }
-        }
-
-        class SproutTypeApplication {
+        class MindGardenTypingApp {
             constructor() {
                 this.STORAGE_QUOTES_KEY = 'sprout_type_quotes_v3';
                 this.STORAGE_CATEGORIES_KEY = 'sprout_type_categories_v1';
-                this.STORAGE_STATS_KEY = 'sprout_type_stats_v2';
-
-                this.audio = new GardenAudioEngine();
-                this.garden = new LivingGardenCanvas(document.getElementById('ecosystemCanvas'));
-
-                this.hiddenInput = document.getElementById('hiddenTypingInput');
-                this.sentenceDisplay = document.getElementById('sentenceDisplay');
-                this.sourceDisplay = document.getElementById('sourceDisplay');
-                this.quoteFadeWrapper = document.getElementById('quoteFadeWrapper');
-                this.gentleNotice = document.getElementById('gentleNotice');
-                this.breathGuideText = document.getElementById('breathGuideText');
-
-                this.stageEmoji = document.getElementById('stageEmoji');
-                this.stageLabelText = document.getElementById('stageLabelText');
-                this.vitalityPercent = document.getElementById('vitalityPercent');
-                this.drizzleBadge = document.getElementById('drizzleBadge');
-                this.squallBadge = document.getElementById('squallBadge');
-                this.zenToast = document.getElementById('zenToast');
+                this.STORAGE_COUNT_KEY = 'sprout_type_completed_v1';
 
                 this.categories = this.loadCategories();
                 this.quotes = this.loadQuotes();
                 this.completedCount = this.loadCompletedCount();
                 this.activeCategory = 'ALL';
-                this.currentIndex = 0;
-                this.isRandomOrder = false;
+                this.isRandomOrder = true;
+                const initialIndices = this.getFilteredIndices();
+                this.currentIndex = initialIndices.length > 0
+                    ? initialIndices[Math.floor(Math.random() * initialIndices.length)]
+                    : 0;
                 this.isComposing = false;
                 this.isSentenceDone = false;
 
+                this.db = null;
+                this.auth = null;
+                this.user = null;
+                this.appId = typeof __app_id !== 'undefined' ? __app_id : 'mind-garden-type';
+
                 const now = performance.now();
                 this.vitality = 0.0;
-                this.sproutCount = 0;
-                this.validKeystrokes = 0;
-                this.lastActiveTypingTime = 0;
-                this.lastCommittedKeyTime = 0;
-                this.lastStageIndex = -1;
+                this.correctKeystrokes = 0;
+                this.lastKeystrokeTime = now - 10000;
+                this.calmScore = 1.0;
+                this.errorFlash = 0.0;
+                this.mistPulse = 0.0;
 
-                this.nextDrizzleAt = now + (10 + Math.random() * 5) * 1000;
-                this.drizzleEndAt = 0;
+                this.dayPhase = 0.24;
+                this.dayCycleDuration = 60.0;
+                this.isNightTheme = false;
+
                 this.drizzleActive = false;
-                this.drizzleIntensity = 0;
-
-                this.nextSquallAt = now + (120 + Math.random() * 60) * 1000;
-                this.squallEndAt = 0;
+                this.drizzleTimer = 6.0;
                 this.squallActive = false;
-                this.squallIntensity = 0;
+                this.squallTimer = 150.0;
 
-                this.dayNightPeriodMs = 60000;
-                this.cycleStartAt = now;
-                this.manualPhaseOffset = this.dayNightPeriodMs * 1.48;
-                this.nightFactor = 0.52;
-                this.lastNightCycleCount = 0;
-                this.starOnlyNight = false;
+                this.sprouts = [];
+                this.grassBlades = [];
+                this.worms = [];
+                this.rabbits = [];
+                this.crickets = [];
+                this.butterflies = [];
+                this.bees = [];
+                this.rainDrops = [];
+                this.ripples = [];
+                this.windRibbons = [];
+                this.pollenParticles = [];
+                this.stars = [];
+                this.clouds = [];
+                this.soilCracks = [];
+                this.pebbles = [];
 
+                this.soundEnabled = true;
+                this.audioCtx = null;
+                this.masterGain = null;
+                this.windGain = null;
+                this.rainGain = null;
+                this.breathTimer = null;
+
+                this.canvas = document.getElementById('ecosystemCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.hiddenInput = document.getElementById('hiddenTypingInput');
+                this.sentenceDisplay = document.getElementById('sentenceDisplay');
+                this.sourceDisplay = document.getElementById('sourceDisplay');
+                this.gentleNotice = document.getElementById('gentleNotice');
+                this.zenToast = document.getElementById('zenToast');
+                this.quoteFadeWrapper = document.getElementById('quoteFadeWrapper');
+                this.categoryFilterBar = document.getElementById('categoryFilterBar');
+
+                this.stageBadgePill = document.getElementById('stageBadgePill');
+                this.stageEmoji = document.getElementById('stageEmoji');
+                this.stageLabelText = document.getElementById('stageLabelText');
+                this.vitalityPercent = document.getElementById('vitalityPercent');
+                this.drizzleBadge = document.getElementById('drizzleBadge');
+                this.squallBadge = document.getElementById('squallBadge');
+
+                this.resizeCanvas();
+                this.initWorldEntities();
                 this.renderCategoryFilterBar();
                 this.bindEvents();
                 this.syncActiveQuote();
+                this.loadFromRepositoryJson();
+                this.initCloudSync();
                 this.startBreathCycle();
                 this.startEcosystemLoop();
+            }
+
+            async loadFromRepositoryJson() {
+                try {
+                    const res = await fetch(`./sentences.json?t=${Date.now()}`, { cache: 'no-store' });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    let updated = false;
+                    if (Array.isArray(data.categories) && data.categories.length > 0) {
+                        this.categories = data.categories.map(c => ({
+                            id: String(c.id || c.label || 'SMILE').trim(),
+                            label: String(c.label || c.id || 'SMILE').trim(),
+                            icon: String(c.icon || '🌿').trim()
+                        }));
+                        localStorage.setItem(this.STORAGE_CATEGORIES_KEY, JSON.stringify(this.categories));
+                        updated = true;
+                    }
+                    if (Array.isArray(data.quotes) && data.quotes.length > 0) {
+                        this.quotes = data.quotes.map(q => ({
+                            category: String(q.category || (this.categories[0] ? this.categories[0].id : 'SMILE')).trim(),
+                            text: String(q.text || '').trim(),
+                            source: String(q.source || '').trim()
+                        })).filter(q => q.text.length > 0);
+                        localStorage.setItem(this.STORAGE_QUOTES_KEY, JSON.stringify(this.quotes));
+                        updated = true;
+                    }
+                    if (updated) {
+                        this.renderCategoryFilterBar();
+                        const indices = this.getFilteredIndices();
+                        this.currentIndex = indices.length > 0
+                            ? (this.isRandomOrder ? indices[Math.floor(Math.random() * indices.length)] : indices[0])
+                            : 0;
+                        this.syncActiveQuote();
+                    }
+                } catch (e) {
+                    // 로컬 단독 실행 시 기본 문장 유지
+                }
+            }
+
+            async initCloudSync() {
+                try {
+                    if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    this.auth = getAuth(app);
+                    this.db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(this.auth, __initial_auth_token);
+                        this.user = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(this.auth);
+                        this.user = cred.user;
+                    }
+
+                    if (!this.user) return;
+                    const libCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'garden_library');
+                    onSnapshot(libCol, (snapshot) => {
+                        snapshot.forEach((docSnap) => {
+                            const data = docSnap.data();
+                            if (docSnap.id === 'categories' && Array.isArray(data.items) && data.items.length > 0) {
+                                this.categories = data.items;
+                                localStorage.setItem(this.STORAGE_CATEGORIES_KEY, JSON.stringify(this.categories));
+                                this.renderCategoryFilterBar();
+                            } else if (docSnap.id === 'quotes' && Array.isArray(data.items) && data.items.length > 0) {
+                                this.quotes = data.items;
+                                localStorage.setItem(this.STORAGE_QUOTES_KEY, JSON.stringify(this.quotes));
+                                this.renderCategoryFilterBar();
+                                if (this.currentIndex >= this.quotes.length) {
+                                    this.currentIndex = 0;
+                                    this.syncActiveQuote();
+                                }
+                            }
+                        });
+                    }, () => {});
+                } catch (e) {}
             }
 
             loadCategories() {
@@ -1769,36 +585,27 @@
                             }));
                         }
                     }
-                } catch (e) {
-                    // 무시
-                }
+                } catch (e) {}
                 return DEFAULT_CATEGORIES.map(c => ({ ...c }));
             }
 
             loadQuotes() {
-                const fallbackId = this.categories[0] ? this.categories[0].id : 'SMILE';
                 try {
                     const raw = localStorage.getItem(this.STORAGE_QUOTES_KEY);
                     if (raw) {
                         const parsed = JSON.parse(raw);
                         if (Array.isArray(parsed) && parsed.length > 0) {
-                            return parsed.map(q => ({
-                                category: q.category || fallbackId,
-                                text: q.text || '',
-                                source: q.source || ''
-                            }));
+                            return parsed;
                         }
                     }
-                } catch (e) {
-                    // 무시
-                }
+                } catch (e) {}
                 return DEFAULT_QUOTES.map(q => ({ ...q }));
             }
 
             loadCompletedCount() {
                 try {
-                    const val = parseInt(localStorage.getItem(this.STORAGE_STATS_KEY) || '0', 10);
-                    return Number.isNaN(val) ? 0 : val;
+                    const val = parseInt(localStorage.getItem(this.STORAGE_COUNT_KEY) || '0', 10);
+                    return Number.isFinite(val) ? val : 0;
                 } catch (e) {
                     return 0;
                 }
@@ -1806,75 +613,279 @@
 
             saveCompletedCount() {
                 try {
-                    localStorage.setItem(this.STORAGE_STATS_KEY, String(this.completedCount));
-                } catch (e) {
-                    // 무시
+                    localStorage.setItem(this.STORAGE_COUNT_KEY, String(this.completedCount));
+                } catch (e) {}
+            }
+
+            getFilteredIndices() {
+                if (this.activeCategory === 'ALL') {
+                    return this.quotes.map((_, idx) => idx);
                 }
+                const matched = [];
+                this.quotes.forEach((q, idx) => {
+                    if (q.category === this.activeCategory) matched.push(idx);
+                });
+                return matched.length > 0 ? matched : this.quotes.map((_, idx) => idx);
             }
 
             renderCategoryFilterBar() {
-                const bar = document.getElementById('categoryFilterBar');
-                if (!bar) return;
+                if (!this.categoryFilterBar) return;
+                const allBtn = `<button type="button" data-cat="ALL" class="px-2.5 py-1 rounded-full text-[11px] transition-all cursor-pointer ${this.activeCategory === 'ALL' ? 'font-medium' : 'opacity-75 hover:opacity-100'}" style="${this.activeCategory === 'ALL' ? 'background-color: var(--accent-soft); color: var(--accent-color);' : 'color: var(--text-muted);'}">전체 (${this.quotes.length})</button>`;
+                const catBtns = this.categories.map(cat => {
+                    const count = this.quotes.filter(q => q.category === cat.id).length;
+                    const isActive = this.activeCategory === cat.id;
+                    return `<button type="button" data-cat="${cat.id}" class="px-2.5 py-1 rounded-full text-[11px] transition-all cursor-pointer ${isActive ? 'font-medium' : 'opacity-75 hover:opacity-100'}" style="${isActive ? 'background-color: var(--accent-soft); color: var(--accent-color);' : 'color: var(--text-muted);'}">${cat.icon} ${cat.label} (${count})</button>`;
+                }).join('');
 
-                if (this.activeCategory !== 'ALL' && !this.categories.some(c => c.id === this.activeCategory)) {
-                    this.activeCategory = 'ALL';
-                }
-
-                const makeBtn = (catId, labelText) => {
-                    const isActive = this.activeCategory === catId;
-                    const activeCls = isActive ? 'zen-pill-btn active !border-0' : 'rounded-full transition';
-                    const styleAttr = isActive ? '' : 'style="color: var(--text-muted);"';
-                    return `<button type="button" data-cat="${this.escapeHTML(catId)}" class="cat-filter-btn ${activeCls} px-2.5 py-1 text-[11px] cursor-pointer" ${styleAttr}>${this.escapeHTML(labelText)}</button>`;
-                };
-
-                bar.innerHTML = makeBtn('ALL', '전체') + this.categories.map(c => makeBtn(c.id, c.label)).join('');
-
-                bar.querySelectorAll('.cat-filter-btn').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        this.activeCategory = btn.getAttribute('data-cat') || 'ALL';
+                this.categoryFilterBar.innerHTML = allBtn + catBtns;
+                this.categoryFilterBar.querySelectorAll('button[data-cat]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.activeCategory = btn.dataset.cat;
                         this.renderCategoryFilterBar();
-                        const validIndices = this.getFilteredIndices();
-                        this.currentIndex = validIndices[0] || 0;
-                        this.syncActiveQuote();
-                        this.showToast(
-                            this.activeCategory === 'ALL'
-                                ? `전체 문장(${this.quotes.length}개)을 연습합니다.`
-                                : `${this.activeCategory} 카테고리(${validIndices.length}개)를 연습합니다.`
-                        );
-                        this.focusInput();
+                        const indices = this.getFilteredIndices();
+                        if (indices.length > 0) {
+                            this.currentIndex = this.isRandomOrder
+                                ? indices[Math.floor(Math.random() * indices.length)]
+                                : indices[0];
+                            this.transitionToSentence();
+                        }
                     });
                 });
             }
 
-            getFilteredIndices() {
-                const fallbackId = this.categories[0] ? this.categories[0].id : 'SMILE';
-                const indices = [];
-                this.quotes.forEach((q, idx) => {
-                    if (this.activeCategory === 'ALL' || (q.category || fallbackId) === this.activeCategory) {
-                        indices.push(idx);
+            syncActiveQuote() {
+                if (!this.quotes.length) this.quotes = DEFAULT_QUOTES.map(q => ({ ...q }));
+                if (this.currentIndex < 0 || this.currentIndex >= this.quotes.length) {
+                    this.currentIndex = 0;
+                }
+                const item = this.quotes[this.currentIndex];
+                this.hiddenInput.value = '';
+                this.isComposing = false;
+                this.isSentenceDone = false;
+                this.renderSentenceDisplay('');
+                const catObj = this.categories.find(c => c.id === item.category);
+                const catTag = catObj ? `[${catObj.icon} ${catObj.label}] ` : '';
+                this.sourceDisplay.textContent = item.source ? `— ${catTag}${item.source}` : (catTag ? `— ${catTag}` : '');
+                this.hideGentleNotice();
+            }
+
+            renderSentenceDisplay(typedValue) {
+                const item = this.quotes[this.currentIndex];
+                const target = item.text;
+                const paragraphs = target.split('\n');
+                const typedParagraphs = typedValue.split('\n');
+                const activeParaIdx = Math.min(typedParagraphs.length - 1, paragraphs.length - 1);
+
+                let startPara = activeParaIdx;
+                let endPara = Math.min(paragraphs.length - 1, activeParaIdx + 1);
+                if (endPara === startPara && startPara > 0) {
+                    startPara = Math.max(0, endPara - 1);
+                }
+
+                let globalOffset = 0;
+                for (let p = 0; p < startPara; p++) {
+                    globalOffset += paragraphs[p].length + 1;
+                }
+
+                const fragment = document.createDocumentFragment();
+                for (let p = startPara; p <= endPara; p++) {
+                    const paraText = paragraphs[p];
+                    const paraDiv = document.createElement('div');
+                    paraDiv.className = 'paragraph-block';
+
+                    for (let i = 0; i < paraText.length; i++) {
+                        const charIdx = globalOffset + i;
+                        const span = document.createElement('span');
+                        span.className = 'char-unit';
+                        span.textContent = paraText[i];
+
+                        if (charIdx < typedValue.length) {
+                            const isLastComposing = this.isComposing && charIdx === typedValue.length - 1;
+                            if (isLastComposing) {
+                                span.classList.add('char-composing');
+                            } else if (typedValue[charIdx] === target[charIdx]) {
+                                span.classList.add('char-correct');
+                            } else {
+                                span.classList.add('char-error');
+                            }
+                        } else if (charIdx === typedValue.length && !this.isSentenceDone) {
+                            span.classList.add('char-pending', 'char-cursor');
+                        } else {
+                            span.classList.add('char-pending');
+                        }
+                        paraDiv.appendChild(span);
+                    }
+
+                    globalOffset += paraText.length;
+
+                    if (p < paragraphs.length - 1) {
+                        const nlIdx = globalOffset;
+                        const nlSpan = document.createElement('span');
+                        nlSpan.className = 'char-unit newline-marker';
+                        nlSpan.textContent = '↵';
+                        if (nlIdx < typedValue.length) {
+                            nlSpan.classList.add(typedValue[nlIdx] === '\n' ? 'char-correct' : 'char-error');
+                        } else if (nlIdx === typedValue.length && !this.isSentenceDone) {
+                            nlSpan.classList.add('char-pending', 'char-cursor');
+                        } else {
+                            nlSpan.classList.add('char-pending');
+                        }
+                        paraDiv.appendChild(nlSpan);
+                        globalOffset += 1;
+                    }
+
+                    fragment.appendChild(paraDiv);
+                }
+
+                this.sentenceDisplay.innerHTML = '';
+                this.sentenceDisplay.appendChild(fragment);
+            }
+
+            bindEvents() {
+                window.addEventListener('resize', () => this.resizeCanvas());
+
+                const focusInput = () => {
+                    if (document.activeElement !== this.hiddenInput) {
+                        this.hiddenInput.focus({ preventScroll: true });
+                    }
+                };
+                document.getElementById('practiceStage').addEventListener('click', focusInput);
+                window.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey || e.metaKey || e.altKey) return;
+                    if (document.activeElement !== this.hiddenInput) {
+                        focusInput();
                     }
                 });
-                return indices.length > 0 ? indices : this.quotes.map((_, idx) => idx);
+
+                this.hiddenInput.addEventListener('compositionstart', () => {
+                    this.isComposing = true;
+                });
+                this.hiddenInput.addEventListener('compositionend', () => {
+                    this.isComposing = false;
+                    this.handleTypingInput();
+                });
+                this.hiddenInput.addEventListener('input', () => {
+                    this.handleTypingInput();
+                });
+
+                document.getElementById('orderToggleBtn').addEventListener('click', () => {
+                    this.isRandomOrder = !this.isRandomOrder;
+                    document.getElementById('orderIcon').textContent = this.isRandomOrder ? '🔀' : '🔁';
+                    document.getElementById('orderLabel').textContent = this.isRandomOrder ? '무작위' : '순서대로';
+                    this.showToast(this.isRandomOrder ? '무작위 순서로 진행합니다.' : '순서대로 진행합니다.');
+                });
+
+                document.getElementById('prevSentenceBtn').addEventListener('click', () => {
+                    this.moveSentence(-1);
+                });
+
+                document.getElementById('nextSentenceBtn').addEventListener('click', () => {
+                    this.moveSentence(1);
+                });
+
+                document.getElementById('ringBowlBtn').addEventListener('click', () => {
+                    this.initAudio();
+                    this.playBirdChirp(true);
+                });
+
+                document.getElementById('soundToggleBtn').addEventListener('click', () => {
+                    this.soundEnabled = !this.soundEnabled;
+                    const btn = document.getElementById('soundToggleBtn');
+                    btn.classList.toggle('active', this.soundEnabled);
+                    document.getElementById('soundIcon').textContent = this.soundEnabled ? '🔊' : '🔇';
+                    document.getElementById('soundLabel').textContent = this.soundEnabled ? '소리 켜짐' : '소리 꺼짐';
+                    if (this.soundEnabled) {
+                        this.initAudio();
+                    } else if (this.masterGain && this.audioCtx) {
+                        this.masterGain.gain.setTargetAtTime(0, this.audioCtx.currentTime, 0.25);
+                    }
+                });
             }
 
-            getCurrentQuote() {
-                if (!this.quotes.length) return DEFAULT_QUOTES[0];
-                const validIndices = this.getFilteredIndices();
-                if (!validIndices.includes(this.currentIndex)) {
-                    this.currentIndex = validIndices[0];
+            handleTypingInput() {
+                if (this.isSentenceDone) return;
+                this.initAudio();
+
+                const target = this.quotes[this.currentIndex].text;
+                let typed = this.hiddenInput.value;
+                if (typed.length > target.length) {
+                    typed = typed.slice(0, target.length);
+                    this.hiddenInput.value = typed;
                 }
-                return this.quotes[this.currentIndex];
+
+                const now = performance.now();
+                const lastIdx = typed.length - 1;
+                if (lastIdx >= 0 && !this.isComposing) {
+                    if (typed[lastIdx] === target[lastIdx]) {
+                        this.lastKeystrokeTime = now;
+                        this.correctKeystrokes += 1;
+                        this.vitality = Math.min(1.0, this.vitality + 0.016);
+                        if (this.correctKeystrokes >= 5) {
+                            this.spawnOrGrowSprout();
+                        }
+                    } else {
+                        this.errorFlash = 1.0;
+                    }
+                }
+
+                this.renderSentenceDisplay(typed);
+
+                if (!this.isComposing && typed === target) {
+                    this.completeCurrentSentence();
+                }
             }
 
-            updateSourceUI() {
-                const q = this.getCurrentQuote();
-                const catTag = q.category ? `[${q.category}] ` : '';
-                this.sourceDisplay.textContent = q.source ? `— ${catTag}${q.source}` : (q.category ? `— ${q.category}` : '');
+            completeCurrentSentence() {
+                this.isSentenceDone = true;
+                this.completedCount += 1;
+                this.saveCompletedCount();
+                this.vitality = Math.min(1.0, this.vitality + 0.07);
+                this.mistPulse = 1.0;
+                this.playBirdChirp();
+                this.showGentleNotice('고운 호흡으로 한 문장을 피워냈습니다 🌱');
+
+                setTimeout(() => {
+                    this.moveSentence(1);
+                }, 1350);
             }
 
-            focusInput() {
-                this.hiddenInput.focus();
+            moveSentence(step) {
+                const indices = this.getFilteredIndices();
+                if (!indices.length) return;
+
+                if (this.isRandomOrder && indices.length > 1) {
+                    let next = this.currentIndex;
+                    let guard = 0;
+                    while (next === this.currentIndex && guard < 15) {
+                        next = indices[Math.floor(Math.random() * indices.length)];
+                        guard++;
+                    }
+                    this.currentIndex = next;
+                } else {
+                    const pos = indices.indexOf(this.currentIndex);
+                    const nextPos = pos === -1 ? 0 : (pos + step + indices.length) % indices.length;
+                    this.currentIndex = indices[nextPos];
+                }
+                this.transitionToSentence();
+            }
+
+            transitionToSentence() {
+                this.quoteFadeWrapper.classList.remove('quote-fade-in');
+                this.quoteFadeWrapper.classList.add('quote-fade-out');
+                setTimeout(() => {
+                    this.syncActiveQuote();
+                    this.quoteFadeWrapper.classList.remove('quote-fade-out');
+                    this.quoteFadeWrapper.classList.add('quote-fade-in');
+                }, 260);
+            }
+
+            showGentleNotice(msg) {
+                this.gentleNotice.textContent = msg;
+                this.gentleNotice.style.opacity = '1';
+            }
+
+            hideGentleNotice() {
+                this.gentleNotice.style.opacity = '0';
             }
 
             showToast(msg) {
@@ -1886,455 +897,607 @@
                 }, 2600);
             }
 
-            showGentleNotice(msg, isAgitated = false) {
-                this.gentleNotice.textContent = msg;
-                this.gentleNotice.style.color = isAgitated
-                    ? 'var(--agitated-color)'
-                    : 'var(--accent-color)';
-                this.gentleNotice.style.opacity = '1';
-
-                clearTimeout(this.noticeTimer);
-                this.noticeTimer = setTimeout(() => {
-                    this.gentleNotice.style.opacity = '0';
-                }, 3200);
+            startBreathCycle() {
+                const phrases = [
+                    '숨을 고르며 천천히 새싹을 틔워보세요...',
+                    '들이마시고... 내쉬며 한 글자씩 마음을 내려놓습니다...',
+                    '서두르지 않아도 괜찮습니다. 정원은 당신의 속도로 자랍니다...'
+                ];
+                let idx = 0;
+                const el = document.getElementById('breathGuideText');
+                this.breathTimer = setInterval(() => {
+                    idx = (idx + 1) % phrases.length;
+                    if (el) el.textContent = phrases[idx];
+                }, 12000);
             }
 
-            startBreathCycle() {
-                const cycle = () => {
-                    this.breathGuideText.textContent = "숨을 고르며 천천히 새싹을 틔워보세요...";
-                    setTimeout(() => {
-                        this.breathGuideText.textContent = "잠시 고요히 머물렀다가...";
-                    }, 4000);
-                    setTimeout(() => {
-                        this.breathGuideText.textContent = "내쉬는 숨에 한 글자씩...";
-                    }, 6000);
-                };
-                cycle();
-                setInterval(cycle, 12000);
+            // ================= Web Audio API 자연 사운드 =================
+            initAudio() {
+                if (!this.soundEnabled) return;
+                if (!this.audioCtx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    this.audioCtx = new AudioCtx();
+                    this.masterGain = this.audioCtx.createGain();
+                    this.masterGain.gain.value = 0.25;
+                    this.masterGain.connect(this.audioCtx.destination);
+
+                    // 핑크 노이즈 기반 바람·빗소리 생성기
+                    const bufferSize = this.audioCtx.sampleRate * 2;
+                    const noiseBuffer = this.audioCtx.createBuffer(1, bufferSize, this.audioCtx.sampleRate);
+                    const output = noiseBuffer.getChannelData(0);
+                    let b0 = 0, b1 = 0, b2 = 0;
+                    for (let i = 0; i < bufferSize; i++) {
+                        const white = Math.random() * 2 - 1;
+                        b0 = 0.99765 * b0 + white * 0.099046;
+                        b1 = 0.96300 * b1 + white * 0.2965164;
+                        b2 = 0.57000 * b2 + white * 1.0526913;
+                        output[i] = (b0 + b1 + b2 + white * 0.1848) * 0.08;
+                    }
+
+                    const windSrc = this.audioCtx.createBufferSource();
+                    windSrc.buffer = noiseBuffer;
+                    windSrc.loop = true;
+                    const windFilter = this.audioCtx.createBiquadFilter();
+                    windFilter.type = 'bandpass';
+                    windFilter.frequency.value = 340;
+                    windFilter.Q.value = 1.4;
+                    this.windGain = this.audioCtx.createGain();
+                    this.windGain.gain.value = 0;
+                    windSrc.connect(windFilter);
+                    windFilter.connect(this.windGain);
+                    this.windGain.connect(this.masterGain);
+                    windSrc.start();
+
+                    const rainSrc = this.audioCtx.createBufferSource();
+                    rainSrc.buffer = noiseBuffer;
+                    rainSrc.loop = true;
+                    const rainFilter = this.audioCtx.createBiquadFilter();
+                    rainFilter.type = 'highpass';
+                    rainFilter.frequency.value = 950;
+                    this.rainGain = this.audioCtx.createGain();
+                    this.rainGain.gain.value = 0;
+                    rainSrc.connect(rainFilter);
+                    rainFilter.connect(this.rainGain);
+                    this.rainGain.connect(this.masterGain);
+                    rainSrc.start();
+                }
+
+                if (this.audioCtx.state === 'suspended') {
+                    this.audioCtx.resume();
+                }
+                if (this.masterGain) {
+                    this.masterGain.gain.setTargetAtTime(0.25, this.audioCtx.currentTime, 0.2);
+                }
+            }
+
+            playBirdChirp(manual = false) {
+                if (!this.soundEnabled || !this.audioCtx) return;
+                const now = this.audioCtx.currentTime;
+                const notes = manual
+                    ? [2100, 2650, 2350, 3100]
+                    : [1950, 2480, 2850];
+                notes.forEach((freq, idx) => {
+                    const osc = this.audioCtx.createOscillator();
+                    const gain = this.audioCtx.createGain();
+                    osc.type = 'sine';
+                    const t = now + idx * 0.13;
+                    osc.frequency.setValueAtTime(freq, t);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 1.24, t + 0.06);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 0.92, t + 0.12);
+                    gain.gain.setValueAtTime(0.0001, t);
+                    gain.gain.linearRampToValueAtTime(0.12, t + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.125);
+                    osc.connect(gain);
+                    gain.connect(this.masterGain);
+                    osc.start(t);
+                    osc.stop(t + 0.13);
+                });
+            }
+
+            // ================= 정원 생태계 Canvas 시뮬레이션 =================
+            resizeCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                this.width = window.innerWidth;
+                this.height = window.innerHeight;
+                this.canvas.width = this.width * dpr;
+                this.canvas.height = this.height * dpr;
+                this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                this.groundY = this.height * 0.62;
+            }
+
+            initWorldEntities() {
+                for (let i = 0; i < 65; i++) {
+                    this.stars.push({
+                        x: Math.random(),
+                        y: Math.random() * 0.48,
+                        r: 0.7 + Math.random() * 1.5,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                for (let i = 0; i < 5; i++) {
+                    this.clouds.push({
+                        x: Math.random() * this.width,
+                        y: this.height * (0.1 + Math.random() * 0.18),
+                        scale: 0.75 + Math.random() * 0.65,
+                        speed: 5 + Math.random() * 7
+                    });
+                }
+
+                for (let i = 0; i < 18; i++) {
+                    this.soilCracks.push({
+                        x: 0.05 + Math.random() * 0.9,
+                        yOffset: 10 + Math.random() * 75,
+                        len: 22 + Math.random() * 38,
+                        angle: (Math.random() - 0.5) * 0.5
+                    });
+                }
+
+                for (let i = 0; i < 24; i++) {
+                    this.pebbles.push({
+                        x: 0.04 + Math.random() * 0.92,
+                        yOffset: 6 + Math.random() * 80,
+                        rx: 3 + Math.random() * 5,
+                        ry: 2 + Math.random() * 3
+                    });
+                }
+
+                for (let i = 0; i < 10; i++) {
+                    this.windRibbons.push({
+                        x: Math.random() * this.width,
+                        y: this.height * (0.28 + Math.random() * 0.34),
+                        len: 60 + Math.random() * 90,
+                        speed: 45 + Math.random() * 55,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            spawnOrGrowSprout() {
+                if (this.sprouts.length < 42 && (this.sprouts.length === 0 || Math.random() < 0.45)) {
+                    const colors = ['#E88D9C', '#F2C96B', '#9CC5E8', '#D8A7E8', '#F49E72'];
+                    this.sprouts.push({
+                        xRatio: 0.08 + Math.random() * 0.84,
+                        yOffset: -2 + Math.random() * 18,
+                        maxHeight: 28 + Math.random() * 44,
+                        growth: 0.08,
+                        swayPhase: Math.random() * Math.PI * 2,
+                        flowerColor: colors[Math.floor(Math.random() * colors.length)],
+                        hasFlower: Math.random() > 0.25
+                    });
+                } else if (this.sprouts.length > 0) {
+                    const target = this.sprouts[Math.floor(Math.random() * this.sprouts.length)];
+                    target.growth = Math.min(1.0, target.growth + 0.14);
+                }
             }
 
             startEcosystemLoop() {
-                let lastTick = performance.now();
-
-                const tick = (now) => {
-                    const dt = Math.min(0.1, (now - lastTick) / 1000);
-                    lastTick = now;
-
-                    const totalCycleMs = this.dayNightPeriodMs * 2;
-                    const elapsedMs = (now - this.cycleStartAt) + this.manualPhaseOffset;
-                    const phase = ((elapsedMs % totalCycleMs) + totalCycleMs) % totalCycleMs / totalCycleMs;
-                    this.nightFactor = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
-
-                    const nightCycleIdx = Math.floor((elapsedMs + this.dayNightPeriodMs * 0.5) / totalCycleMs);
-                    if (nightCycleIdx !== this.lastNightCycleCount) {
-                        this.lastNightCycleCount = nightCycleIdx;
-                        this.starOnlyNight = Math.random() < 0.22;
-                    }
-
-                    const isNightVisual = this.nightFactor >= 0.52;
-                    const currentTheme = document.body.getAttribute('data-theme');
-                    const desiredTheme = isNightVisual ? 'dark' : 'light';
-                    if (currentTheme !== desiredTheme) {
-                        document.body.setAttribute('data-theme', desiredTheme);
-                    }
-
-                    const idleSec = (now - this.lastActiveTypingTime) / 1000;
-                    if (this.lastActiveTypingTime === 0 || idleSec > 3.5) {
-                        this.vitality = Math.max(0, this.vitality - 0.0048 * dt);
-                        if (this.vitality <= 0.002) {
-                            this.validKeystrokes = 0;
-                        }
-                    }
-
-                    if (this.vitality >= 0.60) {
-                        if (!this.drizzleActive && !this.squallActive && now >= this.nextDrizzleAt) {
-                            this.drizzleActive = true;
-                            this.drizzleEndAt = now + (3 + Math.random() * 2) * 1000;
-                            this.drizzleBadge.classList.remove('hidden');
-                        }
-                    } else if (this.drizzleActive) {
-                        this.drizzleActive = false;
-                        this.drizzleBadge.classList.add('hidden');
-                    }
-
-                    if (this.drizzleActive) {
-                        if (now < this.drizzleEndAt && !this.squallActive) {
-                            this.drizzleIntensity = Math.min(1, this.drizzleIntensity + dt * 1.4);
-                        } else {
-                            this.drizzleActive = false;
-                            this.nextDrizzleAt = now + (10 + Math.random() * 5) * 1000;
-                            this.drizzleBadge.classList.add('hidden');
-                        }
-                    } else {
-                        this.drizzleIntensity = Math.max(0, this.drizzleIntensity - dt * 1.1);
-                    }
-
-                    if (!this.squallActive && now >= this.nextSquallAt) {
-                        this.squallActive = true;
-                        this.squallEndAt = now + (3 + Math.random() * 2) * 1000;
-                        this.squallBadge.classList.remove('hidden');
-                        this.showGentleNotice("⛈️ 시원한 비바람이 불어와 대지를 깊숙이 적십니다...", false);
-                    }
-
-                    if (this.squallActive) {
-                        if (now < this.squallEndAt) {
-                            this.squallIntensity = Math.min(1, this.squallIntensity + dt * 1.6);
-                            this.vitality = Math.min(1, this.vitality + 0.012 * dt);
-                        } else {
-                            this.squallActive = false;
-                            this.nextSquallAt = now + (120 + Math.random() * 60) * 1000;
-                            this.squallBadge.classList.add('hidden');
-                            this.vitality = Math.min(1, this.vitality + 0.045);
-                            this.showGentleNotice("🌦️ 비바람이 지나가고 정원이 한층 더 푸르러졌습니다.", false);
-                        }
-                    } else {
-                        this.squallIntensity = Math.max(0, this.squallIntensity - dt * 1.1);
-                    }
-
-                    this.garden.setVitality(this.vitality);
-                    this.garden.setDrizzleIntensity(this.drizzleIntensity);
-                    this.garden.setSquallIntensity(this.squallIntensity);
-                    this.garden.setNightState(this.nightFactor, this.starOnlyNight);
-                    this.audio.updateEnvironmentAudio(this.vitality, this.drizzleIntensity, this.squallIntensity);
-                    this.updateStageBadgeUI();
-
-                    requestAnimationFrame(tick);
+                let lastTime = performance.now();
+                const loop = (now) => {
+                    const dt = Math.min(0.05, (now - lastTime) / 1000);
+                    lastTime = now;
+                    this.updateEcosystem(dt, now);
+                    this.renderEcosystem(now);
+                    requestAnimationFrame(loop);
                 };
-
-                requestAnimationFrame(tick);
+                requestAnimationFrame(loop);
             }
 
-            updateStageBadgeUI() {
+            updateEcosystem(dt, now) {
+                // 60초 주기 낮·밤 자동 순환 (여명 0.24 시작)
+                this.dayPhase = (this.dayPhase + dt / this.dayCycleDuration) % 1.0;
+                const isNight = this.dayPhase > 0.72 || this.dayPhase < 0.14;
+                if (isNight !== this.isNightTheme) {
+                    this.isNightTheme = isNight;
+                    document.body.setAttribute('data-theme', isNight ? 'dark' : 'light');
+                }
+
+                // 타이핑 정지 시 생명력 서서히 감소
+                const idleSec = (now - this.lastKeystrokeTime) / 1000;
+                if (idleSec > 3.5 && this.vitality > 0) {
+                    this.vitality = Math.max(0, this.vitality - 0.0048 * dt);
+                    if (this.vitality <= 0.01) {
+                        this.correctKeystrokes = 0;
+                    }
+                }
+
+                // 생명력에 따른 식물 성장/쇠퇴 동기화
+                const targetSproutCount = this.vitality < 0.04 ? 0 : Math.floor(this.vitality * 42);
+                while (this.sprouts.length > targetSproutCount) {
+                    this.sprouts.pop();
+                }
+                this.sprouts.forEach(s => {
+                    const desired = Math.min(1.0, this.vitality * 1.25);
+                    s.growth += (desired - s.growth) * Math.min(1, dt * 1.8);
+                });
+
+                // 잔디 밀도 조절
+                const desiredGrass = this.vitality < 0.05 ? 0 : Math.floor(this.vitality * 110);
+                while (this.grassBlades.length < desiredGrass) {
+                    this.grassBlades.push({
+                        xRatio: 0.03 + Math.random() * 0.94,
+                        yOffset: -2 + Math.random() * 24,
+                        h: 8 + Math.random() * 14,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+                while (this.grassBlades.length > desiredGrass) {
+                    this.grassBlades.pop();
+                }
+
+                // 4단계(60%+) 가랑비 및 동물(토끼, 땅벌레)
+                if (this.vitality >= 0.60) {
+                    this.drizzleTimer -= dt;
+                    if (this.drizzleTimer <= 0) {
+                        this.drizzleActive = !this.drizzleActive;
+                        this.drizzleTimer = this.drizzleActive ? 6.0 : 12.0;
+                    }
+                } else {
+                    this.drizzleActive = false;
+                }
+
+                // 주기적 비바람(스콜)
+                this.squallTimer -= dt;
+                if (this.squallTimer <= 0) {
+                    this.squallActive = !this.squallActive;
+                    this.squallTimer = this.squallActive ? 4.5 : 150.0;
+                    if (this.squallActive) {
+                        this.vitality = Math.min(1.0, this.vitality + 0.05);
+                    }
+                }
+
+                this.drizzleBadge.classList.toggle('hidden', !this.drizzleActive);
+                this.squallBadge.classList.toggle('hidden', !this.squallActive);
+
+                const raining = this.drizzleActive || this.squallActive;
+                if (raining) {
+                    const spawnRate = this.squallActive ? 8 : 3;
+                    for (let i = 0; i < spawnRate; i++) {
+                        this.rainDrops.push({
+                            x: Math.random() * (this.width + 120) - 60,
+                            y: -15,
+                            vy: this.squallActive ? 680 : 420,
+                            vx: this.squallActive ? -130 : -35,
+                            len: this.squallActive ? 20 : 13
+                        });
+                    }
+                }
+
+                for (let i = this.rainDrops.length - 1; i >= 0; i--) {
+                    const d = this.rainDrops[i];
+                    d.x += d.vx * dt;
+                    d.y += d.vy * dt;
+                    if (d.y >= this.groundY + Math.random() * 20) {
+                        this.ripples.push({ x: d.x, y: d.y, r: 1, alpha: 0.55 });
+                        this.rainDrops.splice(i, 1);
+                    }
+                }
+
+                for (let i = this.ripples.length - 1; i >= 0; i--) {
+                    const rp = this.ripples[i];
+                    rp.r += 24 * dt;
+                    rp.alpha -= 0.7 * dt;
+                    if (rp.alpha <= 0) this.ripples.splice(i, 1);
+                }
+
+                // 4단계+ 토끼 및 땅벌레
+                const desiredRabbits = this.vitality >= 0.60 ? (this.vitality >= 0.82 ? 2 : 1) : 0;
+                while (this.rabbits.length < desiredRabbits) {
+                    this.rabbits.push({
+                        x: this.width * (0.2 + Math.random() * 0.6),
+                        dir: Math.random() > 0.5 ? 1 : -1,
+                        hopPhase: Math.random() * Math.PI * 2,
+                        alpha: 0
+                    });
+                }
+                while (this.rabbits.length > desiredRabbits) {
+                    this.rabbits.pop();
+                }
+                this.rabbits.forEach(rb => {
+                    rb.alpha = Math.min(1, rb.alpha + dt * 0.8);
+                    rb.hopPhase += dt * 3.2;
+                    rb.x += rb.dir * 18 * dt;
+                    if (rb.x < this.width * 0.1) rb.dir = 1;
+                    if (rb.x > this.width * 0.9) rb.dir = -1;
+                });
+
+                // 5단계(82%+) 나비와 꿀벌
+                const desiredButterflies = this.vitality >= 0.82 ? 4 : 0;
+                while (this.butterflies.length < desiredButterflies) {
+                    this.butterflies.push({
+                        x: this.width * (0.15 + Math.random() * 0.7),
+                        y: this.groundY - 40 - Math.random() * 85,
+                        phase: Math.random() * Math.PI * 2,
+                        color: Math.random() > 0.5 ? '#F7D060' : '#F4A4C0'
+                    });
+                }
+                while (this.butterflies.length > desiredButterflies) {
+                    this.butterflies.pop();
+                }
+                this.butterflies.forEach(bf => {
+                    bf.phase += dt * 4.5;
+                    bf.x += Math.cos(bf.phase * 0.35) * 24 * dt;
+                    bf.y += Math.sin(bf.phase * 0.8) * 14 * dt;
+                });
+
+                // 오디오 게인 부드럽게 조절
+                if (this.soundEnabled && this.audioCtx) {
+                    const t = this.audioCtx.currentTime;
+                    if (this.windGain) {
+                        const targetWind = this.vitality >= 0.38 ? (this.squallActive ? 0.35 : 0.12) : 0;
+                        this.windGain.gain.setTargetAtTime(targetWind, t, 0.5);
+                    }
+                    if (this.rainGain) {
+                        const targetRain = raining ? (this.squallActive ? 0.42 : 0.16) : 0;
+                        this.rainGain.gain.setTargetAtTime(targetRain, t, 0.4);
+                    }
+                }
+
+                this.updateStageBadge();
+            }
+
+            updateStageBadge() {
                 const pct = Math.round(this.vitality * 100);
                 this.vitalityPercent.textContent = `(${pct}%)`;
-
-                let stageIdx = 0;
-                let emoji = '🏜️';
-                let label = '1단계: 척박한 땅';
-
-                if (this.vitality >= 0.82) {
-                    stageIdx = 4;
-                    emoji = '🌸';
-                    label = '5단계: 꽃피는 정원';
-                } else if (this.vitality >= 0.60) {
-                    stageIdx = 3;
-                    emoji = '🌦️';
-                    label = '4단계: 촉촉한 단비';
-                } else if (this.vitality >= 0.38) {
-                    stageIdx = 2;
-                    emoji = '🍃';
-                    label = '3단계: 산들바람';
-                } else if (this.vitality >= 0.16) {
-                    stageIdx = 1;
-                    emoji = '☀️';
-                    label = '2단계: 따스한 햇살';
-                }
-
-                if (stageIdx !== this.lastStageIndex) {
-                    this.lastStageIndex = stageIdx;
-                    this.stageEmoji.textContent = emoji;
-                    this.stageLabelText.textContent = label;
+                if (pct <= 15) {
+                    this.stageEmoji.textContent = '🏜️';
+                    this.stageLabelText.textContent = '1단계: 척박한 땅';
+                } else if (pct <= 37) {
+                    this.stageEmoji.textContent = '🌱';
+                    this.stageLabelText.textContent = '2단계: 따스한 햇살';
+                } else if (pct <= 59) {
+                    this.stageEmoji.textContent = '🍃';
+                    this.stageLabelText.textContent = '3단계: 산들바람';
+                } else if (pct <= 81) {
+                    this.stageEmoji.textContent = '🌦️';
+                    this.stageLabelText.textContent = '4단계: 촉촉한 단비';
+                } else {
+                    this.stageEmoji.textContent = '🌸';
+                    this.stageLabelText.textContent = '5단계: 꽃피는 정원';
                 }
             }
 
-            bindEvents() {
-                document.getElementById('practiceStage').addEventListener('click', (e) => {
-                    if (e.target.closest('button')) return;
-                    this.focusInput();
+            renderEcosystem(now) {
+                const ctx = this.ctx;
+                const w = this.width;
+                const h = this.height;
+                const gy = this.groundY;
+                const t = now / 1000;
+
+                // 1. 하늘 그라데이션 (여명 -> 청명한 하늘 -> 황혼 -> 밤)
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, gy);
+                if (this.isNightTheme) {
+                    skyGrad.addColorStop(0, '#0B111E');
+                    skyGrad.addColorStop(1, '#1B283C');
+                } else if (this.dayPhase < 0.30) {
+                    skyGrad.addColorStop(0, '#78A8D8');
+                    skyGrad.addColorStop(0.65, '#C8DFEC');
+                    skyGrad.addColorStop(1, '#F3DFC8');
+                } else if (this.dayPhase > 0.62) {
+                    skyGrad.addColorStop(0, '#4A6FA5');
+                    skyGrad.addColorStop(0.6, '#E29578');
+                    skyGrad.addColorStop(1, '#F7D098');
+                } else {
+                    skyGrad.addColorStop(0, '#58A6E8');
+                    skyGrad.addColorStop(0.7, '#9CD0F5');
+                    skyGrad.addColorStop(1, '#DCEFFA');
+                }
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, w, gy + 20);
+
+                // 별 또는 태양 (동시에 뜨지 않음)
+                if (this.isNightTheme) {
+                    this.stars.forEach(st => {
+                        const twinkle = 0.4 + 0.6 * Math.sin(t * 2 + st.phase);
+                        ctx.fillStyle = `rgba(255, 252, 235, ${twinkle})`;
+                        ctx.beginPath();
+                        ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                } else {
+                    const sunX = w * 0.78;
+                    const sunY = h * 0.17;
+                    const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 95);
+                    sunGlow.addColorStop(0, 'rgba(255, 248, 210, 0.92)');
+                    sunGlow.addColorStop(0.4, 'rgba(255, 235, 165, 0.32)');
+                    sunGlow.addColorStop(1, 'rgba(255, 235, 165, 0)');
+                    ctx.fillStyle = sunGlow;
+                    ctx.beginPath();
+                    ctx.arc(sunX, sunY, 95, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 2. 원경 산맥 & 산속 작은 폭포와 개울물
+                ctx.fillStyle = this.isNightTheme ? '#172233' : '#8BAEC4';
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(0, gy - 95);
+                ctx.quadraticCurveTo(w * 0.22, gy - 175, w * 0.46, gy - 85);
+                ctx.quadraticCurveTo(w * 0.72, gy - 190, w, gy - 105);
+                ctx.lineTo(w, gy);
+                ctx.closePath();
+                ctx.fill();
+
+                // 산속 작은 폭포
+                const wfX = w * 0.24;
+                const wfTop = gy - 122;
+                ctx.strokeStyle = this.isNightTheme ? 'rgba(170, 210, 240, 0.45)' : 'rgba(255, 255, 255, 0.78)';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(wfX, wfTop);
+                ctx.lineTo(wfX + 4, gy - 4);
+                ctx.stroke();
+
+                // 구름
+                if (!this.isNightTheme) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+                    this.clouds.forEach(c => {
+                        c.x = (c.x + c.speed * 0.016) % (w + 160);
+                        const cx = c.x - 80;
+                        ctx.beginPath();
+                        ctx.arc(cx, c.y, 22 * c.scale, 0, Math.PI * 2);
+                        ctx.arc(cx + 20 * c.scale, c.y - 6 * c.scale, 26 * c.scale, 0, Math.PI * 2);
+                        ctx.arc(cx + 42 * c.scale, c.y, 20 * c.scale, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                }
+
+                // 3. 대지 (생명력에 따라 메마른 황토에서 푸른 초원으로 변화)
+                const v = this.vitality;
+                const earthGrad = ctx.createLinearGradient(0, gy - 10, 0, h);
+                if (this.isNightTheme) {
+                    earthGrad.addColorStop(0, v > 0.4 ? '#1B3328' : '#26231F');
+                    earthGrad.addColorStop(1, '#10151C');
+                } else {
+                    const rTop = Math.round(205 - v * 115);
+                    const gTop = Math.round(182 - v * 22);
+                    const bTop = Math.round(142 - v * 58);
+                    earthGrad.addColorStop(0, `rgb(${rTop}, ${gTop}, ${bTop})`);
+                    earthGrad.addColorStop(1, v > 0.4 ? '#5D8C5A' : '#B59B72');
+                }
+                ctx.fillStyle = earthGrad;
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.quadraticCurveTo(w * 0.5, gy - 16, w, gy + 4);
+                ctx.lineTo(w, h);
+                ctx.lineTo(0, h);
+                ctx.closePath();
+                ctx.fill();
+
+                // 개울물
+                ctx.strokeStyle = this.isNightTheme ? 'rgba(130, 185, 225, 0.35)' : 'rgba(130, 205, 245, 0.65)';
+                ctx.lineWidth = 7;
+                ctx.beginPath();
+                ctx.moveTo(wfX + 4, gy - 2);
+                ctx.bezierCurveTo(wfX + 40, gy + 45, w * 0.14, gy + 95, w * 0.32, h);
+                ctx.stroke();
+
+                // 1단계 척박한 땅 틈과 조약돌 (생명력 낮을수록 선명)
+                if (v < 0.45) {
+                    const crackAlpha = (1 - v / 0.45) * 0.35;
+                    ctx.strokeStyle = `rgba(95, 75, 52, ${crackAlpha})`;
+                    ctx.lineWidth = 1.2;
+                    this.soilCracks.forEach(cr => {
+                        const sx = cr.x * w;
+                        const sy = gy + cr.yOffset;
+                        ctx.beginPath();
+                        ctx.moveTo(sx, sy);
+                        ctx.lineTo(sx + cr.len * 0.5, sy + 5);
+                        ctx.lineTo(sx + cr.len, sy - 2);
+                        ctx.stroke();
+                    });
+                }
+
+                // 잔디
+                this.grassBlades.forEach(g => {
+                    const gx = g.xRatio * w;
+                    const base = gy + g.yOffset;
+                    const sway = Math.sin(t * 2.2 + g.phase) * (2 + v * 4);
+                    ctx.strokeStyle = this.isNightTheme ? '#4A855C' : '#3E8849';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(gx, base);
+                    ctx.quadraticCurveTo(gx + sway * 0.5, base - g.h * 0.6, gx + sway, base - g.h * Math.min(1, v * 1.4));
+                    ctx.stroke();
                 });
 
-                this.hiddenInput.addEventListener('compositionstart', () => {
-                    this.isComposing = true;
-                });
+                // 새싹과 꽃
+                this.sprouts.forEach(s => {
+                    const sx = s.xRatio * w;
+                    const base = gy + s.yOffset;
+                    const stemH = s.maxHeight * s.growth;
+                    if (stemH < 2) return;
+                    const sway = Math.sin(t * 1.9 + s.swayPhase) * (3 + v * 5);
 
-                this.hiddenInput.addEventListener('compositionend', () => {
-                    this.isComposing = false;
-                    this.handleTypingInput(true);
-                });
+                    ctx.strokeStyle = this.isNightTheme ? '#67B379' : '#2E6B3E';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, base);
+                    ctx.quadraticCurveTo(sx + sway * 0.4, base - stemH * 0.5, sx + sway, base - stemH);
+                    ctx.stroke();
 
-                this.hiddenInput.addEventListener('input', () => {
-                    this.handleTypingInput(!this.isComposing);
-                });
+                    // 잎사귀
+                    const leafSize = Math.min(9, stemH * 0.24);
+                    ctx.fillStyle = this.isNightTheme ? '#78C48A' : '#439652';
+                    ctx.beginPath();
+                    ctx.ellipse(sx + sway * 0.6 - leafSize * 0.8, base - stemH * 0.55, leafSize, leafSize * 0.45, -0.45, 0, Math.PI * 2);
+                    ctx.ellipse(sx + sway * 0.6 + leafSize * 0.8, base - stemH * 0.55, leafSize, leafSize * 0.45, 0.45, 0, Math.PI * 2);
+                    ctx.fill();
 
-                const orderBtn = document.getElementById('orderToggleBtn');
-                orderBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    this.isRandomOrder = !this.isRandomOrder;
-                    document.getElementById('orderIcon').textContent = this.isRandomOrder ? '🔀' : '↕';
-                    document.getElementById('orderLabel').textContent = this.isRandomOrder ? '무작위' : '순서대로';
-                    this.showToast(this.isRandomOrder ? '무작위 순서로 연습합니다.' : '등록된 순서대로 연습합니다.');
-                    this.focusInput();
-                });
-
-                document.getElementById('prevSentenceBtn').addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    this.navigateQuote(-1);
-                    this.focusInput();
-                });
-
-                document.getElementById('nextSentenceBtn').addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    this.navigateQuote(1);
-                    this.focusInput();
-                });
-
-                document.getElementById('ringBowlBtn').addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    this.audio.playRandomBirdSong();
-                    this.focusInput();
-                });
-
-                const soundBtn = document.getElementById('soundToggleBtn');
-                soundBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    this.audio.enabled = !this.audio.enabled;
-                    soundBtn.classList.toggle('active', this.audio.enabled);
-                    document.getElementById('soundIcon').textContent = this.audio.enabled ? '🔊' : '🔇';
-                    document.getElementById('soundLabel').textContent = this.audio.enabled ? '소리 켜짐' : '소리 꺼짐';
-                    if (this.audio.enabled) {
-                        this.audio.ensureContext();
-                        this.audio.playRandomBirdSong();
-                    }
-                    this.focusInput();
-                });
-
-                window.addEventListener('storage', (e) => {
-                    if (e.key === this.STORAGE_QUOTES_KEY || e.key === this.STORAGE_CATEGORIES_KEY) {
-                        this.categories = this.loadCategories();
-                        this.quotes = this.loadQuotes();
-                        if (this.currentIndex >= this.quotes.length) this.currentIndex = 0;
-                        this.renderCategoryFilterBar();
-                        this.syncActiveQuote();
-                    }
-                });
-
-                window.addEventListener('focus', () => {
-                    const latestCats = this.loadCategories();
-                    const latestQuotes = this.loadQuotes();
-                    if (JSON.stringify(latestCats) !== JSON.stringify(this.categories) || JSON.stringify(latestQuotes) !== JSON.stringify(this.quotes)) {
-                        this.categories = latestCats;
-                        this.quotes = latestQuotes;
-                        if (this.currentIndex >= this.quotes.length) this.currentIndex = 0;
-                        this.renderCategoryFilterBar();
-                        this.syncActiveQuote();
-                    }
-                });
-            }
-
-            navigateQuote(step) {
-                if (!this.quotes.length) return;
-                const validIndices = this.getFilteredIndices();
-                this.quoteFadeWrapper.classList.remove('quote-fade-in');
-                this.quoteFadeWrapper.classList.add('quote-fade-out');
-
-                setTimeout(() => {
-                    if (this.isRandomOrder && validIndices.length > 1) {
-                        let randPos = Math.floor(Math.random() * validIndices.length);
-                        if (validIndices[randPos] === this.currentIndex) {
-                            randPos = (randPos + 1) % validIndices.length;
+                    // 5단계 꽃 개화
+                    if (v >= 0.82 && s.hasFlower && s.growth > 0.65) {
+                        const bloom = Math.min(1, (v - 0.82) / 0.15);
+                        const fx = sx + sway;
+                        const fy = base - stemH;
+                        ctx.fillStyle = s.flowerColor;
+                        for (let p = 0; p < 5; p++) {
+                            const ang = (p / 5) * Math.PI * 2 + t * 0.3;
+                            ctx.beginPath();
+                            ctx.arc(fx + Math.cos(ang) * 4.5 * bloom, fy + Math.sin(ang) * 4.5 * bloom, 3.6 * bloom, 0, Math.PI * 2);
+                            ctx.fill();
                         }
-                        this.currentIndex = validIndices[randPos];
-                    } else {
-                        const posInFiltered = validIndices.indexOf(this.currentIndex);
-                        const basePos = posInFiltered === -1 ? 0 : posInFiltered;
-                        const nextPos = (basePos + step + validIndices.length) % validIndices.length;
-                        this.currentIndex = validIndices[nextPos];
+                        ctx.fillStyle = '#FFE066';
+                        ctx.beginPath();
+                        ctx.arc(fx, fy, 2.4 * bloom, 0, Math.PI * 2);
+                        ctx.fill();
                     }
+                });
 
-                    this.syncActiveQuote();
-                    this.quoteFadeWrapper.classList.remove('quote-fade-out');
-                    this.quoteFadeWrapper.classList.add('quote-fade-in');
-                }, 240);
-            }
+                // 아기 토끼 (4단계+)
+                this.rabbits.forEach(rb => {
+                    const hop = Math.abs(Math.sin(rb.hopPhase)) * 7;
+                    const ry = gy + 6 - hop;
+                    ctx.save();
+                    ctx.globalAlpha = rb.alpha;
+                    ctx.translate(rb.x, ry);
+                    ctx.scale(rb.dir, 1);
+                    ctx.fillStyle = '#FAF8F2';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 10, 7, 0, 0, Math.PI * 2);
+                    ctx.arc(8, -5, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.ellipse(7, -13, 2, 6, -0.15, 0, Math.PI * 2);
+                    ctx.ellipse(10, -13, 2, 6, 0.15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
 
-            syncActiveQuote() {
-                this.isSentenceDone = false;
-                this.isComposing = false;
-                this.hiddenInput.value = '';
-                this.gentleNotice.style.opacity = '0';
-                this.updateSourceUI();
-                this.renderSentence('');
-            }
+                // 나비 (5단계+)
+                this.butterflies.forEach(bf => {
+                    const wing = Math.abs(Math.sin(bf.phase * 2.2));
+                    ctx.fillStyle = bf.color;
+                    ctx.beginPath();
+                    ctx.ellipse(bf.x - 3 * wing, bf.y, 5 * wing + 1, 3.5, -0.3, 0, Math.PI * 2);
+                    ctx.ellipse(bf.x + 3 * wing, bf.y, 5 * wing + 1, 3.5, 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                });
 
-            handleTypingInput(isCommittedChar) {
-                if (this.isSentenceDone) return;
-
-                const targetText = this.getCurrentQuote().text;
-                const typedText = this.hiddenInput.value;
-                const now = performance.now();
-                this.lastActiveTypingTime = now;
-
-                if (isCommittedChar && typedText.length > 0) {
-                    if (this.lastCommittedKeyTime > 0 && (now - this.lastCommittedKeyTime) < 100) {
-                        this.showGentleNotice("호흡을 고르며 천천히 새싹을 틔워보세요.", true);
-                    }
-                    this.lastCommittedKeyTime = now;
+                // 빗방울 & 물결 파문
+                if (this.rainDrops.length > 0) {
+                    ctx.strokeStyle = this.isNightTheme ? 'rgba(180, 215, 245, 0.45)' : 'rgba(120, 175, 220, 0.55)';
+                    ctx.lineWidth = 1.2;
+                    this.rainDrops.forEach(d => {
+                        ctx.beginPath();
+                        ctx.moveTo(d.x, d.y);
+                        ctx.lineTo(d.x + d.vx * 0.025, d.y + d.len);
+                        ctx.stroke();
+                    });
                 }
 
-                const hasTypo = this.renderSentence(typedText);
-
-                if (isCommittedChar && typedText.length > 0) {
-                    if (hasTypo) {
-                        this.showGentleNotice("마음이 살짝 흔들렸네요. 숨을 고르고 다시 적어보세요.", true);
-                    } else {
-                        this.vitality = Math.min(1.0, this.vitality + 0.0073);
-                        this.validKeystrokes += 1;
-
-                        if (this.validKeystrokes >= 5) {
-                            this.garden.spawnSprout();
-                            this.sproutCount += 1;
-                        }
-                    }
-                }
-
-                if (!this.isComposing && typedText === targetText) {
-                    this.completeCurrentSentence();
-                }
-            }
-
-            renderSentence(typedText) {
-                const targetText = this.getCurrentQuote().text;
-                this.sentenceDisplay.innerHTML = '';
-                let hasTypo = false;
-
-                const rawLines = targetText.split('\n');
-                const linesMeta = [];
-                let cursorOffset = 0;
-                for (let idx = 0; idx < rawLines.length; idx++) {
-                    const lineStr = rawLines[idx];
-                    const hasNewlineAfter = idx < rawLines.length - 1;
-                    const startIdx = cursorOffset;
-                    const endIdx = startIdx + lineStr.length + (hasNewlineAfter ? 1 : 0);
-                    linesMeta.push({ lineStr, hasNewlineAfter, startIdx, endIdx });
-                    cursorOffset = endIdx;
-                }
-
-                for (let i = 0; i < typedText.length && i < targetText.length; i++) {
-                    const isLast = (i === typedText.length - 1);
-                    const isNewline = (targetText[i] === '\n');
-                    if (typedText[i] !== targetText[i] && !(isLast && this.isComposing && !isNewline)) {
-                        hasTypo = true;
-                    }
-                }
-
-                const caretPos = Math.min(typedText.length, Math.max(0, targetText.length - 1));
-                let activeLineIdx = 0;
-                for (let idx = 0; idx < linesMeta.length; idx++) {
-                    if (caretPos >= linesMeta[idx].startIdx && caretPos < linesMeta[idx].endIdx) {
-                        activeLineIdx = idx;
-                        break;
-                    }
-                    if (idx === linesMeta.length - 1) {
-                        activeLineIdx = idx;
-                    }
-                }
-
-                const visibleStartLine = activeLineIdx;
-                const visibleEndLine = Math.min(linesMeta.length - 1, activeLineIdx + 1);
-
-                for (let lineIdx = visibleStartLine; lineIdx <= visibleEndLine; lineIdx++) {
-                    const meta = linesMeta[lineIdx];
-                    const currentPara = document.createElement('div');
-                    currentPara.className = 'paragraph-block';
-                    if (lineIdx > visibleStartLine) {
-                        currentPara.style.opacity = '0.72';
-                    }
-
-                    for (let i = meta.startIdx; i < meta.endIdx; i++) {
-                        const expectedChar = targetText[i];
-                        const isNewline = (expectedChar === '\n');
-
-                        const span = document.createElement('span');
-                        span.classList.add('char-unit');
-                        if (isNewline) {
-                            span.classList.add('newline-marker');
-                            span.textContent = '↵';
-                        } else {
-                            span.textContent = expectedChar;
-                        }
-
-                        if (i < typedText.length) {
-                            const actualChar = typedText[i];
-                            const isLast = (i === typedText.length - 1);
-
-                            if (actualChar === expectedChar) {
-                                span.classList.add('char-correct');
-                            } else if (isLast && this.isComposing && !isNewline) {
-                                span.classList.add('char-composing');
-                            } else {
-                                span.classList.add('char-error');
-                            }
-                        } else {
-                            span.classList.add('char-pending');
-                            if (i === typedText.length && !this.isSentenceDone) {
-                                span.classList.add('char-cursor');
-                            }
-                        }
-
-                        currentPara.appendChild(span);
-                    }
-
-                    this.sentenceDisplay.appendChild(currentPara);
-                }
-
-                return hasTypo;
-            }
-
-            completeCurrentSentence() {
-                this.isSentenceDone = true;
-                this.completedCount += 1;
-                this.saveCompletedCount();
-
-                this.vitality = Math.min(1.0, this.vitality + 0.026);
-                if (this.validKeystrokes >= 5) {
-                    for (let i = 0; i < 3; i++) {
-                        setTimeout(() => {
-                            this.garden.spawnSprout();
-                            this.sproutCount += 1;
-                        }, i * 120);
-                    }
-                }
-
-                this.audio.playRandomBirdSong();
-
-                const validIndices = this.getFilteredIndices();
-                const posInFiltered = validIndices.indexOf(this.currentIndex);
-                const isLastQuote = !this.isRandomOrder && (posInFiltered === validIndices.length - 1);
-                this.showGentleNotice(
-                    isLastQuote
-                        ? "모든 문장을 마쳤습니다. 첫 문장부터 다시 이어갑니다..."
-                        : "한 문장이 정원에 깊이 뿌리내렸습니다...",
-                    false
-                );
-
-                setTimeout(() => {
-                    if (isLastQuote) {
-                        this.quoteFadeWrapper.classList.remove('quote-fade-in');
-                        this.quoteFadeWrapper.classList.add('quote-fade-out');
-                        setTimeout(() => {
-                            this.currentIndex = validIndices[0] || 0;
-                            this.syncActiveQuote();
-                            this.quoteFadeWrapper.classList.remove('quote-fade-out');
-                            this.quoteFadeWrapper.classList.add('quote-fade-in');
-                        }, 240);
-                    } else {
-                        this.navigateQuote(1);
-                    }
-                }, 1700);
-            }
-
-            escapeHTML(str) {
-                return String(str)
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&#39;');
+                this.ripples.forEach(rp => {
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${rp.alpha * 0.6})`;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.35, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                });
             }
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            window.sproutTypeApp = new SproutTypeApplication();
+            window.mindGardenApp = new MindGardenTypingApp();
         });
     </script>
 </body>
