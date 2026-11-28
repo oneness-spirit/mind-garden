@@ -2,11 +2,11 @@
 "version": 1,
 "updatedAt": "2026-11-28T03:11:00.000Z",
 "categories": [
-{ "id": "SMILE", "label": "SMILE", "icon": "😊" },
+{ "id": "ORDINARY", "label": "소박한 진심", "icon": "🌿" }
 { "id": "DRAMA", "label": "DRAMA", "icon": "📺" },
 { "id": "MOVIE", "label": "MOVIE", "icon": "🎬" },
-{ "id": "SENIOR", "label": "SENIOR", "icon": "📜" },
-{ "id": "ORDINARY", "label": "ORDINARY", "icon": "🌿" }
+{ "id": "SMILE", "label": "SMILE", "icon": "😊" },
+{ "id": "SENIOR", "label": "MENTOR", "icon": "📜" },
 ],
 "quotes": [
 { "category": "SMILE", "text": "웃음은 두 사람 사이의 가장 가까운 거리입니다.", "source": "빅토르 보르게" },

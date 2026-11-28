@@ -451,6 +451,7 @@
                 this.drizzleTimer = 6.0;
                 this.squallActive = false;
                 this.squallTimer = 150.0;
+                this.windGustTimer = 0.0;
                 this.rainbowAlpha = 0.0;
                 this.rainbowTimer = 0.0;
                 this.rainbowCooldown = 0.0;
@@ -874,7 +875,8 @@
 
                     if (!hasError && checkLen > 0) {
                         const paceBonus = delta > 140 ? 0.016 : 0.011;
-                        this.vitality = Math.min(1.0, this.vitality + paceBonus);
+                        const stageScale = this.vitality >= 0.38 ? 0.5 : 1.0;
+                        this.vitality = Math.min(1.0, this.vitality + paceBonus * stageScale);
                         this.correctKeystrokes++;
                         this.spawnOrGrowSprout();
                     } else if (hasError) {
@@ -896,7 +898,11 @@
                     if (this.completedCount >= 10) {
                         this.convertOneGrassToFlower();
                     }
-                    this.vitality = Math.min(1.0, this.vitality + 0.05);
+                    const completeScale = this.vitality >= 0.38 ? 0.5 : 1.0;
+                    this.vitality = Math.min(1.0, this.vitality + 0.05 * completeScale);
+                    if (this.vitality >= 0.38) {
+                        this.windGustTimer = 3.0;
+                    }
                     this.spawnOrGrowSprout();
                     this.playBirdChirp(false);
                     this.showGentleNotice('한 문장이 피어났습니다. 고요한 숨결이 정원을 채웁니다.');
@@ -1323,6 +1329,9 @@
 
             updateSimulation(dt, now) {
                 this.dayPhase = (this.dayPhase + dt / this.dayCycleDuration) % 1.0;
+                if (this.windGustTimer > 0) {
+                    this.windGustTimer = Math.max(0, this.windGustTimer - dt);
+                }
                 const shouldBeNight = this.dayPhase >= 0.75 || this.dayPhase < 0.14;
                 const isNightCycle = this.dayPhase >= 0.68 || this.dayPhase < 0.16;
                 if (isNightCycle && !this.wasNightCycle) {
@@ -1503,9 +1512,18 @@
                 }
 
                 if (this.windGain && this.audioCtx) {
-                    const targetWind = this.soundEnabled && (this.vitality >= 0.38 || isRaining)
-                        ? (this.squallActive ? 0.045 : 0.015)
-                        : 0.0;
+                    const windMultiplier = this.windGustTimer > 0 ? 2.0 : 1.0;
+                    let baseWind = 0.0;
+                    if (this.soundEnabled && (this.vitality >= 0.38 || isRaining)) {
+                        if (this.squallActive) {
+                            baseWind = 0.045;
+                        } else if (this.drizzleActive) {
+                            baseWind = 0.025;
+                        } else {
+                            baseWind = 0.015;
+                        }
+                    }
+                    const targetWind = Math.min(0.09, baseWind * windMultiplier);
                     this.windGain.gain.setTargetAtTime(targetWind, this.audioCtx.currentTime, 0.4);
                 }
 
@@ -2058,23 +2076,26 @@
                 });
 
                 if (v >= 0.38 || this.squallActive) {
+                    const gustFactor = this.windGustTimer > 0 ? 2.0 : 1.0;
                     ctx.strokeStyle = this.isNightTheme ? 'rgba(200, 230, 215, 0.14)' : 'rgba(255, 255, 255, 0.32)';
-                    ctx.lineWidth = 1.3;
+                    ctx.lineWidth = 1.3 * (this.windGustTimer > 0 ? 1.35 : 1.0);
                     this.windRibbons.forEach(rb => {
-                        rb.x = (rb.x + rb.speed * 0.016) % (w + 120);
+                        rb.x = (rb.x + rb.speed * gustFactor * 0.016) % (w + 120);
                         const rx = rb.x - 60;
-                        const ry = rb.y + Math.sin(t * 2 + rb.phase) * 6;
+                        const ry = rb.y + Math.sin(t * 2 * gustFactor + rb.phase) * (6 * gustFactor);
                         ctx.beginPath();
                         ctx.moveTo(rx, ry);
-                        ctx.quadraticCurveTo(rx + rb.len * 0.5, ry - 7, rx + rb.len, ry);
+                        ctx.quadraticCurveTo(rx + rb.len * 0.5, ry - 7 * gustFactor, rx + rb.len, ry);
                         ctx.stroke();
                     });
                 }
 
+                const windSwayFactor = this.windGustTimer > 0 ? 2.0 : 1.0;
+
                 this.grassBlades.forEach(g => {
                     const gx = g.xRatio * w;
                     const base = gy + g.yOffset;
-                    const sway = Math.sin(t * 2.2 + g.phase) * (2 + v * 4);
+                    const sway = Math.sin(t * 2.2 * windSwayFactor + g.phase) * (2 + v * 4) * windSwayFactor;
                     const tipX = gx + sway;
                     const tipY = base - g.h * Math.min(1, Math.max(g.hasFlower ? 0.85 : 0, v * 1.4));
                     ctx.strokeStyle = this.isNightTheme ? '#4A855C' : '#3E8849';
@@ -2109,7 +2130,7 @@
                     const base = gy + s.yOffset;
                     const stemH = s.maxHeight * s.growth;
                     if (stemH < 2) return;
-                    const sway = Math.sin(t * 1.9 + s.swayPhase) * (3 + v * 5);
+                    const sway = Math.sin(t * 1.9 * windSwayFactor + s.swayPhase) * (3 + v * 5) * windSwayFactor;
 
                     ctx.strokeStyle = this.isNightTheme ? '#67B379' : '#2E6B3E';
                     ctx.lineWidth = 2.2;
