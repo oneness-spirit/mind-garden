@@ -6,12 +6,12 @@
     <title>마음정원 타자 — 문장 관리</title>
 
     <!-- Google tag (gtag.js) - GA4 방문자 및 체류 시간 분석 -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DKLWPY50RS"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-R7T2S62HJ9"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      gtag('config', 'G-DKLWPY50RS');
+      gtag('config', 'G-R7T2S62HJ9');
     </script>
 
     <meta name="description" content="마음정원 타자 연습 문장과 카테고리를 추가, 수정, 삭제하고 .txt 파일로 관리하는 페이지입니다.">
@@ -151,7 +151,6 @@
         </div>
     </div>
 
-    <!-- 상단 헤더 -->
     <header class="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-8 pt-7 pb-5 flex flex-wrap items-center justify-between gap-4 border-b" style="border-color: var(--border-color);">
         <div class="flex items-center gap-3">
             <span class="inline-flex items-center justify-center w-9 h-9 rounded-full border text-base" style="border-color: var(--accent-color); color: var(--accent-color); background-color: var(--accent-soft);" aria-hidden="true">
@@ -178,9 +177,7 @@
         </div>
     </header>
 
-    <!-- 메인 문장 관리 컨텐츠 -->
     <main class="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-8 py-6 space-y-6">
-        <!-- GitHub 저장소 연동 설정 (선택 사항: 토큰 입력 시 원클릭 직접 커밋 지원) -->
         <section class="p-5 rounded-3xl border space-y-3" style="border-color: var(--border-color); background-color: var(--bg-solid); box-shadow: var(--card-shadow);">
             <div class="flex items-center justify-between flex-wrap gap-2">
                 <h2 class="text-sm font-medium" style="color: var(--text-main);">🐙 GitHub 저장소 문장 파일(sentences.json) 연동</h2>
@@ -204,12 +201,11 @@
             </div>
         </section>
 
-        <!-- 0. 카테고리 관리 (추가 · 수정 · 삭제) -->
         <section class="p-5 rounded-3xl border space-y-3.5" style="border-color: var(--border-color); background-color: var(--bg-solid); box-shadow: var(--card-shadow);">
             <div class="flex items-center justify-between flex-wrap gap-2">
                 <h2 class="text-sm font-medium" style="color: var(--text-main);">카테고리 관리 (추가 · 수정 · 삭제)</h2>
                 <button id="resetCategoriesBtn" type="button" class="text-xs opacity-75 hover:opacity-100 underline cursor-pointer" style="color: var(--text-muted);">
-                    기본 4개 카테고리 복원
+                    기본 5개 카테고리 복원
                 </button>
             </div>
 
@@ -224,7 +220,6 @@
             <div id="categoryManageList" class="flex flex-wrap gap-2 pt-1"></div>
         </section>
 
-        <!-- 1. 로컬 .txt 파일 연동 -->
         <section class="p-5 rounded-3xl border space-y-3" style="border-color: var(--border-color); background-color: var(--bg-solid); box-shadow: var(--card-shadow);">
             <div class="flex items-center justify-between gap-2 flex-wrap">
                 <h2 class="text-sm font-medium" style="color: var(--text-main);">텍스트 파일(.txt) 연동</h2>
@@ -249,7 +244,6 @@
             </p>
         </section>
 
-        <!-- 2. 새 문장/문단 직접 추가 -->
         <form id="addSentenceForm" class="p-5 rounded-3xl border space-y-3.5" style="border-color: var(--border-color); background-color: var(--bg-solid); box-shadow: var(--card-shadow);">
             <div class="flex items-center justify-between flex-wrap gap-2">
                 <h2 class="text-sm font-medium" style="color: var(--text-main);">새 글 추가 (카테고리 및 여러 문단 지원)</h2>
@@ -266,7 +260,6 @@
             </div>
         </form>
 
-        <!-- 3. 등록된 문장 목록 -->
         <section class="p-5 rounded-3xl border space-y-4" style="border-color: var(--border-color); background-color: var(--bg-solid); box-shadow: var(--card-shadow);">
             <div class="flex items-center justify-between flex-wrap gap-2">
                 <h2 class="text-sm font-medium" style="color: var(--text-main);">
