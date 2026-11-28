@@ -1,0 +1,2341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>마음정원 타자 — 호흡과 새싹이 자라나는 명상 필사 타자연습</title>
+
+    <!-- SEO 검색 엔진 최적화 메타 태그 -->
+    <meta name="description" content="한 글자씩 천천히 타이핑하며 척박한 대지에 새싹과 꽃을 피워내는 감성 명상 타자 사이트입니다. 산새 소리와 단비 속에서 좋은 글귀와 나만의 텍스트(.txt)를 필사해 보세요.">
+    <meta name="keywords" content="마음정원 타자, Mind Garden Type, 명상 타자, 힐링 타자, 온라인 필사, 감성 타자연습, 긴 글 타자연습, 좋은 글귀 타자, 한글 타자연습 사이트, txt 파일 타자연습">
+    <meta name="author" content="마음정원 타자">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#F7F5EE">
+
+    <!-- Open Graph / 카카오톡·SNS 링크 공유 미리보기 -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ko_KR">
+    <meta property="og:site_name" content="마음정원 타자">
+    <meta property="og:title" content="마음정원 타자 — 호흡과 새싹이 자라나는 명상 필사 타자연습">
+    <meta property="og:description" content="한 글자씩 천천히 타이핑하며 척박한 대지에 새싹과 꽃을 피워내는 감성 명상 타자연습 웹 애플리케이션">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="마음정원 타자 — 호흡과 새싹이 자라나는 명상 필사 타자연습">
+    <meta name="twitter:description" content="산새 소리와 단비 속에서 좋은 글귀와 나만의 텍스트(.txt)를 필사해 보세요.">
+
+    <!-- 외부 이미지 파일 없이 동작하는 인라인 SVG 파비콘 -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23F7F5EE' stroke='%232E6B3E' stroke-width='3'/%3E%3Cpath d='M32 48V28' stroke='%232E6B3E' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 32C22 32 18 22 22 16C28 16 32 24 32 32Z' fill='%234D9B56'/%3E%3Cpath d='M32 28C42 28 46 18 42 12C36 12 32 20 32 28Z' fill='%232E6B3E'/%3E%3C/svg%3E">
+
+    <!-- 검색 엔진 구조화 데이터 (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "마음정원 타자",
+      "alternateName": "Mind Garden Type",
+      "description": "한 글자씩 천천히 타이핑하며 척박한 대지에 새싹과 꽃을 피워내는 감성 명상 필사 타자연습 웹사이트",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web Browser",
+      "inLanguage": "ko",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      }
+    }
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Serif KR & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root,
+        [data-theme="light"] {
+            --bg-primary: #F7F5EE;
+            --bg-surface: rgba(255, 253, 248, 0.56);
+            --bg-solid: #FCFBF7;
+            --bg-sub: rgba(242, 239, 229, 0.78);
+            --text-main: #1F2620;
+            --text-muted: #4A544B;
+            --text-faint: #5F6B60;
+            --accent-color: #2E6B3E;
+            --accent-soft: rgba(46, 107, 62, 0.16);
+            --agitated-color: 184, 88, 62;
+            --border-color: rgba(31, 38, 32, 0.18);
+            --card-shadow: 0 22px 54px -14px rgba(31, 38, 32, 0.14);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0F1319;
+            --bg-surface: rgba(20, 26, 35, 0.40);
+            --bg-solid: #151B24;
+            --bg-sub: rgba(28, 35, 47, 0.75);
+            --text-main: #EAE7E0;
+            --text-muted: #9BA2AE;
+            --text-faint: #576070;
+            --accent-color: #82B88E;
+            --accent-soft: rgba(130, 184, 142, 0.18);
+            --agitated-color: #D98A70;
+            --border-color: rgba(234, 231, 224, 0.14);
+            --card-shadow: 0 22px 54px -14px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: background-color 0.6s ease, color 0.45s ease, border-color 0.45s ease;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: 'Noto Serif KR', serif;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .hanji-grain {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.34;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.18'/%3E%3C/svg%3E");
+        }
+
+        [data-theme="dark"] .hanji-grain {
+            opacity: 0.13;
+        }
+
+        #ecosystemCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .font-sans-ui {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .glass-panel {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            box-shadow: var(--card-shadow);
+        }
+
+        #hiddenTypingInput {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 2px;
+            height: 2px;
+            opacity: 0;
+            pointer-events: none;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 16px;
+            resize: none;
+        }
+
+        .paragraph-block {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .paragraph-block + .paragraph-block {
+            margin-top: 0.65rem;
+        }
+
+        .newline-marker {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.72em;
+            opacity: 0.45;
+            margin-left: 0.2rem;
+            vertical-align: middle;
+        }
+
+        .newline-marker.char-correct {
+            opacity: 0.7;
+        }
+
+        .char-unit {
+            position: relative;
+            display: inline-block;
+            white-space: pre;
+            transition: color 0.22s ease, transform 0.2s ease;
+        }
+
+        .char-pending {
+            color: var(--text-faint);
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.65);
+        }
+
+        [data-theme="dark"] .char-pending {
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+        }
+
+        .char-correct {
+            color: var(--accent-color);
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
+        }
+
+        [data-theme="dark"] .char-correct {
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        .char-composing {
+            color: var(--accent-color);
+            background-color: var(--accent-soft);
+            border-bottom: 2px solid var(--accent-color);
+            border-radius: 3px;
+        }
+
+        .char-error {
+            color: rgb(var(--agitated-color));
+            animation: softWobble 0.4s ease-in-out;
+        }
+
+        .char-cursor::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 14%;
+            width: 72%;
+            height: 2px;
+            background-color: var(--accent-color);
+            border-radius: 2px;
+            opacity: 0.75;
+            animation: cursorPulse 2.3s infinite ease-in-out;
+        }
+
+        @keyframes cursorPulse {
+            0%, 100% { opacity: 0.2; transform: scaleX(0.8); }
+            50% { opacity: 0.9; transform: scaleX(1.08); }
+        }
+
+        @keyframes softWobble {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            50% { transform: translateX(3px); }
+            75% { transform: translateX(-2px); }
+        }
+
+        .breath-orb {
+            width: 10px;
+            height: 10px;
+            border-radius: 9999px;
+            background-color: var(--accent-color);
+            animation: breathCycle 12s infinite ease-in-out;
+        }
+
+        @keyframes breathCycle {
+            0% { transform: scale(0.8); opacity: 0.35; }
+            33.3% { transform: scale(1.8); opacity: 0.9; }
+            50% { transform: scale(1.8); opacity: 0.9; }
+            100% { transform: scale(0.8); opacity: 0.35; }
+        }
+
+        .quote-fade-out {
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .quote-fade-in {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.75s ease, transform 0.75s ease;
+        }
+
+        .zen-pill-btn {
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-surface);
+            color: var(--text-muted);
+            border-radius: 9999px;
+            backdrop-filter: blur(8px);
+            transition: all 0.25s ease;
+        }
+
+        .zen-pill-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--text-main);
+            background-color: var(--accent-soft);
+        }
+
+        .zen-pill-btn.active {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            background-color: var(--accent-soft);
+            font-weight: 500;
+        }
+
+        .zen-toast {
+            position: fixed;
+            bottom: 5.2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(14px);
+            z-index: 90;
+            padding: 0.6rem 1.35rem;
+            border-radius: 9999px;
+            background-color: var(--text-main);
+            color: var(--bg-primary);
+            font-size: 0.82rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s ease;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+        }
+
+        .zen-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <div class="hanji-grain"></div>
+    <canvas id="ecosystemCanvas"></canvas>
+
+    <!-- 상단 헤더 -->
+    <header class="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-6 pb-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- 브랜드 -->
+        <div class="flex items-center gap-3">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full border text-sm" style="border-color: var(--accent-color); color: var(--accent-color); background-color: var(--accent-soft);" aria-hidden="true">
+                🌱
+            </span>
+            <div>
+                <h1 class="text-base sm:text-lg font-medium tracking-wider">마음정원 타자</h1>
+                <p class="text-[10px] font-sans-ui tracking-[0.22em] opacity-70" style="color: var(--text-muted);">MIND GARDEN TYPE</p>
+            </div>
+        </div>
+
+        <!-- 상단 컨트롤 -->
+        <div class="flex flex-wrap items-center gap-2 font-sans-ui text-xs">
+            <!-- 현재 생태 단계 표시 알약 -->
+            <div id="stageBadgePill" class="zen-pill-btn active px-3.5 py-1.5 flex items-center gap-2">
+                <span id="stageEmoji">🏜️</span>
+                <span id="stageLabelText">1단계: 척박한 땅</span>
+                <span id="vitalityPercent" class="opacity-75 text-[11px]">(0%)</span>
+                <span id="drizzleBadge" class="hidden ml-1 px-2 py-0.5 rounded-full text-[10px] font-medium" style="background-color: var(--accent-color); color: var(--bg-primary);">🌦️ 가랑비</span>
+                <span id="squallBadge" class="hidden ml-1 px-2 py-0.5 rounded-full text-[10px] font-medium" style="background-color: var(--accent-color); color: var(--bg-primary);">⛈️ 비바람</span>
+            </div>
+
+            <!-- 동적 카테고리 필터 탭 -->
+            <div id="categoryFilterBar" class="flex items-center flex-wrap rounded-full p-0.5 border" style="border-color: var(--border-color); background-color: var(--bg-surface); backdrop-filter: blur(8px);"></div>
+
+            <!-- 진행 순서 토글 -->
+            <button id="orderToggleBtn" type="button" class="zen-pill-btn px-3 py-1.5 flex items-center gap-1 cursor-pointer" title="순서대로 / 무작위 전환">
+                <span id="orderIcon">↕</span>
+                <span id="orderLabel" class="hidden sm:inline">순서대로</span>
+            </button>
+
+            <!-- 이전 / 다음 문장 컨트롤 -->
+            <button id="prevSentenceBtn" type="button" class="zen-pill-btn px-3 py-1.5 cursor-pointer" title="이전 문장">
+                ← 이전
+            </button>
+            <button id="nextSentenceBtn" type="button" class="zen-pill-btn px-3 py-1.5 cursor-pointer" title="다음 문장">
+                다음 →
+            </button>
+
+            <!-- 산새 소리 / 자연 사운드 토글 -->
+            <button id="ringBowlBtn" type="button" class="zen-pill-btn px-3 py-1.5 cursor-pointer" title="여러 종류의 맑은 산새 소리 랜덤 듣기">
+                🐦 산새 소리
+            </button>
+            <button id="soundToggleBtn" type="button" class="zen-pill-btn active px-3 py-1.5 flex items-center gap-1 cursor-pointer" title="바람·빗소리·산새 소리 켜기/끄기">
+                <span id="soundIcon">🔊</span>
+                <span id="soundLabel" class="hidden sm:inline">소리 켜짐</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 메인 명상 타이핑 영역 -->
+    <main id="practiceStage" class="relative z-10 flex-1 flex flex-col items-center justify-end px-5 sm:px-8 pt-6 pb-3 max-w-4xl mx-auto w-full cursor-text">
+        <div class="mb-3 flex flex-col items-center gap-1.5">
+            <div class="breath-orb" aria-hidden="true"></div>
+            <span id="breathGuideText" class="text-xs tracking-[0.2em] font-light" style="color: var(--text-muted);">
+                숨을 고르며 천천히 새싹을 틔워보세요...
+            </span>
+        </div>
+
+        <section id="quoteCard" class="glass-panel w-full rounded-3xl px-6 py-5 sm:px-9 sm:py-7 text-center overflow-hidden">
+            <div id="quoteFadeWrapper" class="quote-fade-in">
+                <div id="sentenceDisplay" class="text-[1.15rem] sm:text-[1.42rem] md:text-[1.58rem] font-light leading-relaxed sm:leading-loose tracking-wide break-keep min-h-[3.4rem] overflow-hidden px-1 flex flex-col items-center select-none" aria-live="polite"></div>
+                <p id="sourceDisplay" class="mt-3 text-xs sm:text-sm font-light tracking-widest" style="color: var(--text-muted);"></p>
+            </div>
+            <textarea id="hiddenTypingInput" rows="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="명상 문장 및 문단 입력"></textarea>
+        </section>
+
+        <div class="h-7 mt-1.5 flex items-center justify-center text-center px-4">
+            <p id="gentleNotice" class="text-xs sm:text-sm font-light tracking-wider opacity-0 transition-opacity duration-500" style="color: var(--accent-color);"></p>
+        </div>
+    </main>
+
+    <div id="zenToast" class="zen-toast font-sans-ui"></div>
+
+    <script>
+        const DEFAULT_CATEGORIES = [
+            { id: "SMILE", label: "SMILE", icon: "😊" },
+            { id: "SONG", label: "SONG", icon: "🎵" },
+            { id: "DRAMA", label: "DRAMA", icon: "📺" },
+            { id: "MOVIE", label: "MOVIE", icon: "🎬" }
+        ];
+
+        const DEFAULT_QUOTES = [
+            // [1] SMILE: 미소와 웃음에 관한 좋은 문장 10개
+            { category: "SMILE", text: "미소는 두 사람 사이의 가장 짧은 거리이다.", source: "빅토르 보르게" },
+            { category: "SMILE", text: "평화는 미소로부터 시작된다. 하루에 다섯 번씩, 웃고 싶지 않은 사람에게도 미소를 지어 보아라.", source: "마더 테레사" },
+            { category: "SMILE", text: "행복해서 웃는 것이 아니라, 웃기 때문에 행복한 것이다.", source: "윌리엄 제임스" },
+            { category: "SMILE", text: "당신의 얼굴에 띤 작은 미소 하나가 누군가의 흐린 하루를 맑게 비추는 햇살이 된다.", source: "마음정원 잠언" },
+            { category: "SMILE", text: "웃음은 영혼의 창문을 열어 신선한 아침 공기를 들이는 가장 고요한 기적이다.", source: "마음정원 잠언" },
+            { category: "SMILE", text: "진심 어린 미소는 어떤 언어로도 번역할 필요가 없는 온 세상의 공통된 인사이다.", source: "마음정원 잠언" },
+            { category: "SMILE", text: "숨을 내쉬며 입가에 옅은 미소를 머금으면, 굳어 있던 마음의 매듭도 스르르 풀려나간다.", source: "틱낫한 영감" },
+            { category: "SMILE", text: "웃음이 머무는 자리에는 근심이 오래 머물지 못하고 조용히 자리를 비켜준다.", source: "마음정원 잠언" },
+            { category: "SMILE", text: "오늘 거울 속의 나에게 먼저 다정한 미소를 건네 보자. 세상이 그 미소로 화답할 것이다.", source: "마음정원 잠언" },
+            { category: "SMILE", text: "따뜻한 미소는 주는 이의 마음을 가난하게 만들지 않으면서도 받는 이의 하루를 풍요롭게 한다.", source: "프랭크 어빙 플레처" },
+
+            // [2] SONG: 힐링이 되는 가사 중 좋은 문장 10개
+            { category: "SONG", text: "수고했어 오늘도, 아무도 너의 슬픔에 관심 없대도 난 늘 응원해.", source: "옥상달빛, 〈수고했어, 오늘도〉" },
+            { category: "SONG", text: "지나간 것은 지나간 대로 그런 의미가 있죠. 우리 다 함께 노래합시다, 후회 없이 꿈을 꾸었다 말해요.", source: "전인권, 〈걱정말아요 그대〉" },
+            { category: "SONG", text: "숨이 벅차올라도 괜찮아요. 아무도 그댈 탓하진 않아, 가끔은 실수해도 돼 누구든 그랬으니까.", source: "이하이, 〈한숨〉" },
+            { category: "SONG", text: "아무것도 생각하지 마, 넌 아무 말도 꺼내지도 마, 그저 내게 웃어줘.", source: "방탄소년단, 〈Butterfly〉" },
+            { category: "SONG", text: "어두운 밤이 지나면 반드시 밝은 아침이 찾아오듯, 너의 계절도 곧 피어날 거야.", source: "힐링 노랫말" },
+            { category: "SONG", text: "가끔은 길을 잃어도 괜찮아, 천천히 걸어가다 보면 어느새 꽃길 위에 서 있을 테니까.", source: "힐링 노랫말" },
+            { category: "SONG", text: "너는 그 자체로 이미 충분히 빛나고 아름다운 사람이라는 걸 잊지 말아줘.", source: "힐링 노랫말" },
+            { category: "SONG", text: "밤하늘의 별빛처럼 조용히 너의 곁을 비춰줄게, 오늘 밤은 아무 걱정 없이 편히 쉬어요.", source: "힐링 노랫말" },
+            { category: "SONG", text: "거센 바람이 불어와도 흔들리며 피는 꽃처럼, 너는 결국 너만의 향기로 피어날 거야.", source: "힐링 노랫말" },
+            { category: "SONG", text: "오늘 하루도 잘 버텨준 너에게 따뜻한 위로의 노래를 건네고 싶어.", source: "힐링 노랫말" },
+
+            // [3] DRAMA: 한국 드라마 대사 중 감동의 대사 20개
+            { category: "DRAMA", text: "너와 함께한 시간 모두 눈부셨다. 날이 좋아서, 날이 좋지 않아서, 날이 적당해서, 모든 날이 좋았다.", source: "드라마 〈도깨비〉" },
+            { category: "DRAMA", text: "네가 뭘 하든 나는 네 편이야. 네가 어떤 선택을 하든 나는 언제나 너를 응원해.", source: "드라마 〈나의 아저씨〉" },
+            { category: "DRAMA", text: "경직되지 마. 다 아무것도 아니야. 네가 별거 아니라고 생각하면 진짜 별거 아닌 게 돼.", source: "드라마 〈나의 아저씨〉" },
+            { category: "DRAMA", text: "편안함에 이르렀나. 이제 그만 미워하고, 그만 아파하고, 네 스스로를 행복하게 해줘.", source: "드라마 〈나의 아저씨〉" },
+            { category: "DRAMA", text: "어른이 된다는 건, 아파도 아프지 않은 척하는 게 아니라 내 상처를 똑바로 바라보고 안아주는 일이다.", source: "드라마 〈괜찮아, 사랑이야〉" },
+            { category: "DRAMA", text: "오늘을 살아가세요. 눈이 부시게, 당신은 그럴 자격이 있습니다.", source: "드라마 〈눈이 부시게〉" },
+            { category: "DRAMA", text: "내 삶은 때론 불행했고 때론 행복했습니다. 삶이 한낱 꿈에 불과하다지만, 그럼에도 살아서 좋았습니다.", source: "드라마 〈눈이 부시게〉" },
+            { category: "DRAMA", text: "기적은 거창한 게 아니야. 평범한 오늘이 무사히 지나가고, 사랑하는 사람과 밥 한 끼 함께 먹는 게 기적이지.", source: "드라마 〈슬기로운 의사생활〉" },
+            { category: "DRAMA", text: "시간이 흐르면 다 지나간다고들 하지만, 버티는 하루하루가 모여서 결국 너를 더 단단하게 만들어 줄 거야.", source: "드라마 〈미생〉" },
+            { category: "DRAMA", text: "길이란 걷는 것이 아니라, 걸으면서 나아가는 것이 중요하다. 나아가지 못하면 길은 이미 길이 아니다.", source: "드라마 〈미생〉" },
+            { category: "DRAMA", text: "신이 모든 곳에 있을 수 없어서 어머니를 만들었다고 한다. 엄마는 언제나 세상에서 가장 강한 이름이다.", source: "드라마 〈응답하라 1988〉" },
+            { category: "DRAMA", text: "어른들도 단지 견디고 있을 뿐이다. 어른들 역시 그저 어른의 무게를 묵묵히 버텨내고 있을 뿐이었다.", source: "드라마 〈응답하라 1988〉" },
+            { category: "DRAMA", text: "누구나 가슴속에 작은 별 하나씩은 품고 살아간다. 지금은 구름에 가려 보이지 않아도 분명 빛나고 있다.", source: "드라마 〈나의 해방일지〉" },
+            { category: "DRAMA", text: "나는 내가 한 번도 채워진 적이 없는 것 같았어. 그래서 나를 온전히 추앙해 주길 바랐던 거야.", source: "드라마 〈나의 해방일지〉" },
+            { category: "DRAMA", text: "괜찮아, 서툴러도 괜찮아. 처음 살아보는 인생인데 누구나 실수하고 넘어지면서 배우는 거니까.", source: "드라마 〈동백꽃 필 무렵〉" },
+            { category: "DRAMA", text: "사람이 사람에게 기적이 될 수 있을까. 누군가의 진심 어린 눈빛 하나가 한 사람의 인생을 구원하기도 한다.", source: "드라마 〈동백꽃 필 무렵〉" },
+            { category: "DRAMA", text: "가장 어두운 밤이 지나야 가장 빛나는 새벽이 온다. 너의 청춘은 이제 막 시작되었을 뿐이다.", source: "드라마 〈이태원 클라쓰〉" },
+            { category: "DRAMA", text: "우리가 함께 걸어온 모든 계절이 헛되지 않았음을, 오늘 피어난 이 작은 꽃이 증명해 주고 있어.", source: "드라마 〈스물다섯 스물하나〉" },
+            { category: "DRAMA", text: "마음이 가는 대로 걸어가. 조금 돌아가면 어때, 그 길 위에서만 만날 수 있는 풍경이 있는 법이야.", source: "드라마 〈갯마을 차차차〉" },
+            { category: "DRAMA", text: "네가 살아온 모든 날들이 결코 헛되지 않았어. 너는 이미 충분히 잘해왔고, 앞으로도 잘 해낼 거야.", source: "드라마 〈우리들의 블루스〉" },
+
+            // [4] MOVIE: 영화 대사 중 감동의 대사 30개
+            { category: "MOVIE", text: "인생은 초콜릿 상자와 같은 거야. 무엇을 집을지 아무도 알 수 없거든.", source: "영화 〈포레스트 검프〉" },
+            { category: "MOVIE", text: "카르페 디엠, 현재를 즐겨라. 너희들의 삶을 특별하게 만들어라.", source: "영화 〈죽은 시인의 사회〉" },
+            { category: "MOVIE", text: "오직 마음으로 보아야만 정확하게 볼 수 있어. 가장 중요한 것은 눈에 보이지 않거든.", source: "영화 〈어린 왕자〉" },
+            { category: "MOVIE", text: "희망은 좋은 것이죠. 세상에서 가장 좋은 것일지도 모릅니다. 그리고 좋은 것은 절대 사라지지 않아요.", source: "영화 〈쇼생크 탈출〉" },
+            { category: "MOVIE", text: "어제는 역사이고, 내일은 미스터리이며, 오늘은 신이 주신 선물이다. 그래서 오늘을 프레젠트라고 부른다.", source: "영화 〈쿵푸팬더〉" },
+            { category: "MOVIE", text: "우리는 모두 시간 여행자야. 매일매일 함께 미래를 향해 여행하고 있지. 우리가 할 수 있는 건 이 멋진 여행을 만끽하는 것뿐이야.", source: "영화 〈어바웃 타임〉" },
+            { category: "MOVIE", text: "인생의 모든 날을 두 번씩 살아보려 노력해. 처음엔 긴장 속에서 놓쳤던 세상의 아름다움을 두 번째엔 온전히 느끼면서 말이야.", source: "영화 〈어바웃 타임〉" },
+            { category: "MOVIE", text: "네가 누군가를 진심으로 사랑하게 되면, 그 사람의 모든 순간이 너의 기억 속에 영원히 살아 숨 쉬게 된단다.", source: "영화 〈코코〉" },
+            { category: "MOVIE", text: "기억해 줘. 비록 멀리 떠나야 할지라도, 내가 너와 함께했던 그 따뜻한 노래만은 잊지 말아 줘.", source: "영화 〈코코〉" },
+            { category: "MOVIE", text: "때로는 슬픔이 있어야 기쁨의 깊이도 알 수 있는 법이야. 네 안의 모든 감정은 다 소중한 너의 일부란다.", source: "영화 〈인사이드 아웃〉" },
+            { category: "MOVIE", text: "불꽃은 삶의 목적이 아니야. 네가 살아갈 준비가 되었을 때, 평범한 일상의 순간들이 바로 그 불꽃이 되는 거란다.", source: "영화 〈소울〉" },
+            { category: "MOVIE", text: "하늘을 바라보고 바람을 느끼며 걷는 이 평범한 하루가 얼마나 눈부신 기적인지 나는 이제야 알게 되었어.", source: "영화 〈소울〉" },
+            { category: "MOVIE", text: "세상을 보고 무수한 장애물을 넘어 벽을 허물고 더 가까이 다가가 서로를 알아가고 느끼는 것, 그것이 바로 인생의 목적이다.", source: "영화 〈월터의 상상은 현실이 된다〉" },
+            { category: "MOVIE", text: "아름다운 것들은 결코 스스로의 관심을 구걸하지 않는 법이지. 그저 그 자리에 고요히 존재할 뿐이야.", source: "영화 〈월터의 상상은 현실이 된다〉" },
+            { category: "MOVIE", text: "가장 중요한 것은 시련이 닥쳤을 때 포기하지 않고 다시 한 걸음 내딛는 용기이다.", source: "영화 〈반지의 제왕〉" },
+            { category: "MOVIE", text: "우리는 모두 각자의 속도로 피어나는 꽃이다. 남들과 비교하지 말고 너만의 계절을 기다려라.", source: "영화 〈원더〉" },
+            { category: "MOVIE", text: "옳음과 친절함 중에서 하나를 선택해야 할 때는, 언제나 친절함을 선택하라.", source: "영화 〈원더〉" },
+            { category: "MOVIE", text: "네 꿈을 아무도 지키지 못하게 해. 무언가를 원한다면 스스로 쟁취해야 해, 절대 포기하지 마.", source: "영화 〈행복을 찾아서〉" },
+            { category: "MOVIE", text: "당신은 있는 그대로의 모습으로 이미 충분히 사랑받을 자격이 있는 사람입니다.", source: "영화 〈브리짓 존스의 일기〉" },
+            { category: "MOVIE", text: "과거는 아플 수 있어. 하지만 과거에서 도망칠 수도 있고, 과거로부터 배울 수도 있지.", source: "영화 〈라이온 킹〉" },
+            { category: "MOVIE", text: "너 자신이 누구인지 절대 잊지 마라. 네 안에는 위대한 빛이 깃들어 있단다.", source: "영화 〈라이온 킹〉" },
+            { category: "MOVIE", text: "사랑은 우리가 시공간을 초월해 느낄 수 있는 유일한 힘이다.", source: "영화 〈인터스텔라〉" },
+            { category: "MOVIE", text: "우리는 답을 찾을 것이다. 늘 그랬듯이.", source: "영화 〈인터스텔라〉" },
+            { category: "MOVIE", text: "인생이 아무리 고단하고 힘들어도, 살아간다는 것 자체는 언제나 아름다운 선물이다.", source: "영화 〈인생은 아름다워〉" },
+            { category: "MOVIE", text: "네가 정말로 원하는 것이 무엇인지 네 마음의 소리에 귀를 기울여 봐. 답은 이미 네 안에 있어.", source: "영화 〈굿 윌 헌팅〉" },
+            { category: "MOVIE", text: "네 잘못이 아니야. 이제 그 무거운 짐을 내려놓아도 괜찮아.", source: "영화 〈굿 윌 헌팅〉" },
+            { category: "MOVIE", text: "한 번 만난 인연은 절대 잊히지 않는 법이야. 다만 지금은 기억나지 않을 뿐이지.", source: "영화 〈센과 치히로의 행방불명〉" },
+            { category: "MOVIE", text: "살아가는 한 어떻게든 될 거야. 바람이 불면 바람에 몸을 맡기고 천천히 걸어가면 돼.", source: "영화 〈바람이 분다〉" },
+            { category: "MOVIE", text: "기적이란 하늘에서 뚝 떨어지는 것이 아니라, 우리가 서로를 아끼고 사랑하는 마음에서 피어나는 것이다.", source: "영화 〈기적〉" },
+            { category: "MOVIE", text: "오늘 하루도 네가 너답게 숨 쉬고 웃을 수 있다면, 그것만으로도 충분히 빛나는 하루야.", source: "영화 〈리틀 포레스트〉" }
+        ];
+
+        class GardenAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+                this.ambientInitialized = false;
+                this.windGain = null;
+                this.windFilter = null;
+                this.drizzleGain = null;
+                this.drizzleFilter = null;
+                this.stormGain = null;
+                this.stormWindGain = null;
+            }
+
+            ensureContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+                if (!this.ambientInitialized) {
+                    this.setupAmbientLayers();
+                }
+            }
+
+            setupAmbientLayers() {
+                try {
+                    const sampleRate = this.ctx.sampleRate;
+                    const length = sampleRate * 4;
+
+                    const pinkBuffer = this.ctx.createBuffer(1, length, sampleRate);
+                    const pinkData = pinkBuffer.getChannelData(0);
+                    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+                    for (let i = 0; i < length; i++) {
+                        const white = Math.random() * 2 - 1;
+                        b0 = 0.99886 * b0 + white * 0.0555179;
+                        b1 = 0.99332 * b1 + white * 0.0750759;
+                        b2 = 0.96900 * b2 + white * 0.1538520;
+                        b3 = 0.86650 * b3 + white * 0.3104856;
+                        b4 = 0.55000 * b4 + white * 0.5329522;
+                        b5 = -0.7616 * b5 - white * 0.0168980;
+                        pinkData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.055;
+                        b6 = white * 0.115926;
+                    }
+
+                    const windSource = this.ctx.createBufferSource();
+                    windSource.buffer = pinkBuffer;
+                    windSource.loop = true;
+
+                    this.windFilter = this.ctx.createBiquadFilter();
+                    this.windFilter.type = 'bandpass';
+                    this.windFilter.frequency.setValueAtTime(340, this.ctx.currentTime);
+                    this.windFilter.Q.setValueAtTime(1.5, this.ctx.currentTime);
+
+                    this.windGain = this.ctx.createGain();
+                    this.windGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+
+                    windSource.connect(this.windFilter);
+                    this.windFilter.connect(this.windGain);
+                    this.windGain.connect(this.ctx.destination);
+                    windSource.start();
+
+                    const drizzleBuffer = this.ctx.createBuffer(1, length, sampleRate);
+                    const drizzleData = drizzleBuffer.getChannelData(0);
+                    let lastOut = 0;
+                    for (let i = 0; i < length; i++) {
+                        const white = Math.random() * 2 - 1;
+                        lastOut = (lastOut + 0.04 * white) / 1.04;
+                        drizzleData[i] = (lastOut * 2.4 + white * 0.12) * 0.28;
+                    }
+
+                    const drizzleSource = this.ctx.createBufferSource();
+                    drizzleSource.buffer = drizzleBuffer;
+                    drizzleSource.loop = true;
+
+                    this.drizzleFilter = this.ctx.createBiquadFilter();
+                    this.drizzleFilter.type = 'bandpass';
+                    this.drizzleFilter.frequency.setValueAtTime(1450, this.ctx.currentTime);
+                    this.drizzleFilter.Q.setValueAtTime(0.65, this.ctx.currentTime);
+
+                    this.drizzleGain = this.ctx.createGain();
+                    this.drizzleGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+
+                    drizzleSource.connect(this.drizzleFilter);
+                    this.drizzleFilter.connect(this.drizzleGain);
+                    this.drizzleGain.connect(this.ctx.destination);
+                    drizzleSource.start();
+
+                    const stormRainSource = this.ctx.createBufferSource();
+                    stormRainSource.buffer = drizzleBuffer;
+                    stormRainSource.loop = true;
+
+                    const stormRainFilter = this.ctx.createBiquadFilter();
+                    stormRainFilter.type = 'lowpass';
+                    stormRainFilter.frequency.setValueAtTime(2400, this.ctx.currentTime);
+
+                    this.stormGain = this.ctx.createGain();
+                    this.stormGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+
+                    stormRainSource.connect(stormRainFilter);
+                    stormRainFilter.connect(this.stormGain);
+                    this.stormGain.connect(this.ctx.destination);
+                    stormRainSource.start();
+
+                    const stormWindSource = this.ctx.createBufferSource();
+                    stormWindSource.buffer = pinkBuffer;
+                    stormWindSource.loop = true;
+
+                    const stormWindFilter = this.ctx.createBiquadFilter();
+                    stormWindFilter.type = 'bandpass';
+                    stormWindFilter.frequency.setValueAtTime(520, this.ctx.currentTime);
+                    stormWindFilter.Q.setValueAtTime(2.2, this.ctx.currentTime);
+
+                    this.stormWindGain = this.ctx.createGain();
+                    this.stormWindGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+
+                    stormWindSource.connect(stormWindFilter);
+                    stormWindFilter.connect(this.stormWindGain);
+                    this.stormWindGain.connect(this.ctx.destination);
+                    stormWindSource.start();
+
+                    this.ambientInitialized = true;
+                } catch (e) {
+                    // 무시
+                }
+            }
+
+            updateEnvironmentAudio(vitality, drizzleIntensity = 0, squallIntensity = 0) {
+                if (!this.ctx || !this.ambientInitialized) return;
+                const now = this.ctx.currentTime;
+
+                if (!this.enabled) {
+                    this.windGain.gain.setTargetAtTime(0.0001, now, 0.25);
+                    this.drizzleGain.gain.setTargetAtTime(0.0001, now, 0.25);
+                    this.stormGain.gain.setTargetAtTime(0.0001, now, 0.25);
+                    this.stormWindGain.gain.setTargetAtTime(0.0001, now, 0.25);
+                    return;
+                }
+
+                const windStrength = vitality > 0.38 ? Math.min(1, (vitality - 0.38) / 0.32) : 0;
+                const targetWind = 0.0001 + windStrength * 0.055;
+                const targetDrizzle = 0.0001 + drizzleIntensity * 0.095;
+                const targetStormRain = 0.0001 + squallIntensity * 0.16;
+                const targetStormWind = 0.0001 + squallIntensity * 0.14;
+
+                this.windGain.gain.setTargetAtTime(targetWind, now, 0.45);
+                this.drizzleGain.gain.setTargetAtTime(targetDrizzle, now, 0.35);
+                this.stormGain.gain.setTargetAtTime(targetStormRain, now, 0.25);
+                this.stormWindGain.gain.setTargetAtTime(targetStormWind, now, 0.25);
+
+                if ((drizzleIntensity > 0.1 || squallIntensity > 0.1) && Math.random() < (0.04 + drizzleIntensity * 0.1 + squallIntensity * 0.18)) {
+                    this.playRainMicroDrop(squallIntensity > 0.2);
+                }
+            }
+
+            playRainMicroDrop(isHeavy = false) {
+                if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const freq = (isHeavy ? 950 : 1250) + Math.random() * 900;
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 1.45, now + 0.045);
+
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(isHeavy ? 0.016 : 0.011, now + 0.006);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } catch (e) {
+                    // 무시
+                }
+            }
+
+            playRandomBirdSong() {
+                if (!this.enabled) return;
+                try {
+                    this.ensureContext();
+                    const now = this.ctx.currentTime;
+                    const species = Math.floor(Math.random() * 5);
+
+                    const chirp = (startTime, fStart, fPeak, fEnd, dur, amp = 0.065) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(fStart, startTime);
+                        osc.frequency.exponentialRampToValueAtTime(fPeak, startTime + dur * 0.45);
+                        osc.frequency.exponentialRampToValueAtTime(fEnd, startTime + dur);
+
+                        gain.gain.setValueAtTime(0.0001, startTime);
+                        gain.gain.linearRampToValueAtTime(amp, startTime + dur * 0.18);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(startTime);
+                        osc.stop(startTime + dur + 0.02);
+                    };
+
+                    if (species === 0) {
+                        chirp(now, 1650, 2250, 2050, 0.24, 0.06);
+                        chirp(now + 0.28, 1950, 2680, 2400, 0.14, 0.065);
+                        chirp(now + 0.45, 2100, 2850, 2500, 0.16, 0.06);
+                        chirp(now + 0.65, 2300, 3100, 2750, 0.22, 0.055);
+                    } else if (species === 1) {
+                        chirp(now, 2400, 3200, 2600, 0.11, 0.06);
+                        chirp(now + 0.14, 2450, 3250, 2650, 0.11, 0.06);
+                        chirp(now + 0.29, 2800, 3550, 2900, 0.18, 0.065);
+                        chirp(now + 0.56, 2400, 3200, 2600, 0.11, 0.055);
+                        chirp(now + 0.70, 2850, 3600, 2950, 0.20, 0.06);
+                    } else if (species === 2) {
+                        chirp(now, 760, 810, 740, 0.22, 0.075);
+                        chirp(now + 0.26, 610, 625, 585, 0.28, 0.075);
+                        chirp(now + 0.78, 760, 810, 740, 0.22, 0.065);
+                        chirp(now + 1.04, 610, 625, 585, 0.28, 0.065);
+                    } else if (species === 3) {
+                        for (let k = 0; k < 6; k++) {
+                            const t = now + k * 0.105;
+                            const base = 2100 + (k % 2) * 450 + k * 90;
+                            chirp(t, base, base * 1.25, base * 0.95, 0.095, 0.055);
+                        }
+                    } else {
+                        chirp(now, 1450, 2150, 1850, 0.26, 0.065);
+                        chirp(now + 0.30, 1850, 1520, 1680, 0.22, 0.06);
+                        chirp(now + 0.55, 1750, 2480, 2200, 0.28, 0.065);
+                    }
+                } catch (e) {
+                    // 무시
+                }
+            }
+        }
+
+        class LivingGardenCanvas {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.vitality = 0.0;
+                this.drizzleIntensity = 0;
+                this.squallIntensity = 0;
+                this.nightFactor = 0.52;
+                this.starOnlyNight = false;
+                this.time = 0;
+
+                this.plants = [];
+                this.grassBlades = [];
+                this.cracks = [];
+                this.pebbles = [];
+                this.clouds = [];
+                this.stars = [];
+                this.windMotes = [];
+                this.windRibbons = [];
+                this.raindrops = [];
+                this.ripples = [];
+                this.butterflies = [];
+                this.bees = [];
+                this.crickets = [];
+                this.groundBugs = [];
+                this.rabbits = [];
+                this.hasEverRained = false;
+
+                this.resize();
+                this.initStaticTerrain();
+                window.addEventListener('resize', () => {
+                    this.resize();
+                    this.initStaticTerrain();
+                });
+
+                this.animate();
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            getGroundY(x) {
+                const h = this.canvas.height;
+                const w = this.canvas.width;
+                const base = h * 0.63;
+                const hill1 = Math.sin((x / w) * Math.PI * 1.6 + 0.4) * (h * 0.028);
+                const hill2 = Math.cos((x / w) * Math.PI * 3.1) * (h * 0.011);
+                return base + hill1 + hill2;
+            }
+
+            initStaticTerrain() {
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+
+                this.stars = [];
+                const starCount = Math.max(45, Math.floor(w / 18));
+                for (let i = 0; i < starCount; i++) {
+                    this.stars.push({
+                        x: Math.random() * w,
+                        y: Math.random() * (h * 0.62),
+                        r: 0.7 + Math.random() * 1.7,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 1.5 + Math.random() * 2.5,
+                        isBright: Math.random() > 0.82
+                    });
+                }
+
+                this.cracks = [];
+                const crackCount = Math.floor(w / 95);
+                for (let i = 0; i < crackCount; i++) {
+                    const cx = (i + 0.3 + Math.random() * 0.4) * (w / crackCount);
+                    const cy = this.getGroundY(cx) + 18 + Math.random() * (h * 0.12);
+                    const segments = [];
+                    let px = cx, py = cy;
+                    for (let s = 0; s < 4; s++) {
+                        px += (Math.random() - 0.5) * 38;
+                        py += 6 + Math.random() * 14;
+                        segments.push({ x: px, y: py });
+                    }
+                    this.cracks.push({ startX: cx, startY: cy, segments });
+                }
+
+                this.pebbles = [];
+                const pebbleCount = Math.floor(w / 70);
+                for (let i = 0; i < pebbleCount; i++) {
+                    const px = Math.random() * w;
+                    const py = this.getGroundY(px) + 10 + Math.random() * (h * 0.14);
+                    this.pebbles.push({
+                        x: px,
+                        y: py,
+                        rx: 3 + Math.random() * 5,
+                        ry: 2 + Math.random() * 3,
+                        rot: Math.random() * Math.PI
+                    });
+                }
+
+                this.grassBlades = [];
+                const grassCount = Math.floor(w / 11);
+                for (let i = 0; i < grassCount; i++) {
+                    this.grassBlades.push({
+                        x: (i / grassCount) * w + (Math.random() - 0.5) * 10,
+                        maxHeight: 16 + Math.random() * 24,
+                        lean: (Math.random() - 0.5) * 0.35,
+                        phase: Math.random() * Math.PI * 2,
+                        hueShift: (Math.random() - 0.5) * 16,
+                        appearThreshold: 0.032 + Math.random() * 0.24
+                    });
+                }
+
+                this.butterflies = [];
+                this.bees = [];
+                this.crickets = [];
+                this.clouds = [];
+                this.groundBugs = [];
+                this.rabbits = [];
+                this.raindrops = [];
+                this.ripples = [];
+                this.windMotes = [];
+                this.windRibbons = [];
+
+                const cloudCount = Math.max(4, Math.floor(w / 320));
+                for (let i = 0; i < cloudCount; i++) {
+                    this.clouds.push({
+                        x: (i / cloudCount) * w + Math.random() * 140,
+                        y: h * (0.11 + Math.random() * 0.16),
+                        scale: 0.72 + Math.random() * 0.55,
+                        speed: 5.5 + Math.random() * 5.0,
+                        puffSeed: Math.random() * Math.PI * 2
+                    });
+                }
+
+                for (let i = 0; i < 24; i++) {
+                    this.windMotes.push({
+                        x: Math.random() * w,
+                        y: h * (0.25 + Math.random() * 0.55),
+                        r: 1.4 + Math.random() * 2.2,
+                        speedX: 28 + Math.random() * 35,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                for (let i = 0; i < 5; i++) {
+                    this.windRibbons.push({
+                        x: Math.random() * w,
+                        y: h * (0.32 + i * 0.09),
+                        len: 70 + Math.random() * 80,
+                        speedX: 42 + Math.random() * 32,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                for (let i = 0; i < 140; i++) {
+                    this.raindrops.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        len: 8 + Math.random() * 12,
+                        speedY: 260 + Math.random() * 180,
+                        alpha: 0.25 + Math.random() * 0.35
+                    });
+                }
+
+                const butterflyColors = ['#FDE047', '#F9A8D4', '#BAE6FD', '#FDBA74'];
+                for (let i = 0; i < 6; i++) {
+                    this.butterflies.push({
+                        x: Math.random() * w,
+                        y: h * (0.45 + Math.random() * 0.28),
+                        vx: (Math.random() > 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.45),
+                        size: 6 + Math.random() * 3,
+                        phase: Math.random() * Math.PI * 2,
+                        color: butterflyColors[i % butterflyColors.length]
+                    });
+                }
+
+                for (let i = 0; i < 5; i++) {
+                    this.bees.push({
+                        x: Math.random() * w,
+                        y: h * (0.48 + Math.random() * 0.26),
+                        vx: (Math.random() > 0.5 ? 1 : -1) * (0.75 + Math.random() * 0.55),
+                        size: 4.5 + Math.random() * 1.5,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                for (let i = 0; i < 5; i++) {
+                    const cx = 40 + Math.random() * Math.max(80, w - 80);
+                    this.crickets.push({
+                        x: cx,
+                        dir: Math.random() > 0.5 ? 1 : -1,
+                        hopTimer: 0.8 + Math.random() * 2.4,
+                        hopProgress: 0,
+                        hopDist: 14 + Math.random() * 16,
+                        hopHeight: 8 + Math.random() * 8,
+                        phase: Math.random() * Math.PI * 2,
+                        yOffset: 6 + Math.random() * 18,
+                        colorTone: i % 2 === 0 ? 'green' : 'olive'
+                    });
+                }
+
+                for (let i = 0; i < 4; i++) {
+                    this.groundBugs.push({
+                        x: 60 + Math.random() * Math.max(120, w - 120),
+                        dir: Math.random() > 0.5 ? 1 : -1,
+                        speed: 9 + Math.random() * 7,
+                        ageSec: 0,
+                        phase: Math.random() * Math.PI * 2,
+                        yOffset: 10 + Math.random() * 24,
+                        isBeetle: i % 2 === 1
+                    });
+                }
+
+                for (let i = 0; i < 3; i++) {
+                    this.rabbits.push({
+                        x: 90 + Math.random() * Math.max(140, w - 180),
+                        dir: Math.random() > 0.5 ? 1 : -1,
+                        hopTimer: 1.0 + Math.random() * 2.2,
+                        hopProgress: 0,
+                        hopDist: 22 + Math.random() * 18,
+                        hopHeight: 11 + Math.random() * 9,
+                        ageSec: 0,
+                        yOffset: 14 + Math.random() * 22,
+                        furTone: i === 0 ? 'warm' : (i === 1 ? 'cream' : 'softGray')
+                    });
+                }
+            }
+
+            spawnSprout() {
+                const w = this.canvas.width;
+                const palettes = [
+                    { petal: '#FDA4AF', center: '#FEF08A' },
+                    { petal: '#FDE047', center: '#D97706' },
+                    { petal: '#C4B5FD', center: '#FEF9C3' },
+                    { petal: '#FDBA74', center: '#FFFBEB' },
+                    { petal: '#93C5FD', center: '#FEF08A' }
+                ];
+
+                if (this.plants.length >= 135) {
+                    this.plants.shift();
+                }
+
+                this.plants.push({
+                    x: 24 + Math.random() * (w - 48),
+                    maxHeight: 28 + Math.random() * 36,
+                    growth: 0.14,
+                    curve: (Math.random() - 0.5) * 18,
+                    leafAngle: 0.55 + Math.random() * 0.25,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    hasFlowerGene: Math.random() < 0.72,
+                    bloomDelay: Math.random() * 0.22,
+                    bloomProgress: 0,
+                    petalCount: 5 + Math.floor(Math.random() * 2),
+                    palette: palettes[Math.floor(Math.random() * palettes.length)],
+                    witherThreshold: 0.032 + Math.random() * 0.26
+                });
+            }
+
+            setVitality(v) {
+                this.vitality = Math.max(0, Math.min(1, v));
+                if (this.vitality <= 0.002 && this.plants.length > 0) {
+                    this.plants = [];
+                    this.hasEverRained = false;
+                }
+            }
+
+            setDrizzleIntensity(d) {
+                this.drizzleIntensity = Math.max(0, Math.min(1, d));
+                if (this.drizzleIntensity > 0.25) {
+                    this.hasEverRained = true;
+                }
+            }
+
+            setSquallIntensity(s) {
+                this.squallIntensity = Math.max(0, Math.min(1, s));
+                if (this.squallIntensity > 0.25) {
+                    this.hasEverRained = true;
+                }
+            }
+
+            setNightState(nightFactor, starOnlyNight) {
+                this.nightFactor = Math.max(0, Math.min(1, nightFactor));
+                this.starOnlyNight = Boolean(starOnlyNight);
+            }
+
+            lerp(a, b, t) {
+                return a + (b - a) * Math.max(0, Math.min(1, t));
+            }
+
+            lerpRGB(c1, c2, t) {
+                const k = Math.max(0, Math.min(1, t));
+                const r = Math.round(c1[0] + (c2[0] - c1[0]) * k);
+                const g = Math.round(c1[1] + (c2[1] - c1[1]) * k);
+                const b = Math.round(c1[2] + (c2[2] - c1[2]) * k);
+                return `rgb(${r}, ${g}, ${b})`;
+            }
+
+            lerpArr(c1, c2, t) {
+                const k = Math.max(0, Math.min(1, t));
+                return [
+                    Math.round(c1[0] + (c2[0] - c1[0]) * k),
+                    Math.round(c1[1] + (c2[1] - c1[1]) * k),
+                    Math.round(c1[2] + (c2[2] - c1[2]) * k)
+                ];
+            }
+
+            animate() {
+                this.time += 0.016;
+                const ctx = this.ctx;
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+                const v = this.vitality;
+                const dr = this.drizzleIntensity;
+                const sq = this.squallIntensity;
+                const nf = this.nightFactor;
+                const duskFactor = Math.sin(nf * Math.PI);
+
+                ctx.clearRect(0, 0, w, h);
+
+                const daySkyTop = this.lerpArr([136, 196, 244], [64, 152, 232], v);
+                const daySkyMid = this.lerpArr([176, 218, 248], [122, 194, 244], v);
+                const daySkyBot = this.lerpArr([214, 234, 246], [176, 224, 248], v);
+
+                const nightSkyTop = [11, 17, 32];
+                const nightSkyMid = [18, 28, 50];
+                const nightSkyBot = [30, 44, 72];
+
+                let skyTopRGB = this.lerpArr(daySkyTop, nightSkyTop, nf);
+                let skyMidRGB = this.lerpArr(daySkyMid, nightSkyMid, nf);
+                let skyBotRGB = this.lerpArr(daySkyBot, nightSkyBot, nf);
+
+                if (duskFactor > 0.02) {
+                    skyMidRGB = this.lerpArr(skyMidRGB, [196, 132, 158], duskFactor * 0.45);
+                    skyBotRGB = this.lerpArr(skyBotRGB, [242, 174, 128], duskFactor * 0.58);
+                }
+
+                const overcast = Math.min(1, dr * 0.25 + sq * 0.55);
+                if (overcast > 0.01) {
+                    skyTopRGB = this.lerpArr(skyTopRGB, [82, 98, 118], overcast * 0.5);
+                    skyMidRGB = this.lerpArr(skyMidRGB, [108, 124, 142], overcast * 0.5);
+                    skyBotRGB = this.lerpArr(skyBotRGB, [132, 146, 162], overcast * 0.45);
+                }
+
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.68);
+                skyGrad.addColorStop(0, `rgb(${skyTopRGB[0]}, ${skyTopRGB[1]}, ${skyTopRGB[2]})`);
+                skyGrad.addColorStop(0.55, `rgb(${skyMidRGB[0]}, ${skyMidRGB[1]}, ${skyMidRGB[2]})`);
+                skyGrad.addColorStop(1, `rgb(${skyBotRGB[0]}, ${skyBotRGB[1]}, ${skyBotRGB[2]})`);
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                const starAlpha = Math.max(0, (nf - 0.36) / 0.64);
+                if (starAlpha > 0.01) {
+                    ctx.save();
+                    for (const st of this.stars) {
+                        const twinkle = 0.45 + 0.55 * Math.sin(this.time * st.speed + st.phase);
+                        ctx.globalAlpha = starAlpha * twinkle * (1 - overcast * 0.75);
+                        ctx.fillStyle = st.isBright ? '#FEF9C3' : '#E0F2FE';
+                        ctx.beginPath();
+                        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+
+                const sunVisibility = Math.max(0, 1 - nf / 0.36) * (1 - overcast * 0.75);
+                if (sunVisibility > 0.01) {
+                    const sunX = w * 0.78;
+                    const sunY = h * (0.16 + nf * 0.52);
+                    const sunR = 26 + v * 6;
+                    ctx.save();
+                    ctx.globalAlpha = sunVisibility;
+                    const sunHalo = ctx.createRadialGradient(sunX, sunY, sunR * 0.3, sunX, sunY, sunR * 3.8);
+                    sunHalo.addColorStop(0, 'rgba(255, 251, 214, 0.92)');
+                    sunHalo.addColorStop(0.45, 'rgba(253, 230, 138, 0.32)');
+                    sunHalo.addColorStop(1, 'rgba(253, 230, 138, 0)');
+                    ctx.fillStyle = sunHalo;
+                    ctx.beginPath();
+                    ctx.arc(sunX, sunY, sunR * 3.8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#FFFBEB';
+                    ctx.beginPath();
+                    ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                const moonVisibility = Math.max(0, (nf - 0.52) / 0.48) * (1 - overcast * 0.75);
+                if (moonVisibility > 0.01 && !this.starOnlyNight) {
+                    const moonX = w * 0.22;
+                    const moonY = h * (0.34 - (nf - 0.52) * 0.34);
+                    const moonR = 22;
+                    ctx.save();
+                    ctx.globalAlpha = moonVisibility;
+                    const moonHalo = ctx.createRadialGradient(moonX, moonY, moonR * 0.4, moonX, moonY, moonR * 3.2);
+                    moonHalo.addColorStop(0, 'rgba(254, 249, 195, 0.45)');
+                    moonHalo.addColorStop(1, 'rgba(254, 249, 195, 0)');
+                    ctx.fillStyle = moonHalo;
+                    ctx.beginPath();
+                    ctx.arc(moonX, moonY, moonR * 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#FEF9C3';
+                    ctx.beginPath();
+                    ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                for (const c of this.clouds) {
+                    c.x += (c.speed + sq * 26) * 0.016;
+                    if (c.x - 90 * c.scale > w) {
+                        c.x = -90 * c.scale;
+                    }
+                    ctx.save();
+                    ctx.translate(c.x, c.y);
+                    ctx.scale(c.scale, c.scale);
+                    ctx.fillStyle = nf > 0.5
+                        ? 'rgba(148, 163, 184, 0.14)'
+                        : (overcast > 0.2 ? 'rgba(226, 232, 240, 0.65)' : 'rgba(255, 255, 255, 0.84)');
+                    ctx.beginPath();
+                    ctx.arc(-28, 4, 24, 0, Math.PI * 2);
+                    ctx.arc(0, -4, 32, 0, Math.PI * 2);
+                    ctx.arc(30, 3, 25, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                const farMtnColor = this.lerpRGB([148, 178, 206], [24, 34, 56], nf);
+                const nearMtnColor = this.lerpRGB([112, 152, 168], [18, 28, 44], nf);
+
+                ctx.fillStyle = farMtnColor;
+                ctx.beginPath();
+                ctx.moveTo(0, h);
+                for (let x = 0; x <= w; x += 24) {
+                    const y = h * 0.49
+                        - Math.sin(x * 0.0032 + 0.5) * (h * 0.072)
+                        - Math.cos(x * 0.0075 - 1.1) * (h * 0.03);
+                    ctx.lineTo(x, y);
+                }
+                ctx.lineTo(w, h);
+                ctx.closePath();
+                ctx.fill();
+
+                const getNearMtnY = (x) => h * 0.555
+                    - Math.sin(x * 0.0046 + 2.2) * (h * 0.048)
+                    - Math.cos(x * 0.011 + 0.4) * (h * 0.018);
+
+                ctx.fillStyle = nearMtnColor;
+                ctx.beginPath();
+                ctx.moveTo(0, h);
+                for (let x = 0; x <= w; x += 20) {
+                    ctx.lineTo(x, getNearMtnY(x));
+                }
+                ctx.lineTo(w, h);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.save();
+                const wfX = w * 0.34;
+                const wfTopY = getNearMtnY(wfX) + h * 0.018;
+                const wfBotY = wfTopY + h * 0.056;
+                const waterAlpha = nf > 0.5 ? 0.34 : (0.36 + v * 0.18);
+
+                const wfGrad = ctx.createLinearGradient(wfX, wfTopY, wfX, wfBotY);
+                wfGrad.addColorStop(0, `rgba(219, 244, 255, ${waterAlpha * 0.65})`);
+                wfGrad.addColorStop(0.5, `rgba(186, 232, 248, ${waterAlpha * 1.15})`);
+                wfGrad.addColorStop(1, `rgba(240, 249, 255, ${waterAlpha * 1.25})`);
+
+                ctx.strokeStyle = wfGrad;
+                ctx.lineWidth = 4.5 + v * 1.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(wfX, wfTopY);
+                ctx.quadraticCurveTo(wfX + Math.sin(this.time * 3) * 1.2, (wfTopY + wfBotY) * 0.5, wfX + 3, wfBotY);
+                ctx.stroke();
+
+                const mistPulse = 0.75 + 0.25 * Math.sin(this.time * 4.2);
+                ctx.fillStyle = `rgba(240, 249, 255, ${waterAlpha * 0.95 * mistPulse})`;
+                ctx.beginPath();
+                ctx.ellipse(wfX + 3, wfBotY + 1, 8 + v * 3, 2.8, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                const streamGrad = ctx.createLinearGradient(wfX, wfBotY, w * 0.76, this.getGroundY(w * 0.76));
+                streamGrad.addColorStop(0, `rgba(186, 232, 248, ${waterAlpha * 1.05})`);
+                streamGrad.addColorStop(0.55, `rgba(148, 212, 235, ${waterAlpha * 0.78})`);
+                streamGrad.addColorStop(1, `rgba(148, 212, 235, 0)`);
+
+                ctx.strokeStyle = streamGrad;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                const streamSteps = 26;
+                for (let s = 0; s <= streamSteps; s++) {
+                    const t = s / streamSteps;
+                    const sx = wfX + 3 + t * (w * 0.42) + Math.sin(t * Math.PI * 2.4) * (18 + t * 24);
+                    const sy = wfBotY + t * (this.getGroundY(sx) - wfBotY + 4);
+                    if (s === 0) ctx.moveTo(sx, sy);
+                    else ctx.lineTo(sx, sy);
+                }
+                ctx.lineWidth = 5.5 + v * 2.5;
+                ctx.stroke();
+
+                ctx.strokeStyle = `rgba(255, 255, 255, ${waterAlpha * 0.85})`;
+                ctx.lineWidth = 1.1;
+                for (let k = 0; k < 6; k++) {
+                    const t = ((k / 6) + this.time * 0.06) % 0.88;
+                    const sx = wfX + 3 + t * (w * 0.42) + Math.sin(t * Math.PI * 2.4) * (18 + t * 24);
+                    const sy = wfBotY + t * (this.getGroundY(sx) - wfBotY + 4);
+                    ctx.beginPath();
+                    ctx.moveTo(sx - 5 * (1 - t * 0.4), sy);
+                    ctx.lineTo(sx + 5 * (1 - t * 0.4), sy);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                const groundTopRGB = this.lerpArr(
+                    this.lerpArr([208, 178, 132], [86, 148, 88], v),
+                    this.lerpArr([42, 38, 34], [24, 52, 36], v),
+                    nf
+                );
+                const groundBotRGB = this.lerpArr(
+                    this.lerpArr([168, 136, 94], [52, 108, 62], v),
+                    this.lerpArr([24, 22, 20], [14, 32, 24], v),
+                    nf
+                );
+
+                const groundGrad = ctx.createLinearGradient(0, h * 0.58, 0, h);
+                groundGrad.addColorStop(0, `rgb(${groundTopRGB[0]}, ${groundTopRGB[1]}, ${groundTopRGB[2]})`);
+                groundGrad.addColorStop(1, `rgb(${groundBotRGB[0]}, ${groundBotRGB[1]}, ${groundBotRGB[2]})`);
+                ctx.fillStyle = groundGrad;
+
+                ctx.beginPath();
+                ctx.moveTo(0, h);
+                for (let x = 0; x <= w; x += 16) {
+                    ctx.lineTo(x, this.getGroundY(x));
+                }
+                ctx.lineTo(w, h);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(0, h);
+                for (let x = 0; x <= w; x += 16) {
+                    ctx.lineTo(x, this.getGroundY(x));
+                }
+                ctx.lineTo(w, h);
+                ctx.closePath();
+                ctx.clip();
+
+                for (const c of this.clouds) {
+                    const shadowX = c.x + 28;
+                    const shadowY = this.getGroundY(shadowX) + 34 + (c.y % 25);
+                    ctx.save();
+                    ctx.translate(shadowX, shadowY);
+                    ctx.scale(c.scale * 1.15, c.scale * 0.24);
+                    ctx.fillStyle = nf > 0.5 ? 'rgba(5, 8, 15, 0.28)' : 'rgba(38, 46, 36, 0.14)';
+                    ctx.beginPath();
+                    ctx.arc(-28, 0, 34, 0, Math.PI * 2);
+                    ctx.arc(6, -4, 42, 0, Math.PI * 2);
+                    ctx.arc(38, 2, 32, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                ctx.restore();
+
+                const barrenFactor = Math.max(0, 1 - v * 2.2);
+                if (barrenFactor > 0.04) {
+                    ctx.save();
+                    ctx.globalAlpha = barrenFactor * 0.65;
+                    ctx.strokeStyle = nf > 0.5 ? '#57534E' : '#8C6D46';
+                    ctx.lineWidth = 1.4;
+                    for (const cr of this.cracks) {
+                        ctx.beginPath();
+                        ctx.moveTo(cr.startX, cr.startY);
+                        for (const seg of cr.segments) {
+                            ctx.lineTo(seg.x, seg.y);
+                        }
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = nf > 0.5 ? '#44403C' : '#9C8262';
+                    for (const p of this.pebbles) {
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rot);
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                    ctx.restore();
+                }
+
+                const gustBend = Math.sin(this.time * 2.4) * (0.12 + v * 0.15) + sq * 0.52;
+                for (const g of this.grassBlades) {
+                    const localVitality = Math.max(0, (v - g.appearThreshold) / (1 - g.appearThreshold));
+                    if (localVitality <= 0.01) continue;
+
+                    const sizeFactor = Math.pow(localVitality, 0.72);
+                    const gy = this.getGroundY(g.x) + 4;
+                    const gh = g.maxHeight * sizeFactor;
+                    const sway = Math.sin(this.time * 2.1 + g.phase) * 5 * sizeFactor + gustBend * gh * 0.45;
+                    const grassCol = nf > 0.5
+                        ? `hsl(${138 + g.hueShift * 0.4}, 36%, ${26 + v * 12}%)`
+                        : `hsl(${108 + g.hueShift * 0.5}, ${38 + v * 24}%, ${34 + v * 12}%)`;
+
+                    ctx.strokeStyle = grassCol;
+                    ctx.lineWidth = Math.max(0.8, 2 * Math.min(1, sizeFactor * 1.4));
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(g.x, gy);
+                    ctx.quadraticCurveTo(g.x + sway * 0.5, gy - gh * 0.55, g.x + sway + g.lean * gh, gy - gh);
+                    ctx.stroke();
+                }
+
+                for (let idx = this.plants.length - 1; idx >= 0; idx--) {
+                    const pl = this.plants[idx];
+                    const vitalityScale = Math.max(0, Math.min(1, (v - pl.witherThreshold) / 0.24));
+
+                    if (vitalityScale <= 0.01) {
+                        this.plants.splice(idx, 1);
+                        continue;
+                    }
+
+                    pl.growth = Math.min(1, pl.growth + 0.008);
+                    const effectiveGrowth = pl.growth * vitalityScale;
+                    const py = this.getGroundY(pl.x) + 6;
+                    const stemH = pl.maxHeight * effectiveGrowth;
+                    const windLean = Math.sin(this.time * 2.0 + pl.swayPhase) * (3 + sq * 12) * vitalityScale;
+                    const tipX = pl.x + pl.curve * effectiveGrowth + windLean;
+                    const tipY = py - stemH;
+
+                    ctx.strokeStyle = nf > 0.5 ? '#4ADE80' : '#2F6F3E';
+                    ctx.lineWidth = Math.max(0.9, 2.4 * vitalityScale);
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(pl.x, py);
+                    ctx.quadraticCurveTo(pl.x + pl.curve * 0.5 * vitalityScale, py - stemH * 0.5, tipX, tipY);
+                    ctx.stroke();
+
+                    if (effectiveGrowth > 0.14) {
+                        const leafScale = Math.min(1, effectiveGrowth / 0.65);
+                        ctx.fillStyle = nf > 0.5 ? '#86EFAC' : '#4D9B56';
+                        ctx.beginPath();
+                        ctx.ellipse(tipX - 5 * leafScale, tipY + 6 * leafScale, 6 * leafScale, 2.8 * leafScale, -0.5, 0, Math.PI * 2);
+                        ctx.ellipse(tipX + 5 * leafScale, tipY + 6 * leafScale, 6 * leafScale, 2.8 * leafScale, 0.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    if (pl.hasFlowerGene) {
+                        if (v >= 0.45 + pl.bloomDelay) {
+                            pl.bloomProgress = Math.min(1, pl.bloomProgress + 0.0033);
+                        } else {
+                            pl.bloomProgress = Math.max(0, pl.bloomProgress - 0.0045);
+                        }
+
+                        const effectiveBloom = pl.bloomProgress * vitalityScale;
+                        if (effectiveBloom > 0.05) {
+                            const r = (4.5 + effectiveBloom * 6.5) * effectiveBloom;
+                            ctx.save();
+                            ctx.translate(tipX, tipY);
+                            ctx.fillStyle = pl.palette.petal;
+                            for (let p = 0; p < pl.petalCount; p++) {
+                                const ang = (p / pl.petalCount) * Math.PI * 2 + this.time * 0.25;
+                                ctx.beginPath();
+                                ctx.ellipse(Math.cos(ang) * r * 0.75, Math.sin(ang) * r * 0.75, r * 0.65, r * 0.42, ang, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+                            ctx.fillStyle = pl.palette.center;
+                            ctx.beginPath();
+                            ctx.arc(0, 0, r * 0.38, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.restore();
+                        }
+                    }
+                }
+
+                const hasSprouted = this.plants.length > 0 && v >= 0.06;
+                const creatureSpawnFactor = (hasSprouted && this.hasEverRained)
+                    ? Math.max(0, Math.min(1, (v - 0.14) / 0.32))
+                    : 0;
+
+                if (creatureSpawnFactor > 0.02) {
+                    for (const bug of this.groundBugs) {
+                        bug.ageSec += 0.016;
+                        const maturityScale = Math.min(1.65, 0.55 + Math.min(1, bug.ageSec / 45) * 1.1) * (0.7 + 0.3 * creatureSpawnFactor);
+                        bug.x += bug.dir * bug.speed * 0.016;
+                        if (bug.x < 32) { bug.x = 32; bug.dir = 1; }
+                        if (bug.x > w - 32) { bug.x = w - 32; bug.dir = -1; }
+
+                        const by = this.getGroundY(bug.x) + bug.yOffset;
+                        const crawlWave = Math.sin(this.time * 8 + bug.phase) * 1.6;
+
+                        ctx.save();
+                        ctx.globalAlpha = creatureSpawnFactor * 0.92;
+                        ctx.translate(bug.x, by);
+                        ctx.scale(bug.dir * maturityScale, maturityScale);
+
+                        if (bug.isBeetle) {
+                            ctx.fillStyle = nf > 0.5 ? '#A3E635' : '#5C4033';
+                            ctx.beginPath();
+                            ctx.ellipse(0, -3.5, 6.5, 4, 0, 0, Math.PI * 2);
+                            ctx.fill();
+                        } else {
+                            ctx.strokeStyle = nf > 0.5 ? '#BEF264' : '#65A30D';
+                            ctx.lineWidth = 4.2;
+                            ctx.lineCap = 'round';
+                            ctx.beginPath();
+                            ctx.moveTo(-6, -2 + crawlWave * 0.5);
+                            ctx.quadraticCurveTo(0, -6 - crawlWave, 6, -2);
+                            ctx.stroke();
+                        }
+                        ctx.restore();
+                    }
+
+                    for (const rb of this.rabbits) {
+                        rb.ageSec += 0.016;
+                        const growthScale = Math.min(1.7, 0.52 + Math.min(1, rb.ageSec / 50) * 1.18) * (0.7 + 0.3 * creatureSpawnFactor);
+
+                        if (rb.hopProgress > 0) {
+                            rb.hopProgress += 0.032;
+                            rb.x += rb.dir * (rb.hopDist * 0.032);
+                            if (rb.hopProgress >= 1) {
+                                rb.hopProgress = 0;
+                                rb.hopTimer = 1.4 + Math.random() * 2.5;
+                            }
+                        } else {
+                            rb.hopTimer -= 0.016;
+                            if (rb.hopTimer <= 0) {
+                                rb.hopProgress = 0.01;
+                                if (Math.random() < 0.35) rb.dir *= -1;
+                            }
+                        }
+
+                        if (rb.x < 40) { rb.x = 40; rb.dir = 1; }
+                        if (rb.x > w - 40) { rb.x = w - 40; rb.dir = -1; }
+
+                        const baseRy = this.getGroundY(rb.x) + rb.yOffset;
+                        const jumpOffset = rb.hopProgress > 0
+                            ? Math.sin(Math.min(1, rb.hopProgress) * Math.PI) * rb.hopHeight
+                            : 0;
+                        const ry = baseRy - jumpOffset;
+
+                        const furCol = rb.furTone === 'warm'
+                            ? (nf > 0.5 ? '#D6C7B2' : '#E7D8C3')
+                            : (rb.furTone === 'cream'
+                                ? (nf > 0.5 ? '#E2E8F0' : '#FFFBEB')
+                                : (nf > 0.5 ? '#94A3B8' : '#CBD5E1'));
+
+                        ctx.save();
+                        ctx.globalAlpha = creatureSpawnFactor * 0.95;
+                        ctx.translate(rb.x, ry);
+                        ctx.scale(rb.dir * growthScale, growthScale);
+
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.beginPath();
+                        ctx.arc(-8, -5, 2.6, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = furCol;
+                        ctx.beginPath();
+                        ctx.ellipse(-1, -5.5, 7.5, 5, 0, 0, Math.PI * 2);
+                        ctx.arc(5.5, -8.5, 4.3, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.beginPath();
+                        ctx.ellipse(4.2, -15, 1.7, 5.2, -0.18, 0, Math.PI * 2);
+                        ctx.ellipse(6.8, -14.8, 1.6, 5.0, 0.12, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#1E293B';
+                        ctx.beginPath();
+                        ctx.arc(7, -9, 1.1, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                } else {
+                    for (const bug of this.groundBugs) bug.ageSec = 0;
+                    for (const rb of this.rabbits) rb.ageSec = 0;
+                }
+
+                const windFactor = Math.max(0, Math.min(1, (v - 0.35) / 0.35));
+                if (windFactor > 0.02 || sq > 0.02) {
+                    ctx.save();
+                    ctx.strokeStyle = nf > 0.5
+                        ? `rgba(186, 230, 253, ${0.14 + sq * 0.22})`
+                        : `rgba(255, 255, 255, ${0.22 + sq * 0.28})`;
+                    ctx.lineWidth = 1.2 + sq * 1.1;
+                    for (const rb of this.windRibbons) {
+                        rb.x += (rb.speedX + sq * 160) * 0.016;
+                        if (rb.x - rb.len > w) rb.x = -rb.len;
+                        const ry = rb.y + Math.sin(this.time * 2.2 + rb.phase) * 8;
+                        ctx.beginPath();
+                        ctx.moveTo(rb.x - rb.len, ry);
+                        ctx.quadraticCurveTo(rb.x - rb.len * 0.5, ry - 5 - sq * 8, rb.x, ry + 2);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                const totalRain = Math.min(1, dr * 0.72 + sq * 1.0);
+                if (totalRain > 0.02) {
+                    const tiltX = -2.2 - sq * 9.5;
+                    const activeDrops = Math.floor(28 + totalRain * (this.raindrops.length - 28));
+
+                    ctx.save();
+                    ctx.strokeStyle = nf > 0.5
+                        ? `rgba(186, 230, 253, ${0.32 + totalRain * 0.42})`
+                        : `rgba(255, 255, 255, ${0.42 + totalRain * 0.45})`;
+                    ctx.lineWidth = 1.0 + sq * 1.1;
+                    ctx.lineCap = 'round';
+
+                    for (let i = 0; i < activeDrops; i++) {
+                        const d = this.raindrops[i];
+                        const fallSpeed = d.speedY * (0.75 + sq * 1.45);
+                        d.x += tiltX * fallSpeed * 0.0038;
+                        d.y += fallSpeed * 0.016;
+
+                        const gy = this.getGroundY(d.x);
+                        if (d.y >= gy) {
+                            if (this.ripples.length < 45 && Math.random() < 0.25 + totalRain * 0.35) {
+                                this.ripples.push({
+                                    x: d.x,
+                                    y: gy + 2 + Math.random() * 18,
+                                    r: 1.5,
+                                    maxR: 9 + sq * 10,
+                                    alpha: 0.55
+                                });
+                            }
+                            d.x = Math.random() * w;
+                            d.y = -15;
+                        }
+
+                        ctx.beginPath();
+                        ctx.moveTo(d.x, d.y);
+                        ctx.lineTo(d.x + tiltX * (d.len * 0.35), d.y + d.len * (1 + sq * 0.55));
+                        ctx.stroke();
+                    }
+
+                    for (let i = this.ripples.length - 1; i >= 0; i--) {
+                        const rp = this.ripples[i];
+                        rp.r += 0.45;
+                        rp.alpha *= 0.93;
+                        if (rp.r >= rp.maxR || rp.alpha <= 0.03) {
+                            this.ripples.splice(i, 1);
+                            continue;
+                        }
+                        ctx.strokeStyle = nf > 0.5
+                            ? `rgba(186, 230, 253, ${rp.alpha})`
+                            : `rgba(255, 255, 255, ${rp.alpha * 1.15})`;
+                        ctx.beginPath();
+                        ctx.ellipse(rp.x, rp.y, rp.r * 1.5, rp.r * 0.45, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                const insectPresence = Math.max(0, Math.min(1, (v - 0.36) / 0.34)) * (1 - sq * 0.85);
+                if (insectPresence > 0.02) {
+                    for (const cr of this.crickets) {
+                        cr.phase += 0.16;
+                        if (cr.hopProgress > 0) {
+                            cr.hopProgress += 0.045;
+                            cr.x += cr.dir * (cr.hopDist * 0.045);
+                            if (cr.hopProgress >= 1) {
+                                cr.hopProgress = 0;
+                                cr.hopTimer = 1.2 + Math.random() * 2.8;
+                            }
+                        } else {
+                            cr.hopTimer -= 0.016;
+                            if (cr.hopTimer <= 0) {
+                                cr.hopProgress = 0.01;
+                                if (Math.random() < 0.35) cr.dir *= -1;
+                            }
+                        }
+
+                        if (cr.x < 28) { cr.x = 28; cr.dir = 1; }
+                        if (cr.x > w - 28) { cr.x = w - 28; cr.dir = -1; }
+
+                        const baseCY = this.getGroundY(cr.x) + cr.yOffset;
+                        const jumpY = cr.hopProgress > 0
+                            ? Math.sin(Math.min(1, cr.hopProgress) * Math.PI) * cr.hopHeight
+                            : 0;
+                        const cy = baseCY - jumpY;
+
+                        ctx.save();
+                        ctx.globalAlpha = insectPresence * 0.9;
+                        ctx.translate(cr.x, cy);
+                        ctx.scale(cr.dir, 1);
+
+                        const bodyCol = cr.colorTone === 'green'
+                            ? (nf > 0.5 ? '#86EFAC' : '#4D7C0F')
+                            : (nf > 0.5 ? '#BEF264' : '#65A30D');
+
+                        ctx.strokeStyle = bodyCol;
+                        ctx.lineWidth = 1.3;
+                        ctx.beginPath();
+                        ctx.moveTo(-1, -2);
+                        ctx.lineTo(-4.5, -5.5);
+                        ctx.lineTo(-6, 0);
+                        ctx.stroke();
+
+                        ctx.fillStyle = bodyCol;
+                        ctx.beginPath();
+                        ctx.ellipse(0, -2.5, 5.5, 2.2, -0.15, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.beginPath();
+                        ctx.moveTo(4.5, -3);
+                        ctx.quadraticCurveTo(8, -7, 10.5, -5.5);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    for (const b of this.butterflies) {
+                        b.phase += 0.18;
+                        b.x += b.vx + Math.sin(this.time + b.phase * 0.2) * 0.4;
+                        b.y += Math.sin(b.phase * 0.45) * 0.65;
+
+                        if (b.x < -20) b.x = w + 20;
+                        if (b.x > w + 20) b.x = -20;
+
+                        const wingFlap = Math.abs(Math.sin(b.phase));
+                        ctx.save();
+                        ctx.translate(b.x, b.y);
+                        ctx.globalAlpha = insectPresence * 0.88;
+                        ctx.fillStyle = b.color;
+
+                        ctx.beginPath();
+                        ctx.ellipse(-b.size * 0.45 * wingFlap, -2, b.size * 0.65 * wingFlap, b.size * 0.45, -0.3, 0, Math.PI * 2);
+                        ctx.ellipse(b.size * 0.45 * wingFlap, -2, b.size * 0.65 * wingFlap, b.size * 0.45, 0.3, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+
+                    for (const bee of this.bees) {
+                        bee.phase += 0.55;
+                        bee.x += bee.vx + Math.cos(this.time * 1.6 + bee.phase * 0.15) * 0.55;
+                        bee.y += Math.sin(bee.phase * 0.35) * 0.85;
+
+                        if (bee.x < -20) bee.x = w + 20;
+                        if (bee.x > w + 20) bee.x = -20;
+
+                        const dir = (bee.vx + Math.cos(this.time * 1.6 + bee.phase * 0.15) * 0.55) >= 0 ? 1 : -1;
+                        const wingLift = Math.sin(bee.phase) * 2.5;
+
+                        ctx.save();
+                        ctx.globalAlpha = insectPresence * 0.92;
+                        ctx.translate(bee.x, bee.y);
+                        ctx.scale(dir, 1);
+
+                        ctx.fillStyle = nf > 0.5 ? 'rgba(226, 232, 240, 0.65)' : 'rgba(255, 255, 255, 0.78)';
+                        ctx.beginPath();
+                        ctx.ellipse(-1, -4.5 + wingLift * 0.4, 3.2, 1.8, -0.35, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#FACC15';
+                        ctx.beginPath();
+                        ctx.ellipse(0, -1.5, bee.size, bee.size * 0.72, 0, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#3F2E18';
+                        ctx.fillRect(-1.5, -1.5 - bee.size * 0.65, 1.6, bee.size * 1.3);
+                        ctx.fillRect(1.5, -1.5 - bee.size * 0.6, 1.5, bee.size * 1.2);
+                        ctx.restore();
+                    }
+                }
+
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        class SproutTypeApplication {
+            constructor() {
+                this.STORAGE_QUOTES_KEY = 'sprout_type_quotes_v3';
+                this.STORAGE_CATEGORIES_KEY = 'sprout_type_categories_v1';
+                this.STORAGE_STATS_KEY = 'sprout_type_stats_v2';
+
+                this.audio = new GardenAudioEngine();
+                this.garden = new LivingGardenCanvas(document.getElementById('ecosystemCanvas'));
+
+                this.hiddenInput = document.getElementById('hiddenTypingInput');
+                this.sentenceDisplay = document.getElementById('sentenceDisplay');
+                this.sourceDisplay = document.getElementById('sourceDisplay');
+                this.quoteFadeWrapper = document.getElementById('quoteFadeWrapper');
+                this.gentleNotice = document.getElementById('gentleNotice');
+                this.breathGuideText = document.getElementById('breathGuideText');
+
+                this.stageEmoji = document.getElementById('stageEmoji');
+                this.stageLabelText = document.getElementById('stageLabelText');
+                this.vitalityPercent = document.getElementById('vitalityPercent');
+                this.drizzleBadge = document.getElementById('drizzleBadge');
+                this.squallBadge = document.getElementById('squallBadge');
+                this.zenToast = document.getElementById('zenToast');
+
+                this.categories = this.loadCategories();
+                this.quotes = this.loadQuotes();
+                this.completedCount = this.loadCompletedCount();
+                this.activeCategory = 'ALL';
+                this.currentIndex = 0;
+                this.isRandomOrder = false;
+                this.isComposing = false;
+                this.isSentenceDone = false;
+
+                const now = performance.now();
+                this.vitality = 0.0;
+                this.sproutCount = 0;
+                this.validKeystrokes = 0;
+                this.lastActiveTypingTime = 0;
+                this.lastCommittedKeyTime = 0;
+                this.lastStageIndex = -1;
+
+                this.nextDrizzleAt = now + (10 + Math.random() * 5) * 1000;
+                this.drizzleEndAt = 0;
+                this.drizzleActive = false;
+                this.drizzleIntensity = 0;
+
+                this.nextSquallAt = now + (120 + Math.random() * 60) * 1000;
+                this.squallEndAt = 0;
+                this.squallActive = false;
+                this.squallIntensity = 0;
+
+                this.dayNightPeriodMs = 60000;
+                this.cycleStartAt = now;
+                this.manualPhaseOffset = this.dayNightPeriodMs * 1.48;
+                this.nightFactor = 0.52;
+                this.lastNightCycleCount = 0;
+                this.starOnlyNight = false;
+
+                this.renderCategoryFilterBar();
+                this.bindEvents();
+                this.syncActiveQuote();
+                this.startBreathCycle();
+                this.startEcosystemLoop();
+            }
+
+            loadCategories() {
+                try {
+                    const raw = localStorage.getItem(this.STORAGE_CATEGORIES_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            return parsed.map(c => ({
+                                id: String(c.id || c.label || 'SMILE').trim(),
+                                label: String(c.label || c.id || 'SMILE').trim(),
+                                icon: String(c.icon || '🌿').trim()
+                            }));
+                        }
+                    }
+                } catch (e) {
+                    // 무시
+                }
+                return DEFAULT_CATEGORIES.map(c => ({ ...c }));
+            }
+
+            loadQuotes() {
+                const fallbackId = this.categories[0] ? this.categories[0].id : 'SMILE';
+                try {
+                    const raw = localStorage.getItem(this.STORAGE_QUOTES_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            return parsed.map(q => ({
+                                category: q.category || fallbackId,
+                                text: q.text || '',
+                                source: q.source || ''
+                            }));
+                        }
+                    }
+                } catch (e) {
+                    // 무시
+                }
+                return DEFAULT_QUOTES.map(q => ({ ...q }));
+            }
+
+            loadCompletedCount() {
+                try {
+                    const val = parseInt(localStorage.getItem(this.STORAGE_STATS_KEY) || '0', 10);
+                    return Number.isNaN(val) ? 0 : val;
+                } catch (e) {
+                    return 0;
+                }
+            }
+
+            saveCompletedCount() {
+                try {
+                    localStorage.setItem(this.STORAGE_STATS_KEY, String(this.completedCount));
+                } catch (e) {
+                    // 무시
+                }
+            }
+
+            renderCategoryFilterBar() {
+                const bar = document.getElementById('categoryFilterBar');
+                if (!bar) return;
+
+                if (this.activeCategory !== 'ALL' && !this.categories.some(c => c.id === this.activeCategory)) {
+                    this.activeCategory = 'ALL';
+                }
+
+                const makeBtn = (catId, labelText) => {
+                    const isActive = this.activeCategory === catId;
+                    const activeCls = isActive ? 'zen-pill-btn active !border-0' : 'rounded-full transition';
+                    const styleAttr = isActive ? '' : 'style="color: var(--text-muted);"';
+                    return `<button type="button" data-cat="${this.escapeHTML(catId)}" class="cat-filter-btn ${activeCls} px-2.5 py-1 text-[11px] cursor-pointer" ${styleAttr}>${this.escapeHTML(labelText)}</button>`;
+                };
+
+                bar.innerHTML = makeBtn('ALL', '전체') + this.categories.map(c => makeBtn(c.id, c.label)).join('');
+
+                bar.querySelectorAll('.cat-filter-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.activeCategory = btn.getAttribute('data-cat') || 'ALL';
+                        this.renderCategoryFilterBar();
+                        const validIndices = this.getFilteredIndices();
+                        this.currentIndex = validIndices[0] || 0;
+                        this.syncActiveQuote();
+                        this.showToast(
+                            this.activeCategory === 'ALL'
+                                ? `전체 문장(${this.quotes.length}개)을 연습합니다.`
+                                : `${this.activeCategory} 카테고리(${validIndices.length}개)를 연습합니다.`
+                        );
+                        this.focusInput();
+                    });
+                });
+            }
+
+            getFilteredIndices() {
+                const fallbackId = this.categories[0] ? this.categories[0].id : 'SMILE';
+                const indices = [];
+                this.quotes.forEach((q, idx) => {
+                    if (this.activeCategory === 'ALL' || (q.category || fallbackId) === this.activeCategory) {
+                        indices.push(idx);
+                    }
+                });
+                return indices.length > 0 ? indices : this.quotes.map((_, idx) => idx);
+            }
+
+            getCurrentQuote() {
+                if (!this.quotes.length) return DEFAULT_QUOTES[0];
+                const validIndices = this.getFilteredIndices();
+                if (!validIndices.includes(this.currentIndex)) {
+                    this.currentIndex = validIndices[0];
+                }
+                return this.quotes[this.currentIndex];
+            }
+
+            updateSourceUI() {
+                const q = this.getCurrentQuote();
+                const catTag = q.category ? `[${q.category}] ` : '';
+                this.sourceDisplay.textContent = q.source ? `— ${catTag}${q.source}` : (q.category ? `— ${q.category}` : '');
+            }
+
+            focusInput() {
+                this.hiddenInput.focus();
+            }
+
+            showToast(msg) {
+                this.zenToast.textContent = msg;
+                this.zenToast.classList.add('show');
+                clearTimeout(this.toastTimer);
+                this.toastTimer = setTimeout(() => {
+                    this.zenToast.classList.remove('show');
+                }, 2600);
+            }
+
+            showGentleNotice(msg, isAgitated = false) {
+                this.gentleNotice.textContent = msg;
+                this.gentleNotice.style.color = isAgitated
+                    ? 'var(--agitated-color)'
+                    : 'var(--accent-color)';
+                this.gentleNotice.style.opacity = '1';
+
+                clearTimeout(this.noticeTimer);
+                this.noticeTimer = setTimeout(() => {
+                    this.gentleNotice.style.opacity = '0';
+                }, 3200);
+            }
+
+            startBreathCycle() {
+                const cycle = () => {
+                    this.breathGuideText.textContent = "숨을 고르며 천천히 새싹을 틔워보세요...";
+                    setTimeout(() => {
+                        this.breathGuideText.textContent = "잠시 고요히 머물렀다가...";
+                    }, 4000);
+                    setTimeout(() => {
+                        this.breathGuideText.textContent = "내쉬는 숨에 한 글자씩...";
+                    }, 6000);
+                };
+                cycle();
+                setInterval(cycle, 12000);
+            }
+
+            startEcosystemLoop() {
+                let lastTick = performance.now();
+
+                const tick = (now) => {
+                    const dt = Math.min(0.1, (now - lastTick) / 1000);
+                    lastTick = now;
+
+                    const totalCycleMs = this.dayNightPeriodMs * 2;
+                    const elapsedMs = (now - this.cycleStartAt) + this.manualPhaseOffset;
+                    const phase = ((elapsedMs % totalCycleMs) + totalCycleMs) % totalCycleMs / totalCycleMs;
+                    this.nightFactor = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
+
+                    const nightCycleIdx = Math.floor((elapsedMs + this.dayNightPeriodMs * 0.5) / totalCycleMs);
+                    if (nightCycleIdx !== this.lastNightCycleCount) {
+                        this.lastNightCycleCount = nightCycleIdx;
+                        this.starOnlyNight = Math.random() < 0.22;
+                    }
+
+                    const isNightVisual = this.nightFactor >= 0.52;
+                    const currentTheme = document.body.getAttribute('data-theme');
+                    const desiredTheme = isNightVisual ? 'dark' : 'light';
+                    if (currentTheme !== desiredTheme) {
+                        document.body.setAttribute('data-theme', desiredTheme);
+                    }
+
+                    const idleSec = (now - this.lastActiveTypingTime) / 1000;
+                    if (this.lastActiveTypingTime === 0 || idleSec > 3.5) {
+                        this.vitality = Math.max(0, this.vitality - 0.0048 * dt);
+                        if (this.vitality <= 0.002) {
+                            this.validKeystrokes = 0;
+                        }
+                    }
+
+                    if (this.vitality >= 0.60) {
+                        if (!this.drizzleActive && !this.squallActive && now >= this.nextDrizzleAt) {
+                            this.drizzleActive = true;
+                            this.drizzleEndAt = now + (3 + Math.random() * 2) * 1000;
+                            this.drizzleBadge.classList.remove('hidden');
+                        }
+                    } else if (this.drizzleActive) {
+                        this.drizzleActive = false;
+                        this.drizzleBadge.classList.add('hidden');
+                    }
+
+                    if (this.drizzleActive) {
+                        if (now < this.drizzleEndAt && !this.squallActive) {
+                            this.drizzleIntensity = Math.min(1, this.drizzleIntensity + dt * 1.4);
+                        } else {
+                            this.drizzleActive = false;
+                            this.nextDrizzleAt = now + (10 + Math.random() * 5) * 1000;
+                            this.drizzleBadge.classList.add('hidden');
+                        }
+                    } else {
+                        this.drizzleIntensity = Math.max(0, this.drizzleIntensity - dt * 1.1);
+                    }
+
+                    if (!this.squallActive && now >= this.nextSquallAt) {
+                        this.squallActive = true;
+                        this.squallEndAt = now + (3 + Math.random() * 2) * 1000;
+                        this.squallBadge.classList.remove('hidden');
+                        this.showGentleNotice("⛈️ 시원한 비바람이 불어와 대지를 깊숙이 적십니다...", false);
+                    }
+
+                    if (this.squallActive) {
+                        if (now < this.squallEndAt) {
+                            this.squallIntensity = Math.min(1, this.squallIntensity + dt * 1.6);
+                            this.vitality = Math.min(1, this.vitality + 0.012 * dt);
+                        } else {
+                            this.squallActive = false;
+                            this.nextSquallAt = now + (120 + Math.random() * 60) * 1000;
+                            this.squallBadge.classList.add('hidden');
+                            this.vitality = Math.min(1, this.vitality + 0.045);
+                            this.showGentleNotice("🌦️ 비바람이 지나가고 정원이 한층 더 푸르러졌습니다.", false);
+                        }
+                    } else {
+                        this.squallIntensity = Math.max(0, this.squallIntensity - dt * 1.1);
+                    }
+
+                    this.garden.setVitality(this.vitality);
+                    this.garden.setDrizzleIntensity(this.drizzleIntensity);
+                    this.garden.setSquallIntensity(this.squallIntensity);
+                    this.garden.setNightState(this.nightFactor, this.starOnlyNight);
+                    this.audio.updateEnvironmentAudio(this.vitality, this.drizzleIntensity, this.squallIntensity);
+                    this.updateStageBadgeUI();
+
+                    requestAnimationFrame(tick);
+                };
+
+                requestAnimationFrame(tick);
+            }
+
+            updateStageBadgeUI() {
+                const pct = Math.round(this.vitality * 100);
+                this.vitalityPercent.textContent = `(${pct}%)`;
+
+                let stageIdx = 0;
+                let emoji = '🏜️';
+                let label = '1단계: 척박한 땅';
+
+                if (this.vitality >= 0.82) {
+                    stageIdx = 4;
+                    emoji = '🌸';
+                    label = '5단계: 꽃피는 정원';
+                } else if (this.vitality >= 0.60) {
+                    stageIdx = 3;
+                    emoji = '🌦️';
+                    label = '4단계: 촉촉한 단비';
+                } else if (this.vitality >= 0.38) {
+                    stageIdx = 2;
+                    emoji = '🍃';
+                    label = '3단계: 산들바람';
+                } else if (this.vitality >= 0.16) {
+                    stageIdx = 1;
+                    emoji = '☀️';
+                    label = '2단계: 따스한 햇살';
+                }
+
+                if (stageIdx !== this.lastStageIndex) {
+                    this.lastStageIndex = stageIdx;
+                    this.stageEmoji.textContent = emoji;
+                    this.stageLabelText.textContent = label;
+                }
+            }
+
+            bindEvents() {
+                document.getElementById('practiceStage').addEventListener('click', (e) => {
+                    if (e.target.closest('button')) return;
+                    this.focusInput();
+                });
+
+                this.hiddenInput.addEventListener('compositionstart', () => {
+                    this.isComposing = true;
+                });
+
+                this.hiddenInput.addEventListener('compositionend', () => {
+                    this.isComposing = false;
+                    this.handleTypingInput(true);
+                });
+
+                this.hiddenInput.addEventListener('input', () => {
+                    this.handleTypingInput(!this.isComposing);
+                });
+
+                const orderBtn = document.getElementById('orderToggleBtn');
+                orderBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.isRandomOrder = !this.isRandomOrder;
+                    document.getElementById('orderIcon').textContent = this.isRandomOrder ? '🔀' : '↕';
+                    document.getElementById('orderLabel').textContent = this.isRandomOrder ? '무작위' : '순서대로';
+                    this.showToast(this.isRandomOrder ? '무작위 순서로 연습합니다.' : '등록된 순서대로 연습합니다.');
+                    this.focusInput();
+                });
+
+                document.getElementById('prevSentenceBtn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.navigateQuote(-1);
+                    this.focusInput();
+                });
+
+                document.getElementById('nextSentenceBtn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.navigateQuote(1);
+                    this.focusInput();
+                });
+
+                document.getElementById('ringBowlBtn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.audio.playRandomBirdSong();
+                    this.focusInput();
+                });
+
+                const soundBtn = document.getElementById('soundToggleBtn');
+                soundBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.audio.enabled = !this.audio.enabled;
+                    soundBtn.classList.toggle('active', this.audio.enabled);
+                    document.getElementById('soundIcon').textContent = this.audio.enabled ? '🔊' : '🔇';
+                    document.getElementById('soundLabel').textContent = this.audio.enabled ? '소리 켜짐' : '소리 꺼짐';
+                    if (this.audio.enabled) {
+                        this.audio.ensureContext();
+                        this.audio.playRandomBirdSong();
+                    }
+                    this.focusInput();
+                });
+
+                window.addEventListener('storage', (e) => {
+                    if (e.key === this.STORAGE_QUOTES_KEY || e.key === this.STORAGE_CATEGORIES_KEY) {
+                        this.categories = this.loadCategories();
+                        this.quotes = this.loadQuotes();
+                        if (this.currentIndex >= this.quotes.length) this.currentIndex = 0;
+                        this.renderCategoryFilterBar();
+                        this.syncActiveQuote();
+                    }
+                });
+
+                window.addEventListener('focus', () => {
+                    const latestCats = this.loadCategories();
+                    const latestQuotes = this.loadQuotes();
+                    if (JSON.stringify(latestCats) !== JSON.stringify(this.categories) || JSON.stringify(latestQuotes) !== JSON.stringify(this.quotes)) {
+                        this.categories = latestCats;
+                        this.quotes = latestQuotes;
+                        if (this.currentIndex >= this.quotes.length) this.currentIndex = 0;
+                        this.renderCategoryFilterBar();
+                        this.syncActiveQuote();
+                    }
+                });
+            }
+
+            navigateQuote(step) {
+                if (!this.quotes.length) return;
+                const validIndices = this.getFilteredIndices();
+                this.quoteFadeWrapper.classList.remove('quote-fade-in');
+                this.quoteFadeWrapper.classList.add('quote-fade-out');
+
+                setTimeout(() => {
+                    if (this.isRandomOrder && validIndices.length > 1) {
+                        let randPos = Math.floor(Math.random() * validIndices.length);
+                        if (validIndices[randPos] === this.currentIndex) {
+                            randPos = (randPos + 1) % validIndices.length;
+                        }
+                        this.currentIndex = validIndices[randPos];
+                    } else {
+                        const posInFiltered = validIndices.indexOf(this.currentIndex);
+                        const basePos = posInFiltered === -1 ? 0 : posInFiltered;
+                        const nextPos = (basePos + step + validIndices.length) % validIndices.length;
+                        this.currentIndex = validIndices[nextPos];
+                    }
+
+                    this.syncActiveQuote();
+                    this.quoteFadeWrapper.classList.remove('quote-fade-out');
+                    this.quoteFadeWrapper.classList.add('quote-fade-in');
+                }, 240);
+            }
+
+            syncActiveQuote() {
+                this.isSentenceDone = false;
+                this.isComposing = false;
+                this.hiddenInput.value = '';
+                this.gentleNotice.style.opacity = '0';
+                this.updateSourceUI();
+                this.renderSentence('');
+            }
+
+            handleTypingInput(isCommittedChar) {
+                if (this.isSentenceDone) return;
+
+                const targetText = this.getCurrentQuote().text;
+                const typedText = this.hiddenInput.value;
+                const now = performance.now();
+                this.lastActiveTypingTime = now;
+
+                if (isCommittedChar && typedText.length > 0) {
+                    if (this.lastCommittedKeyTime > 0 && (now - this.lastCommittedKeyTime) < 100) {
+                        this.showGentleNotice("호흡을 고르며 천천히 새싹을 틔워보세요.", true);
+                    }
+                    this.lastCommittedKeyTime = now;
+                }
+
+                const hasTypo = this.renderSentence(typedText);
+
+                if (isCommittedChar && typedText.length > 0) {
+                    if (hasTypo) {
+                        this.showGentleNotice("마음이 살짝 흔들렸네요. 숨을 고르고 다시 적어보세요.", true);
+                    } else {
+                        this.vitality = Math.min(1.0, this.vitality + 0.0073);
+                        this.validKeystrokes += 1;
+
+                        if (this.validKeystrokes >= 5) {
+                            this.garden.spawnSprout();
+                            this.sproutCount += 1;
+                        }
+                    }
+                }
+
+                if (!this.isComposing && typedText === targetText) {
+                    this.completeCurrentSentence();
+                }
+            }
+
+            renderSentence(typedText) {
+                const targetText = this.getCurrentQuote().text;
+                this.sentenceDisplay.innerHTML = '';
+                let hasTypo = false;
+
+                const rawLines = targetText.split('\n');
+                const linesMeta = [];
+                let cursorOffset = 0;
+                for (let idx = 0; idx < rawLines.length; idx++) {
+                    const lineStr = rawLines[idx];
+                    const hasNewlineAfter = idx < rawLines.length - 1;
+                    const startIdx = cursorOffset;
+                    const endIdx = startIdx + lineStr.length + (hasNewlineAfter ? 1 : 0);
+                    linesMeta.push({ lineStr, hasNewlineAfter, startIdx, endIdx });
+                    cursorOffset = endIdx;
+                }
+
+                for (let i = 0; i < typedText.length && i < targetText.length; i++) {
+                    const isLast = (i === typedText.length - 1);
+                    const isNewline = (targetText[i] === '\n');
+                    if (typedText[i] !== targetText[i] && !(isLast && this.isComposing && !isNewline)) {
+                        hasTypo = true;
+                    }
+                }
+
+                const caretPos = Math.min(typedText.length, Math.max(0, targetText.length - 1));
+                let activeLineIdx = 0;
+                for (let idx = 0; idx < linesMeta.length; idx++) {
+                    if (caretPos >= linesMeta[idx].startIdx && caretPos < linesMeta[idx].endIdx) {
+                        activeLineIdx = idx;
+                        break;
+                    }
+                    if (idx === linesMeta.length - 1) {
+                        activeLineIdx = idx;
+                    }
+                }
+
+                const visibleStartLine = activeLineIdx;
+                const visibleEndLine = Math.min(linesMeta.length - 1, activeLineIdx + 1);
+
+                for (let lineIdx = visibleStartLine; lineIdx <= visibleEndLine; lineIdx++) {
+                    const meta = linesMeta[lineIdx];
+                    const currentPara = document.createElement('div');
+                    currentPara.className = 'paragraph-block';
+                    if (lineIdx > visibleStartLine) {
+                        currentPara.style.opacity = '0.72';
+                    }
+
+                    for (let i = meta.startIdx; i < meta.endIdx; i++) {
+                        const expectedChar = targetText[i];
+                        const isNewline = (expectedChar === '\n');
+
+                        const span = document.createElement('span');
+                        span.classList.add('char-unit');
+                        if (isNewline) {
+                            span.classList.add('newline-marker');
+                            span.textContent = '↵';
+                        } else {
+                            span.textContent = expectedChar;
+                        }
+
+                        if (i < typedText.length) {
+                            const actualChar = typedText[i];
+                            const isLast = (i === typedText.length - 1);
+
+                            if (actualChar === expectedChar) {
+                                span.classList.add('char-correct');
+                            } else if (isLast && this.isComposing && !isNewline) {
+                                span.classList.add('char-composing');
+                            } else {
+                                span.classList.add('char-error');
+                            }
+                        } else {
+                            span.classList.add('char-pending');
+                            if (i === typedText.length && !this.isSentenceDone) {
+                                span.classList.add('char-cursor');
+                            }
+                        }
+
+                        currentPara.appendChild(span);
+                    }
+
+                    this.sentenceDisplay.appendChild(currentPara);
+                }
+
+                return hasTypo;
+            }
+
+            completeCurrentSentence() {
+                this.isSentenceDone = true;
+                this.completedCount += 1;
+                this.saveCompletedCount();
+
+                this.vitality = Math.min(1.0, this.vitality + 0.026);
+                if (this.validKeystrokes >= 5) {
+                    for (let i = 0; i < 3; i++) {
+                        setTimeout(() => {
+                            this.garden.spawnSprout();
+                            this.sproutCount += 1;
+                        }, i * 120);
+                    }
+                }
+
+                this.audio.playRandomBirdSong();
+
+                const validIndices = this.getFilteredIndices();
+                const posInFiltered = validIndices.indexOf(this.currentIndex);
+                const isLastQuote = !this.isRandomOrder && (posInFiltered === validIndices.length - 1);
+                this.showGentleNotice(
+                    isLastQuote
+                        ? "모든 문장을 마쳤습니다. 첫 문장부터 다시 이어갑니다..."
+                        : "한 문장이 정원에 깊이 뿌리내렸습니다...",
+                    false
+                );
+
+                setTimeout(() => {
+                    if (isLastQuote) {
+                        this.quoteFadeWrapper.classList.remove('quote-fade-in');
+                        this.quoteFadeWrapper.classList.add('quote-fade-out');
+                        setTimeout(() => {
+                            this.currentIndex = validIndices[0] || 0;
+                            this.syncActiveQuote();
+                            this.quoteFadeWrapper.classList.remove('quote-fade-out');
+                            this.quoteFadeWrapper.classList.add('quote-fade-in');
+                        }, 240);
+                    } else {
+                        this.navigateQuote(1);
+                    }
+                }, 1700);
+            }
+
+            escapeHTML(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            window.sproutTypeApp = new SproutTypeApplication();
+        });
+    </script>
+</body>
+</html>
