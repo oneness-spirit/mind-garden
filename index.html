@@ -5,14 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>마음정원 타자 — 호흡과 새싹이 자라나는 명상 필사 타자연습</title>
 
-    <!-- SEO 검색 엔진 최적화 메타 태그 -->
+    <!-- Google tag (gtag.js) - GA4 방문자 및 체류 시간 분석 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-NM1MLK0BY6"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-NM1MLK0BY6');
+    </script>
+
+    <!-- SEO 및 소셜 공유 메타 태그 -->
     <meta name="description" content="한 글자씩 천천히 타이핑하며 척박한 대지에 새싹과 꽃을 피워내는 감성 명상 타자 사이트입니다. 산새 소리와 단비 속에서 좋은 글귀와 나만의 텍스트를 필사해 보세요.">
     <meta name="keywords" content="마음정원 타자, Mind Garden Type, 명상 타자, 힐링 타자, 온라인 필사, 감성 타자연습, 긴 글 타자연습, 좋은 글귀 타자, 한글 타자연습 사이트">
     <meta name="author" content="마음정원 타자">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#F7F5EE">
 
-    <!-- Open Graph / 카카오톡·SNS 링크 공유 미리보기 -->
     <meta property="og:type" content="website">
     <meta property="og:locale" content="ko_KR">
     <meta property="og:site_name" content="마음정원 타자">
@@ -22,15 +30,14 @@
     <!-- 외부 이미지 파일 없이 동작하는 인라인 SVG 파비콘 -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23F7F5EE' stroke='%232E6B3E' stroke-width='3'/%3E%3Cpath d='M32 48V28' stroke='%232E6B3E' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 32C22 32 18 22 22 16C28 16 32 24 32 32Z' fill='%234D9B56'/%3E%3Cpath d='M32 28C42 28 46 18 42 12C36 12 32 20 32 28Z' fill='%232E6B3E'/%3E%3C/svg%3E">
 
-    <!-- Tailwind CSS -->
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Noto Serif KR & Noto Sans KR -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
 
     <style>
-        /* 라이트/다크 테마 디자인 토큰 */
         :root,
         [data-theme="light"] {
             --bg-primary: #F7F5EE;
@@ -94,7 +101,6 @@
             opacity: 0.13;
         }
 
-        /* 배경 생태계 Canvas */
         #ecosystemCanvas {
             position: fixed;
             inset: 0;
@@ -116,7 +122,7 @@
             box-shadow: var(--card-shadow);
         }
 
-        /* 숨겨진 실제 입력창 */
+        /* 화면 중앙 숨겨진 IME 입력창 */
         #hiddenTypingInput {
             position: fixed;
             top: 50%;
@@ -155,7 +161,7 @@
         }
 
         .newline-marker.char-correct {
-            opacity: 0.7;
+            opacity: 0.72;
         }
 
         .char-unit {
@@ -275,7 +281,7 @@
             bottom: 5.2rem;
             left: 50%;
             transform: translateX(-50%) translateY(14px);
-            z-index: 90;
+            z-index: 95;
             padding: 0.6rem 1.35rem;
             border-radius: 9999px;
             background-color: var(--text-main);
@@ -292,20 +298,58 @@
             transform: translateX(-50%) translateY(0);
         }
 
-        /* 문장 관리 서랍 및 잠금 모달 */
+        /* 문장 관리 서랍 & 모달 */
         .drawer-backdrop {
             position: fixed;
             inset: 0;
             z-index: 70;
-            background-color: rgba(15, 19, 25, 0.56);
-            backdrop-filter: blur(4px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 1rem;
+            background-color: rgba(12, 16, 22, 0.48);
+            backdrop-filter: blur(3px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
         }
 
         .drawer-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 75;
+            width: 100%;
+            max-width: 540px;
+            background-color: var(--bg-solid);
+            color: var(--text-main);
+            border-left: 1px solid var(--border-color);
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            box-shadow: -18px 0 48px rgba(0, 0, 0, 0.22);
+        }
+
+        .drawer-panel.open {
+            transform: translateX(0);
+        }
+
+        .drop-zone-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 85;
+            background-color: rgba(15, 19, 25, 0.72);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .drop-zone-overlay.active {
             display: flex;
         }
     </style>
@@ -314,6 +358,18 @@
 
     <div class="hanji-grain"></div>
     <canvas id="ecosystemCanvas"></canvas>
+
+    <!-- .txt 파일 드래그 앤 드롭 오버레이 -->
+    <div id="dropZoneOverlay" class="drop-zone-overlay">
+        <div class="p-8 sm:p-10 rounded-3xl border-2 border-dashed text-center max-w-md w-full" style="border-color: var(--accent-color); background-color: var(--bg-solid); color: var(--text-main);">
+            <div class="text-3xl mb-3">🌱</div>
+            <p class="text-lg font-medium mb-2">텍스트 파일(.txt)을 놓아주세요</p>
+            <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
+                한 줄 문장 또는 빈 줄로 구분된 여러 문단 글을<br>
+                마음정원 타자 목록으로 바로 불러옵니다.
+            </p>
+        </div>
+    </div>
 
     <!-- 상단 헤더 -->
     <header class="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-6 pb-3 flex flex-col gap-2.5">
@@ -329,7 +385,7 @@
                 </div>
             </div>
 
-            <!-- 1번째 줄 우측: 생태 단계 배지 & 카테고리 필터 -->
+            <!-- 1번째 줄 우측: 현재 생태 단계 알약 & 카테고리 필터 탭 -->
             <div class="flex flex-wrap items-center gap-2 font-sans-ui text-xs">
                 <div id="stageBadgePill" class="zen-pill-btn active px-3.5 py-1.5 flex items-center gap-2">
                     <span id="stageEmoji">🏜️</span>
@@ -343,7 +399,7 @@
             </div>
         </div>
 
-        <!-- 2번째 줄: 순서·문장·사운드·통계·문장 관리 버튼 -->
+        <!-- 2번째 줄: 진행 순서, 사운드, 정확한 글자 수 / 완료 문장 수 배지, 문장 관리 -->
         <div class="w-full flex flex-wrap items-center justify-end gap-2 font-sans-ui text-xs">
             <button id="orderToggleBtn" type="button" class="zen-pill-btn px-3 py-1.5 flex items-center gap-1 cursor-pointer" title="순서대로 / 무작위 전환">
                 <span id="orderIcon">🔀</span>
@@ -360,36 +416,23 @@
             <button id="ringBowlBtn" type="button" class="zen-pill-btn px-3 py-1.5 cursor-pointer" title="여러 종류의 맑은 산새 소리 랜덤 듣기">
                 🐦 산새 소리
             </button>
+
             <button id="soundToggleBtn" type="button" class="zen-pill-btn active px-3 py-1.5 flex items-center gap-1 cursor-pointer" title="바람·빗소리·산새 소리 켜기/끄기">
                 <span id="soundIcon">🔊</span>
                 <span id="soundLabel" class="hidden sm:inline">소리 켜짐</span>
             </button>
 
-            <!-- 정확하게 입력한 글자수 / 완료된 문장수 -->
-            <div id="typingStatsPill" class="zen-pill-btn px-3 py-1.5 flex items-center gap-1.5" title="누적 정확하게 입력한 글자 수 / 완료된 문장 수">
+            <!-- 소리 켜짐 버튼 오른쪽: 정확한 글자 수 / 완료된 문장 수 배지 -->
+            <div id="typingStatsPill" class="zen-pill-btn px-3 py-1.5 flex items-center gap-1.5" title="누적 정확한 글자 수 / 완료된 문장 수">
                 <span aria-hidden="true">✓</span>
-                <span id="correctCharsCount" class="font-medium" style="color: var(--text-main);">0</span>
+                <span id="correctCharsCount" class="font-medium">0</span>
                 <span class="opacity-50">/</span>
-                <span id="completedSentencesCount" class="font-medium" style="color: var(--accent-color);">0</span>
+                <span id="completedSentencesCount" class="font-medium">0</span>
             </div>
-
-            <!-- 문장 관리 서랍 버튼 -->
-            <button id="openManagerBtn" type="button" class="zen-pill-btn px-3 py-1.5 flex items-center gap-1.5 cursor-pointer" title="문장 관리 서랍 열기">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
-                </svg>
-                <span>문장</span>
-                <span id="quoteCountBadge" class="opacity-75">(6)</span>
-            </button>
-
-            <!-- HTML 파일 다운로드 버튼 -->
-            <button id="downloadSelfBtn" type="button" class="zen-pill-btn px-3 py-1.5 flex items-center gap-1 cursor-pointer" title="이 앱을 index.html 파일로 다운로드">
-                <span>⬇ 저장</span>
-            </button>
         </div>
     </header>
 
-    <!-- 메인 명상 타이핑 무대 -->
+    <!-- 메인 명상 타이핑 영역 -->
     <main id="practiceStage" class="relative z-10 flex-1 flex flex-col items-center justify-end px-5 sm:px-8 pt-6 pb-3 max-w-4xl mx-auto w-full cursor-text">
         <div class="mb-3 flex flex-col items-center gap-1.5">
             <div class="breath-orb" aria-hidden="true"></div>
@@ -411,35 +454,85 @@
         </div>
     </main>
 
-    <!-- 문장 관리 서랍 모달 -->
-    <div id="managerModal" class="drawer-backdrop font-sans-ui" role="dialog" aria-modal="true" aria-labelledby="managerTitle">
-        <div class="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl border p-6 space-y-5" style="background-color: var(--bg-solid); border-color: var(--border-color); color: var(--text-main);">
-            <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-color);">
-                <h2 id="managerTitle" class="text-base font-medium">📖 명상 문장 관리</h2>
-                <button id="closeManagerBtn" type="button" class="zen-pill-btn px-3 py-1 text-xs cursor-pointer">닫기 ✕</button>
+    <!-- 비밀번호 인증 모달 (문장 관리 서랍 잠금용) -->
+    <div id="passwordModalBackdrop" class="drawer-backdrop flex items-center justify-center p-4" style="z-index: 82;">
+        <div class="w-full max-w-sm rounded-3xl border p-6 space-y-4 font-sans-ui" style="background-color: var(--bg-solid); border-color: var(--border-color); color: var(--text-main); box-shadow: var(--card-shadow);">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-medium">🔒 문장 관리 잠금 해제</h2>
+                <button id="closePasswordModalBtn" type="button" class="zen-pill-btn w-7 h-7 flex items-center justify-center text-xs cursor-pointer">✕</button>
+            </div>
+            <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
+                문장 목록 편집 및 텍스트 파일 불러오기를 위해 비밀번호를 입력해 주세요.
+            </p>
+            <form id="passwordForm" class="space-y-3">
+                <input type="password" id="managerPasswordInput" autocomplete="current-password" required placeholder="비밀번호 입력" class="w-full px-4 py-2.5 rounded-2xl text-sm border outline-none" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);">
+                <p id="passwordErrorMsg" class="text-xs hidden" style="color: rgb(var(--agitated-color));">비밀번호가 일치하지 않습니다.</p>
+                <div class="flex justify-end gap-2">
+                    <button type="submit" class="zen-pill-btn active px-4 py-2 text-xs cursor-pointer">확인</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 문장 관리 서랍 -->
+    <div id="drawerBackdrop" class="drawer-backdrop"></div>
+    <aside id="managerDrawer" class="drawer-panel font-sans-ui" aria-label="문장 관리 서랍">
+        <div class="px-6 py-5 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+            <div>
+                <h2 class="text-base font-medium">문장 및 카테고리 관리</h2>
+                <p class="text-xs mt-0.5" style="color: var(--text-muted);">추가·수정·삭제는 브라우저에 자동 저장되며 JSON으로도 내보낼 수 있습니다.</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button id="exportJsonBtn" type="button" class="zen-pill-btn px-3 py-1.5 text-xs cursor-pointer" title="sentences.json 파일 다운로드">JSON</button>
+                <button id="closeDrawerBtn" type="button" class="zen-pill-btn w-8 h-8 flex items-center justify-center text-sm cursor-pointer" title="닫기">✕</button>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+            <!-- .txt 파일 연동 -->
+            <div class="p-4 rounded-2xl border space-y-2.5" style="border-color: var(--border-color); background-color: var(--bg-sub);">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-medium">텍스트 파일(.txt) 연동</span>
+                    <div class="flex items-center gap-2 text-[11px]">
+                        <button id="downloadSampleBtn" type="button" class="underline opacity-80 hover:opacity-100 cursor-pointer" style="color: var(--accent-color);">샘플.txt 받기</button>
+                        <span class="opacity-30">|</span>
+                        <button id="exportTxtBtn" type="button" class="underline opacity-80 hover:opacity-100 cursor-pointer" style="color: var(--text-muted);">현재 목록 .txt 저장</button>
+                    </div>
+                </div>
+                <label class="zen-pill-btn active w-full py-2.5 px-4 text-xs text-center cursor-pointer flex items-center justify-center gap-2">
+                    <span>📂 .txt 파일 불러오기 (또는 화면에 파일 드래그)</span>
+                    <input type="file" id="txtFileInput" accept=".txt,text/plain" class="hidden">
+                </label>
+                <p class="text-[11px] leading-relaxed opacity-75" style="color: var(--text-muted);">
+                    한 줄 문장 또는 <strong>빈 줄로 구분된 여러 문단</strong> 글을 지원합니다. 출처는 마지막 줄에 <code class="px-1 py-0.5 rounded bg-black/5">| 출처</code>로 적거나 항목 간 <code class="px-1 py-0.5 rounded bg-black/5">---</code>로 구분하세요.
+                </p>
             </div>
 
-            <form id="addQuoteForm" class="space-y-2.5">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <select id="managerCategorySelect" class="px-3 py-1.5 rounded-full text-xs border outline-none" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);"></select>
-                    <input id="managerSourceInput" type="text" placeholder="출처 (선택)" class="flex-1 min-w-[140px] px-3.5 py-1.5 rounded-full text-xs border outline-none" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);">
+            <!-- 새 글 추가 폼 -->
+            <form id="addQuoteForm" class="p-4 rounded-2xl border space-y-3" style="border-color: var(--border-color); background-color: var(--bg-sub);">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium">새 글 추가 (여러 문단 지원)</span>
+                    <select id="newQuoteCategory" class="px-3 py-1 rounded-full text-xs border outline-none cursor-pointer" style="background-color: var(--bg-solid); border-color: var(--border-color); color: var(--text-main);"></select>
                 </div>
-                <textarea id="managerTextInput" rows="2" required placeholder="추가할 문장이나 여러 문단을 입력하세요 (Enter로 줄바꿈)" class="w-full px-3.5 py-2 rounded-2xl text-xs border outline-none" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);"></textarea>
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <div class="flex items-center gap-2">
-                        <label class="zen-pill-btn px-3 py-1.5 text-xs cursor-pointer">
-                            <span>📂 .txt 불러오기</span>
-                            <input id="managerTxtInput" type="file" accept=".txt,text/plain" class="hidden">
-                        </label>
-                        <button id="resetQuotesBtn" type="button" class="zen-pill-btn px-3 py-1.5 text-xs cursor-pointer">기본 목록 복원</button>
-                    </div>
-                    <button type="submit" class="zen-pill-btn active px-4 py-1.5 text-xs cursor-pointer">+ 문장 추가</button>
+                <div>
+                    <textarea id="newQuoteText" rows="3" required placeholder="마음에 새길 문장이나 여러 문단의 글을 입력하세요 (Enter로 문단 구분)" class="w-full px-3.5 py-2 rounded-2xl text-xs border outline-none resize-y leading-relaxed" style="background-color: var(--bg-solid); border-color: var(--border-color); color: var(--text-main);"></textarea>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="newQuoteSource" placeholder="출처 또는 작품명 (선택)" class="flex-1 px-3.5 py-2 rounded-2xl text-xs border outline-none" style="background-color: var(--bg-solid); border-color: var(--border-color); color: var(--text-main);">
+                    <button type="submit" class="zen-pill-btn active px-4 py-2 text-xs cursor-pointer whitespace-nowrap">+ 추가</button>
                 </div>
             </form>
 
-            <div id="managerQuoteList" class="space-y-2"></div>
+            <!-- 등록된 문장 목록 -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium">등록된 문장 목록 (<span id="drawerQuoteCount">0</span>)</span>
+                    <button id="resetDefaultQuotesBtn" type="button" class="text-[11px] opacity-75 hover:opacity-100 underline cursor-pointer" style="color: var(--text-muted);">기본 목록 복원</button>
+                </div>
+                <div id="quoteListContainer" class="space-y-2.5"></div>
+            </div>
         </div>
-    </div>
+    </aside>
 
     <div id="zenToast" class="zen-toast font-sans-ui"></div>
 
@@ -454,20 +547,17 @@
 
         const DEFAULT_QUOTES = [
             { category: "SMILE", text: "웃음은 두 사람 사이의 가장 가까운 거리입니다.", source: "빅토르 보르게" },
-            { category: "SMILE", text: "평화는 미소로부터 시작됩니다.", source: "마더 테레사" },
-            { category: "DRAMA", text: "네가 뭘 하든 나는 네 편이야.\n나는 네가 정말 행복했으면 좋겠어.", source: "한국 드라마 〈나의 아저씨〉" },
+            { category: "SMILE", text: "평화는 미소로부터 시작됩니다.\n오늘 만나는 모든 이에게 다정한 인사를 건네 보세요.", source: "마더 테레사" },
+            { category: "DRAMA", text: "네가 뭘 하든 나는 네 편이야. 네가 잘못된 선택을 해도, 길을 잃어도 나는 늘 여기 있을 거야.", source: "한국 드라마 〈나의 아저씨〉" },
             { category: "MOVIE", text: "희망은 좋은 것입니다. 어쩌면 가장 좋은 것일지도 모릅니다.\n그리고 좋은 것은 절대 사라지지 않습니다.", source: "외국 영화 〈쇼생크 탈출〉" },
             { category: "SENIOR", text: "천 리 길도 한 걸음부터 시작됩니다. 지금 내딛는 작은 걸음을 가볍게 여기지 마십시오.", source: "노자" },
-            { category: "ORDINARY", text: "오늘도 무사히 퇴근해서 따뜻한 밥 한 끼 먹을 수 있다면,\n그걸로 충분히 성공한 하루야.", source: "퇴근길 버스 안 직장인의 메모" }
+            { category: "ORDINARY", text: "오늘도 무사히 퇴근해서 따뜻한 밥 한 끼 먹을 수 있다면,\n그걸로 충분히 성공한 하루야.", source: "퇴근길 버스 안 직장인의 메모" },
+            { category: "ORDINARY", text: "조금 늦게 피는 꽃도 있대요.\n남들보다 계절이 조금 늦었을 뿐,\n당신도 반드시 활짝 필 거예요.", source: "동네 도서관 포스트잇 응원 글" }
         ];
 
-        /**
-         * 마음정원 타자 메인 애플리케이션 클래스
-         * - 타이핑 상태 판정 및 생명력(vitality) 성장/회귀
-         * - 정원 생태계 Canvas 애니메이션
-         * - Web Audio API 자연 사운드 합성
-         */
-        class MindGardenTypingApp {
+        const MANAGER_PASSCODE = "87888788";
+
+        class MindGardenStandaloneApp {
             constructor() {
                 this.STORAGE_QUOTES_KEY = 'sprout_type_quotes_v3';
                 this.STORAGE_CATEGORIES_KEY = 'sprout_type_categories_v1';
@@ -475,10 +565,15 @@
 
                 this.categories = this.loadCategories();
                 this.quotes = this.loadQuotes();
-                this.completedCount = this.loadCompletedCount();
+                // 시작할 때 완료된 문장 수는 0으로 초기화합니다.
+                this.completedCount = 0;
+                this.saveCompletedCount();
+
                 this.sessionCompletedCount = 0;
                 this.activeCategory = 'ALL';
                 this.isRandomOrder = true;
+                this.isUnlocked = false;
+                this.editingQuoteIdx = null;
 
                 const initialIndices = this.getFilteredIndices();
                 this.currentIndex = initialIndices.length > 0
@@ -490,18 +585,16 @@
                 const now = performance.now();
                 this.vitality = 0.0;
                 this.correctKeystrokes = 0;
-                this.sentenceCountedChars = 0;
                 this.lastKeystrokeTime = now - 10000;
 
-                // 낮·밤·여명·황혼 순환 상태
-                this.dayPhase = 0.24;
-                this.dayCycleDuration = 120.0;
+                // 새벽 여명빛에서 출발하는 낮·밤 자동 순환
+                this.dayPhase = 0.16;
+                this.dayCycleDuration = 60.0;
                 this.isNightTheme = false;
                 this.moonTypes = ['none', 'crescent', 'half', 'full'];
                 this.moonPhaseType = this.moonTypes[Math.floor(Math.random() * this.moonTypes.length)];
                 this.wasNightCycle = false;
 
-                // 기상 및 돌풍 상태
                 this.drizzleActive = false;
                 this.drizzleTimer = 6.0;
                 this.squallActive = false;
@@ -512,7 +605,6 @@
                 this.rainbowTimer = 0.0;
                 this.rainbowCooldown = 0.0;
 
-                // 생태 엔티티 배열
                 this.sprouts = [];
                 this.grassBlades = [];
                 this.gardenRocks = [];
@@ -530,7 +622,6 @@
                 this.pebbles = [];
                 this.bloomElapsed = 0;
 
-                // Web Audio 상태
                 this.soundEnabled = true;
                 this.audioCtx = null;
                 this.windGain = null;
@@ -544,24 +635,30 @@
                     "고른 숨결 끝에 풀벌레와 꽃들이 찾아옵니다..."
                 ];
 
-                this.cacheDOM();
-                this.initCanvas();
-                this.initWorldEntities();
-                this.renderCategoryBar();
-                this.renderManagerDrawer();
-                this.bindEvents();
-                this.loadSentence(this.currentIndex, false);
-                this.updateStageBadge();
-                this.focusInput();
-                this.startBreathCycle();
+                try {
+                    this.cacheDOM();
+                    this.initCanvas();
+                    this.initWorldEntities();
+                    this.renderCategoryBar();
+                    this.renderManagerSelect();
+                    this.renderQuoteList();
+                    this.updateStageBadge();
+                    this.bindEvents();
+                    this.loadSentence(this.currentIndex, false);
+                    this.focusInput();
+                    this.startBreathCycle();
+                    this.fetchRepoSentencesJson();
+                } catch (err) {
+                    this.showToast('초기화 중 일부 항목을 복구했습니다.');
+                }
 
                 this.lastFrameTime = now;
-                requestAnimationFrame((ts) => this.animate(ts));
+                window.requestAnimationFrame((ts) => this.animate(ts));
             }
 
             cacheDOM() {
                 this.canvas = document.getElementById('ecosystemCanvas');
-                this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+                this.ctx = this.canvas.getContext('2d');
                 this.practiceStage = document.getElementById('practiceStage');
                 this.quoteFadeWrapper = document.getElementById('quoteFadeWrapper');
                 this.sentenceDisplay = document.getElementById('sentenceDisplay');
@@ -590,18 +687,34 @@
                 this.soundToggleBtn = document.getElementById('soundToggleBtn');
                 this.soundIcon = document.getElementById('soundIcon');
                 this.soundLabel = document.getElementById('soundLabel');
-                this.downloadSelfBtn = document.getElementById('downloadSelfBtn');
 
                 this.openManagerBtn = document.getElementById('openManagerBtn');
-                this.closeManagerBtn = document.getElementById('closeManagerBtn');
-                this.managerModal = document.getElementById('managerModal');
+                this.closeDrawerBtn = document.getElementById('closeDrawerBtn');
+                this.drawerBackdrop = document.getElementById('drawerBackdrop');
+                this.managerDrawer = document.getElementById('managerDrawer');
+                this.passwordModalBackdrop = document.getElementById('passwordModalBackdrop');
+                this.closePasswordModalBtn = document.getElementById('closePasswordModalBtn');
+                this.passwordForm = document.getElementById('passwordForm');
+                this.managerPasswordInput = document.getElementById('managerPasswordInput');
+                this.passwordErrorMsg = document.getElementById('passwordErrorMsg');
+
+                this.newQuoteCategory = document.getElementById('newQuoteCategory');
                 this.addQuoteForm = document.getElementById('addQuoteForm');
-                this.managerCategorySelect = document.getElementById('managerCategorySelect');
-                this.managerSourceInput = document.getElementById('managerSourceInput');
-                this.managerTextInput = document.getElementById('managerTextInput');
-                this.managerTxtInput = document.getElementById('managerTxtInput');
-                this.resetQuotesBtn = document.getElementById('resetQuotesBtn');
-                this.managerQuoteList = document.getElementById('managerQuoteList');
+                this.quoteListContainer = document.getElementById('quoteListContainer');
+                this.drawerQuoteCount = document.getElementById('drawerQuoteCount');
+                this.dropZoneOverlay = document.getElementById('dropZoneOverlay');
+            }
+
+            parseSafeJsonText(rawText) {
+                if (!rawText) return null;
+                let cleaned = String(rawText).trim();
+                cleaned = cleaned.replace(/^```[a-zA-Z]*\s*/i, '').replace(/```\s*$/i, '').trim();
+                const firstBrace = cleaned.indexOf('{');
+                const lastBrace = cleaned.lastIndexOf('}');
+                if (firstBrace !== -1 && lastBrace !== -1 && lastBrace >= firstBrace) {
+                    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+                }
+                return JSON.parse(cleaned);
             }
 
             loadCategories() {
@@ -610,11 +723,21 @@
                     if (raw) {
                         const parsed = JSON.parse(raw);
                         if (Array.isArray(parsed) && parsed.length > 0) {
-                            return parsed;
+                            return parsed.map(c => ({
+                                id: String(c.id || c.label || 'SMILE').trim(),
+                                label: String(c.label || c.id || 'SMILE').trim(),
+                                icon: String(c.icon || '🌿').trim()
+                            }));
                         }
                     }
                 } catch (e) {}
                 return DEFAULT_CATEGORIES.map(c => ({ ...c }));
+            }
+
+            saveCategories() {
+                try {
+                    localStorage.setItem(this.STORAGE_CATEGORIES_KEY, JSON.stringify(this.categories));
+                } catch (e) {}
             }
 
             loadQuotes() {
@@ -623,7 +746,11 @@
                     if (raw) {
                         const parsed = JSON.parse(raw);
                         if (Array.isArray(parsed) && parsed.length > 0) {
-                            return parsed.filter(q => q && typeof q.text === 'string' && q.text.trim().length > 0);
+                            return parsed.map(q => ({
+                                category: String(q.category || 'SMILE').trim(),
+                                text: String(q.text || '').trim(),
+                                source: String(q.source || '').trim()
+                            })).filter(q => q.text.length > 0);
                         }
                     }
                 } catch (e) {}
@@ -639,16 +766,49 @@
                 }
             }
 
-            loadCompletedCount() {
-                try {
-                    localStorage.setItem(this.STORAGE_COUNT_KEY, '0');
-                } catch (e) {}
-                return 0;
-            }
-
             saveCompletedCount() {
                 try {
                     localStorage.setItem(this.STORAGE_COUNT_KEY, String(this.completedCount));
+                } catch (e) {}
+            }
+
+            async fetchRepoSentencesJson() {
+                try {
+                    const res = await fetch(`./sentences.json?t=${Date.now()}`, { cache: 'no-store' });
+                    if (!res.ok) return;
+                    const raw = await res.text();
+                    const data = this.parseSafeJsonText(raw);
+                    if (!data) return;
+
+                    let updated = false;
+                    if (Array.isArray(data.categories) && data.categories.length > 0) {
+                        this.categories = data.categories.map(c => ({
+                            id: String(c.id || c.label || 'SMILE').trim(),
+                            label: String(c.label || c.id || 'SMILE').trim(),
+                            icon: String(c.icon || '🌿').trim()
+                        }));
+                        this.saveCategories();
+                        updated = true;
+                    }
+                    if (Array.isArray(data.quotes) && data.quotes.length > 0) {
+                        this.quotes = data.quotes.map(q => ({
+                            category: String(q.category || (this.categories[0] ? this.categories[0].id : 'SMILE')).trim(),
+                            text: String(q.text || '').trim(),
+                            source: String(q.source || '').trim()
+                        })).filter(q => q.text.length > 0);
+                        this.saveQuotes();
+                        updated = true;
+                    }
+                    if (updated) {
+                        this.renderCategoryBar();
+                        this.renderManagerSelect();
+                        this.renderQuoteList();
+                        const indices = this.getFilteredIndices();
+                        this.currentIndex = indices.length > 0
+                            ? (this.isRandomOrder ? indices[Math.floor(Math.random() * indices.length)] : indices[0])
+                            : 0;
+                        this.loadSentence(this.currentIndex, false);
+                    }
                 } catch (e) {}
             }
 
@@ -696,91 +856,238 @@
                 this.categories.forEach(cat => {
                     this.categoryFilterBar.appendChild(makeBtn(cat.id, cat.label, cat.icon));
                 });
-            }
 
-            renderManagerDrawer() {
                 if (this.quoteCountBadge) {
                     this.quoteCountBadge.textContent = `(${this.quotes.length})`;
                 }
-                if (this.managerCategorySelect) {
-                    this.managerCategorySelect.innerHTML = this.categories
-                        .map(c => `<option value="${this.escapeHTML(c.id)}">${this.escapeHTML(c.icon)} ${this.escapeHTML(c.label)}</option>`)
-                        .join('');
-                }
-                if (!this.managerQuoteList) return;
-                this.managerQuoteList.innerHTML = '';
+            }
 
-                this.quotes.forEach((q, idx) => {
-                    const row = document.createElement('div');
-                    row.className = 'p-3 rounded-2xl border flex items-start justify-between gap-3 text-xs';
-                    row.style.borderColor = 'var(--border-color)';
-                    row.style.backgroundColor = 'var(--bg-sub)';
-                    row.innerHTML = `
-                        <button type="button" class="text-left flex-1 cursor-pointer space-y-1">
-                            <div class="font-medium" style="color: var(--accent-color);">[${this.escapeHTML(q.category)}] ${q.source ? '— ' + this.escapeHTML(q.source) : ''}</div>
-                            <div class="whitespace-pre-line leading-relaxed">${this.escapeHTML(q.text)}</div>
-                        </button>
-                        <button type="button" class="delete-quote-btn zen-pill-btn px-2.5 py-1 cursor-pointer shrink-0" title="삭제">🗑</button>
-                    `;
-                    row.querySelector('button:first-child').addEventListener('click', () => {
-                        this.loadSentence(idx, true);
-                        this.closeManager();
-                        this.focusInput();
-                    });
-                    row.querySelector('.delete-quote-btn').addEventListener('click', () => {
-                        if (this.quotes.length <= 1) {
-                            this.showToast('최소 1개의 문장은 남겨두어야 합니다.');
-                            return;
-                        }
-                        this.quotes.splice(idx, 1);
-                        this.saveQuotes();
-                        this.renderManagerDrawer();
-                        this.showToast('문장을 삭제했습니다.');
-                    });
-                    this.managerQuoteList.appendChild(row);
+            renderManagerSelect() {
+                if (!this.newQuoteCategory) return;
+                this.newQuoteCategory.innerHTML = '';
+                this.categories.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat.id;
+                    opt.textContent = `${cat.icon} ${cat.label}`;
+                    this.newQuoteCategory.appendChild(opt);
                 });
             }
 
-            openManager() {
-                if (!this.managerModal) return;
-                this.renderManagerDrawer();
-                this.managerModal.classList.add('open');
+            openPasswordModal() {
+                if (!this.passwordModalBackdrop) return;
+                this.passwordErrorMsg?.classList.add('hidden');
+                if (this.managerPasswordInput) this.managerPasswordInput.value = '';
+                this.passwordModalBackdrop.classList.add('open');
+                setTimeout(() => this.managerPasswordInput?.focus(), 60);
             }
 
-            closeManager() {
-                if (!this.managerModal) return;
-                this.managerModal.classList.remove('open');
+            closePasswordModal() {
+                this.passwordModalBackdrop?.classList.remove('open');
                 this.focusInput();
             }
 
-            downloadSelfHtml() {
-                try {
-                    const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-                    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = 'index.html';
-                    a.click();
-                    URL.revokeObjectURL(url);
-                    this.showToast('index.html 파일을 다운로드했습니다.');
-                } catch (e) {
-                    this.showToast('파일 저장 중 오류가 발생했습니다.');
+            openDrawer() {
+                this.renderManagerSelect();
+                this.renderQuoteList();
+                this.drawerBackdrop?.classList.add('open');
+                this.managerDrawer?.classList.add('open');
+            }
+
+            closeDrawer() {
+                this.editingQuoteIdx = null;
+                this.drawerBackdrop?.classList.remove('open');
+                this.managerDrawer?.classList.remove('open');
+                this.focusInput();
+            }
+
+            renderQuoteList() {
+                if (!this.quoteListContainer) return;
+                this.quoteListContainer.innerHTML = '';
+                if (this.drawerQuoteCount) {
+                    this.drawerQuoteCount.textContent = String(this.quotes.length);
                 }
+
+                this.quotes.forEach((q, idx) => {
+                    const item = document.createElement('div');
+                    item.className = 'p-3.5 rounded-2xl border space-y-2';
+                    item.style.borderColor = 'var(--border-color)';
+                    item.style.backgroundColor = 'var(--bg-sub)';
+
+                    if (this.editingQuoteIdx === idx) {
+                        const txtArea = document.createElement('textarea');
+                        txtArea.rows = 3;
+                        txtArea.value = q.text;
+                        txtArea.className = 'w-full px-3 py-2 rounded-xl text-xs border outline-none resize-y';
+                        txtArea.style.borderColor = 'var(--border-color)';
+                        txtArea.style.backgroundColor = 'var(--bg-solid)';
+                        txtArea.style.color = 'var(--text-main)';
+
+                        const srcInp = document.createElement('input');
+                        srcInp.type = 'text';
+                        srcInp.value = q.source || '';
+                        srcInp.placeholder = '출처 (선택)';
+                        srcInp.className = 'w-full px-3 py-1.5 rounded-xl text-xs border outline-none';
+                        srcInp.style.borderColor = 'var(--border-color)';
+                        srcInp.style.backgroundColor = 'var(--bg-solid)';
+                        srcInp.style.color = 'var(--text-main)';
+
+                        const row = document.createElement('div');
+                        row.className = 'flex justify-end gap-1.5';
+
+                        const saveBtn = document.createElement('button');
+                        saveBtn.type = 'button';
+                        saveBtn.className = 'zen-pill-btn active px-3 py-1 text-xs cursor-pointer';
+                        saveBtn.textContent = '저장';
+                        saveBtn.addEventListener('click', () => {
+                            const nextText = txtArea.value.trim();
+                            if (!nextText) return;
+                            this.quotes[idx] = { ...q, text: nextText, source: srcInp.value.trim() };
+                            this.editingQuoteIdx = null;
+                            this.saveQuotes();
+                            this.renderQuoteList();
+                            if (this.currentIndex === idx) this.loadSentence(idx, false);
+                            this.showToast('문장을 수정했습니다.');
+                        });
+
+                        const cancelBtn = document.createElement('button');
+                        cancelBtn.type = 'button';
+                        cancelBtn.className = 'zen-pill-btn px-2.5 py-1 text-xs cursor-pointer';
+                        cancelBtn.textContent = '취소';
+                        cancelBtn.addEventListener('click', () => {
+                            this.editingQuoteIdx = null;
+                            this.renderQuoteList();
+                        });
+
+                        row.append(cancelBtn, saveBtn);
+                        item.append(txtArea, srcInp, row);
+                    } else {
+                        const top = document.createElement('div');
+                        top.className = 'flex items-center justify-between gap-2';
+
+                        const catObj = this.categories.find(c => c.id === q.category);
+                        const badge = document.createElement('span');
+                        badge.className = 'text-[11px] px-2 py-0.5 rounded-full';
+                        badge.style.backgroundColor = 'var(--accent-soft)';
+                        badge.style.color = 'var(--accent-color)';
+                        badge.textContent = catObj ? `${catObj.icon} ${catObj.label}` : q.category;
+
+                        const actions = document.createElement('div');
+                        actions.className = 'flex items-center gap-1';
+
+                        const pickBtn = document.createElement('button');
+                        pickBtn.type = 'button';
+                        pickBtn.className = 'zen-pill-btn px-2 py-0.5 text-[11px] cursor-pointer';
+                        pickBtn.textContent = '선택';
+                        pickBtn.addEventListener('click', () => {
+                            this.loadSentence(idx, true);
+                            this.closeDrawer();
+                        });
+
+                        const editBtn = document.createElement('button');
+                        editBtn.type = 'button';
+                        editBtn.className = 'zen-pill-btn px-2 py-0.5 text-[11px] cursor-pointer';
+                        editBtn.textContent = '✏️';
+                        editBtn.title = '수정';
+                        editBtn.addEventListener('click', () => {
+                            this.editingQuoteIdx = idx;
+                            this.renderQuoteList();
+                        });
+
+                        const delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.className = 'zen-pill-btn px-2 py-0.5 text-[11px] cursor-pointer';
+                        delBtn.textContent = '🗑';
+                        delBtn.title = '삭제';
+                        delBtn.addEventListener('click', () => {
+                            if (this.quotes.length <= 1) {
+                                this.showToast('최소 1개 이상의 문장이 필요합니다.');
+                                return;
+                            }
+                            this.quotes.splice(idx, 1);
+                            this.saveQuotes();
+                            this.renderQuoteList();
+                            this.loadSentence(0, false);
+                            this.showToast('문장을 삭제했습니다.');
+                        });
+
+                        actions.append(pickBtn, editBtn, delBtn);
+                        top.append(badge, actions);
+
+                        const body = document.createElement('p');
+                        body.className = 'text-xs leading-relaxed whitespace-pre-line cursor-pointer';
+                        body.textContent = q.text;
+                        body.addEventListener('click', () => {
+                            this.loadSentence(idx, true);
+                            this.closeDrawer();
+                        });
+
+                        item.append(top, body);
+                        if (q.source) {
+                            const src = document.createElement('p');
+                            src.className = 'text-[11px]';
+                            src.style.color = 'var(--text-muted)';
+                            src.textContent = `— ${q.source}`;
+                            item.appendChild(src);
+                        }
+                    }
+
+                    this.quoteListContainer.appendChild(item);
+                });
+            }
+
+            importTxtFile(file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const rawText = String(ev.target?.result || '').replace(/\r\n/g, '\n').trim();
+                        if (!rawText) {
+                            this.showToast('불러온 파일에 문장이 없습니다.');
+                            return;
+                        }
+                        const cat = this.newQuoteCategory?.value || (this.categories[0] ? this.categories[0].id : 'SMILE');
+                        const blocks = rawText.split(/\n\s*---\s*\n|\n\s*\n/).map(b => b.trim()).filter(Boolean);
+                        let added = 0;
+
+                        blocks.forEach(block => {
+                            const lines = block.split('\n');
+                            const lastLine = lines[lines.length - 1] || '';
+                            let source = '';
+                            let text = block;
+                            const pipeIdx = lastLine.lastIndexOf(' | ');
+                            if (pipeIdx !== -1) {
+                                source = lastLine.slice(pipeIdx + 3).trim();
+                                lines[lines.length - 1] = lastLine.slice(0, pipeIdx).trim();
+                                text = lines.join('\n').trim();
+                            }
+                            if (text) {
+                                this.quotes.unshift({ category: cat, text, source });
+                                added++;
+                            }
+                        });
+
+                        if (added > 0) {
+                            this.saveQuotes();
+                            this.renderCategoryBar();
+                            this.renderQuoteList();
+                            this.loadSentence(0, true);
+                            this.showToast(`${added}개의 문장을 불러왔습니다.`);
+                        }
+                    } catch (err) {
+                        this.showToast('파일을 읽는 중 오류가 발생했습니다.');
+                    }
+                };
+                reader.readAsText(file, 'utf-8');
             }
 
             bindEvents() {
-                if (this.practiceStage) {
-                    this.practiceStage.addEventListener('click', () => {
-                        if (!this.managerModal || !this.managerModal.classList.contains('open')) {
-                            this.focusInput();
-                        }
-                    });
-                }
-
+                this.practiceStage?.addEventListener('click', () => this.focusInput());
                 window.addEventListener('keydown', (e) => {
-                    if (this.managerModal && this.managerModal.classList.contains('open')) {
-                        if (e.key === 'Escape') this.closeManager();
+                    if (this.passwordModalBackdrop?.classList.contains('open')) {
+                        if (e.key === 'Escape') this.closePasswordModal();
+                        return;
+                    }
+                    if (this.managerDrawer?.classList.contains('open')) {
+                        if (e.key === 'Escape') this.closeDrawer();
                         return;
                     }
                     if (e.target === this.hiddenInput) return;
@@ -789,167 +1096,192 @@
                     }
                 });
 
-                if (this.hiddenInput) {
-                    this.hiddenInput.addEventListener('compositionstart', () => {
-                        this.isComposing = true;
-                    });
-                    this.hiddenInput.addEventListener('compositionend', () => {
-                        this.isComposing = false;
-                        this.handleTypingInput();
-                    });
-                    this.hiddenInput.addEventListener('input', () => {
-                        this.handleTypingInput();
-                    });
-                }
+                this.hiddenInput?.addEventListener('compositionstart', () => {
+                    this.isComposing = true;
+                });
 
-                if (this.orderToggleBtn) {
-                    this.orderToggleBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        this.isRandomOrder = !this.isRandomOrder;
-                        this.orderIcon.textContent = this.isRandomOrder ? '🔀' : '🔁';
-                        this.orderLabel.textContent = this.isRandomOrder ? '무작위' : '순서대로';
-                        this.showToast(this.isRandomOrder ? '무작위 순서로 진행합니다.' : '차례대로 진행합니다.');
-                        this.focusInput();
-                    });
-                }
+                this.hiddenInput?.addEventListener('compositionend', () => {
+                    this.isComposing = false;
+                    this.handleTypingInput();
+                });
 
-                if (this.prevSentenceBtn) {
-                    this.prevSentenceBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        this.moveSentence(-1);
-                        this.focusInput();
-                    });
-                }
+                this.hiddenInput?.addEventListener('input', () => {
+                    this.handleTypingInput();
+                });
 
-                if (this.nextSentenceBtn) {
-                    this.nextSentenceBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        this.moveSentence(1);
-                        this.focusInput();
-                    });
-                }
+                this.orderToggleBtn?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.isRandomOrder = !this.isRandomOrder;
+                    this.orderIcon.textContent = this.isRandomOrder ? '🔀' : '🔁';
+                    this.orderLabel.textContent = this.isRandomOrder ? '무작위' : '순서대로';
+                    this.showToast(this.isRandomOrder ? '무작위 순서로 진행합니다.' : '차례대로 진행합니다.');
+                    this.focusInput();
+                });
 
-                if (this.ringBowlBtn) {
-                    this.ringBowlBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        this.initAudio();
-                        this.playBirdChirp(true);
-                        this.focusInput();
-                    });
-                }
+                this.prevSentenceBtn?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.moveSentence(-1);
+                    this.focusInput();
+                });
 
-                if (this.soundToggleBtn) {
-                    this.soundToggleBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        this.soundEnabled = !this.soundEnabled;
-                        this.soundToggleBtn.classList.toggle('active', this.soundEnabled);
-                        this.soundIcon.textContent = this.soundEnabled ? '🔊' : '🔇';
-                        this.soundLabel.textContent = this.soundEnabled ? '소리 켜짐' : '소리 꺼짐';
-                        if (this.soundEnabled) {
-                            this.initAudio();
-                        }
-                        this.focusInput();
-                    });
-                }
+                this.nextSentenceBtn?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.moveSentence(1);
+                    this.focusInput();
+                });
 
-                if (this.downloadSelfBtn) {
-                    this.downloadSelfBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        this.downloadSelfHtml();
-                    });
-                }
+                this.ringBowlBtn?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.initAudio();
+                    this.playBirdChirp(true);
+                    this.focusInput();
+                });
 
-                if (this.openManagerBtn) {
-                    this.openManagerBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        this.openManager();
-                    });
-                }
+                this.soundToggleBtn?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.soundEnabled = !this.soundEnabled;
+                    this.soundToggleBtn.classList.toggle('active', this.soundEnabled);
+                    this.soundIcon.textContent = this.soundEnabled ? '🔊' : '🔇';
+                    this.soundLabel.textContent = this.soundEnabled ? '소리 켜짐' : '소리 꺼짐';
+                    if (this.soundEnabled) this.initAudio();
+                    this.focusInput();
+                });
 
-                if (this.closeManagerBtn) {
-                    this.closeManagerBtn.addEventListener('click', () => this.closeManager());
-                }
+                this.openManagerBtn?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (this.isUnlocked) this.openDrawer();
+                    else this.openPasswordModal();
+                });
 
-                if (this.managerModal) {
-                    this.managerModal.addEventListener('click', (e) => {
-                        if (e.target === this.managerModal) this.closeManager();
-                    });
-                }
+                this.closePasswordModalBtn?.addEventListener('click', () => this.closePasswordModal());
+                this.passwordModalBackdrop?.addEventListener('click', (e) => {
+                    if (e.target === this.passwordModalBackdrop) this.closePasswordModal();
+                });
 
-                if (this.addQuoteForm) {
-                    this.addQuoteForm.addEventListener('submit', (e) => {
-                        e.preventDefault();
-                        const text = this.managerTextInput ? this.managerTextInput.value.trim() : '';
-                        if (!text) return;
-                        const category = this.managerCategorySelect ? this.managerCategorySelect.value : 'SMILE';
-                        const source = this.managerSourceInput ? this.managerSourceInput.value.trim() : '';
-                        this.quotes.unshift({ category, text, source });
-                        this.saveQuotes();
-                        this.renderManagerDrawer();
-                        if (this.managerTextInput) this.managerTextInput.value = '';
-                        if (this.managerSourceInput) this.managerSourceInput.value = '';
-                        this.showToast('새 문장이 추가되었습니다.');
-                    });
-                }
+                this.passwordForm?.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const pw = (this.managerPasswordInput?.value || '').trim();
+                    if (pw === MANAGER_PASSCODE) {
+                        this.isUnlocked = true;
+                        this.closePasswordModal();
+                        this.openDrawer();
+                        this.showToast('문장 관리가 잠금 해제되었습니다.');
+                    } else {
+                        this.passwordErrorMsg?.classList.remove('hidden');
+                        this.managerPasswordInput?.select();
+                    }
+                });
 
-                if (this.resetQuotesBtn) {
-                    this.resetQuotesBtn.addEventListener('click', () => {
-                        this.quotes = DEFAULT_QUOTES.map(q => ({ ...q }));
-                        this.saveQuotes();
-                        this.renderManagerDrawer();
-                        this.showToast('기본 문장 목록으로 복원했습니다.');
-                    });
-                }
+                this.closeDrawerBtn?.addEventListener('click', () => this.closeDrawer());
+                this.drawerBackdrop?.addEventListener('click', () => this.closeDrawer());
 
-                if (this.managerTxtInput) {
-                    this.managerTxtInput.addEventListener('change', (e) => {
-                        const file = e.target.files && e.target.files[0];
-                        if (!file) return;
-                        const reader = new FileReader();
-                        reader.onload = (ev) => {
-                            const raw = String(ev.target.result || '');
-                            const blocks = raw.includes('\n---\n') ? raw.split(/\n-{3,}\n/) : raw.split(/\n\s*\n/);
-                            const added = [];
-                            blocks.forEach(blk => {
-                                const trimmed = blk.trim();
-                                if (!trimmed) return;
-                                const pipeIdx = trimmed.lastIndexOf('|');
-                                if (pipeIdx !== -1 && pipeIdx > trimmed.length - 60) {
-                                    added.push({
-                                        category: this.managerCategorySelect ? this.managerCategorySelect.value : 'ORDINARY',
-                                        text: trimmed.slice(0, pipeIdx).trim(),
-                                        source: trimmed.slice(pipeIdx + 1).trim()
-                                    });
-                                } else {
-                                    added.push({
-                                        category: this.managerCategorySelect ? this.managerCategorySelect.value : 'ORDINARY',
-                                        text: trimmed,
-                                        source: ''
-                                    });
-                                }
-                            });
-                            if (added.length > 0) {
-                                this.quotes = [...added, ...this.quotes];
-                                this.saveQuotes();
-                                this.renderManagerDrawer();
-                                this.showToast(`${added.length}개의 글을 불러왔습니다.`);
-                            }
-                        };
-                        reader.readAsText(file, 'UTF-8');
-                        e.target.value = '';
-                    });
-                }
+                this.addQuoteForm?.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const cat = this.newQuoteCategory?.value || (this.categories[0] ? this.categories[0].id : 'SMILE');
+                    const textEl = document.getElementById('newQuoteText');
+                    const sourceEl = document.getElementById('newQuoteSource');
+                    const text = (textEl?.value || '').trim();
+                    const source = (sourceEl?.value || '').trim();
+                    if (!text) return;
+                    this.quotes.unshift({ category: cat, text, source });
+                    this.saveQuotes();
+                    if (textEl) textEl.value = '';
+                    if (sourceEl) sourceEl.value = '';
+                    this.renderCategoryBar();
+                    this.renderQuoteList();
+                    this.loadSentence(0, true);
+                    this.showToast('새 글을 추가했습니다.');
+                });
+
+                document.getElementById('resetDefaultQuotesBtn')?.addEventListener('click', () => {
+                    this.quotes = DEFAULT_QUOTES.map(q => ({ ...q }));
+                    this.saveQuotes();
+                    this.renderCategoryBar();
+                    this.renderQuoteList();
+                    this.loadSentence(0, true);
+                    this.showToast('기본 문장 목록을 복원했습니다.');
+                });
+
+                document.getElementById('exportJsonBtn')?.addEventListener('click', () => {
+                    const payload = JSON.stringify({
+                        version: 1,
+                        updatedAt: new Date().toISOString(),
+                        categories: this.categories,
+                        quotes: this.quotes
+                    }, null, 2);
+                    const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'sentences.json';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    this.showToast('sentences.json 파일을 다운로드했습니다.');
+                });
+
+                document.getElementById('downloadSampleBtn')?.addEventListener('click', () => {
+                    const sample = [
+                        '웃음은 두 사람 사이의 가장 가까운 거리입니다. | 빅토르 보르게',
+                        '---',
+                        '오늘도 무사히 퇴근해서 따뜻한 밥 한 끼 먹을 수 있다면,\n그걸로 충분히 성공한 하루야. | 퇴근길 메모'
+                    ].join('\n');
+                    const blob = new Blob([sample], { type: 'text/plain;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'sample_sentences.txt';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                });
+
+                document.getElementById('exportTxtBtn')?.addEventListener('click', () => {
+                    const txt = this.quotes.map(q => q.source ? `${q.text} | ${q.source}` : q.text).join('\n---\n');
+                    const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'mind_garden_quotes.txt';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    this.showToast('현재 문장 목록을 .txt 파일로 저장했습니다.');
+                });
+
+                document.getElementById('txtFileInput')?.addEventListener('change', (e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                        if (this.isUnlocked) this.importTxtFile(file);
+                        else this.openPasswordModal();
+                    }
+                    e.target.value = '';
+                });
+
+                window.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    this.dropZoneOverlay?.classList.add('active');
+                });
+                window.addEventListener('dragleave', (e) => {
+                    if (e.target === this.dropZoneOverlay || e.clientX === 0 || e.clientY === 0) {
+                        this.dropZoneOverlay?.classList.remove('active');
+                    }
+                });
+                window.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    this.dropZoneOverlay?.classList.remove('active');
+                    const file = e.dataTransfer?.files?.[0];
+                    if (file && /\.txt$/i.test(file.name)) {
+                        if (this.isUnlocked) this.importTxtFile(file);
+                        else this.openPasswordModal();
+                    } else if (file) {
+                        this.showToast('.txt 텍스트 파일만 불러올 수 있습니다.');
+                    }
+                });
 
                 window.addEventListener('resize', () => this.resizeCanvas());
             }
 
             focusInput() {
-                if (this.hiddenInput) {
-                    try {
-                        this.hiddenInput.focus({ preventScroll: true });
-                    } catch (e) {
-                        this.hiddenInput.focus();
-                    }
+                if (this.hiddenInput && !this.managerDrawer?.classList.contains('open') && !this.passwordModalBackdrop?.classList.contains('open')) {
+                    this.hiddenInput.focus({ preventScroll: true });
                 }
             }
 
@@ -975,21 +1307,18 @@
                 const quote = this.quotes[this.currentIndex];
 
                 const applyContent = () => {
-                    if (this.hiddenInput) this.hiddenInput.value = '';
+                    this.hiddenInput.value = '';
                     this.isComposing = false;
                     this.isSentenceDone = false;
-                    this.sentenceCountedChars = 0;
-                    if (this.sourceDisplay) {
-                        this.sourceDisplay.textContent = quote.source ? `— ${quote.source}` : '';
-                    }
+                    this.sourceDisplay.textContent = quote.source ? `— ${quote.source}` : '';
                     this.renderSentenceChars('');
-                    if (animate && this.quoteFadeWrapper) {
+                    if (animate) {
                         this.quoteFadeWrapper.classList.remove('quote-fade-out');
                         this.quoteFadeWrapper.classList.add('quote-fade-in');
                     }
                 };
 
-                if (animate && this.quoteFadeWrapper) {
+                if (animate) {
                     this.quoteFadeWrapper.classList.remove('quote-fade-in');
                     this.quoteFadeWrapper.classList.add('quote-fade-out');
                     setTimeout(applyContent, 240);
@@ -998,117 +1327,127 @@
                 }
             }
 
-            handleTypingInput() {
-                this.initAudio();
-                const quote = this.quotes[this.currentIndex];
-                if (!quote || this.isSentenceDone || !this.hiddenInput) return;
-
-                const target = quote.text;
-                let typed = this.hiddenInput.value;
-
-                if (typed.length > target.length) {
-                    typed = typed.slice(0, target.length);
-                    this.hiddenInput.value = typed;
-                }
-
-                const now = performance.now();
-                const delta = now - this.lastKeystrokeTime;
-                this.lastKeystrokeTime = now;
-
-                if (typed.length > 0) {
-                    const lastIdx = typed.length - 1;
-                    const lastTypedChar = typed[lastIdx];
-                    const expectedChar = target[lastIdx] || '';
-                    const isLatinTyped = /[a-zA-Z]/.test(lastTypedChar);
-                    const isHangulExpected = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(expectedChar);
-
-                    if (!this.isComposing && isLatinTyped && isHangulExpected) {
-                        this.showGentleNotice('한/영 키를 눌러 한글로 전환해 주세요.');
-                    } else if (this.gentleNotice && this.gentleNotice.textContent === '한/영 키를 눌러 한글로 전환해 주세요.') {
-                        this.gentleNotice.style.opacity = '0';
-                    }
-
-                    const checkLen = this.isComposing ? Math.max(0, typed.length - 1) : typed.length;
-                    let hasError = false;
-                    for (let i = 0; i < checkLen; i++) {
-                        if (typed[i] !== target[i]) {
-                            hasError = true;
-                            break;
+            // 한글(완성형/낱자), 영문, 숫자, 기호·공백을 구분하여 확정 일치 글자 수를 계산합니다.
+            countAccurateCharacters(typed, target, isComposing) {
+                const limit = isComposing ? Math.max(0, typed.length - 1) : typed.length;
+                let exactCount = 0;
+                for (let i = 0; i < limit && i < target.length; i++) {
+                    const tChar = typed[i];
+                    const gChar = target[i];
+                    if (tChar === gChar) {
+                        const isHangul = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(gChar);
+                        const isLatin = /[A-Za-z]/.test(gChar);
+                        const isDigit = /[0-9]/.test(gChar);
+                        const isSymbolOrSpace = /[^\p{L}\p{N}]/u.test(gChar);
+                        if (isHangul || isLatin || isDigit || isSymbolOrSpace) {
+                            exactCount++;
                         }
-                    }
-
-                    if (!hasError && checkLen > 0) {
-                        const paceBonus = delta > 140 ? 0.004 : 0.00275;
-                        const stageScale = this.vitality >= 0.38 ? 0.5 : 1.0;
-                        this.vitality = Math.min(1.0, this.vitality + paceBonus * stageScale);
-
-                        const currentSentenceAccurate = this.countAccurateCharacters(typed, target, this.isComposing);
-                        if (currentSentenceAccurate > this.sentenceCountedChars) {
-                            this.correctKeystrokes += (currentSentenceAccurate - this.sentenceCountedChars);
-                            this.sentenceCountedChars = currentSentenceAccurate;
-                        } else if (currentSentenceAccurate < this.sentenceCountedChars) {
-                            this.correctKeystrokes = Math.max(0, this.correctKeystrokes - (this.sentenceCountedChars - currentSentenceAccurate));
-                            this.sentenceCountedChars = currentSentenceAccurate;
-                        }
-                        this.updateTypingStatsBadge();
-                        this.spawnOrGrowSprout();
+                    } else {
+                        break;
                     }
                 }
-
-                this.renderSentenceChars(typed);
-
-                const normalizeCoreText = (str) => String(str || '').replace(/[^\p{L}\p{N}]/gu, '');
-                const isCoreMatched = typed.length >= target.length &&
-                    normalizeCoreText(typed) === normalizeCoreText(target);
-
-                if (!this.isComposing && (typed === target || isCoreMatched)) {
-                    this.isSentenceDone = true;
-                    this.completedCount++;
-                    this.sessionCompletedCount++;
-                    this.saveCompletedCount();
-                    this.updateTypingStatsBadge();
-
-                    if (this.completedCount >= 10) {
-                        this.convertOneGrassToFlower();
-                    }
-
-                    const completeScale = this.vitality >= 0.38 ? 0.5 : 1.0;
-                    this.vitality = Math.min(1.0, this.vitality + 0.05 * completeScale);
-                    if (this.vitality >= 0.38) {
-                        this.windGustTimer = 5.0;
-                        this.windGustStrength = 1.0;
-                    }
-                    this.spawnOrGrowSprout();
-                    this.playBirdChirp(false);
-                    this.showGentleNotice('한 문장이 피어났습니다. 고요한 숨결이 정원을 채웁니다.');
-                    setTimeout(() => {
-                        this.moveSentence(1);
-                    }, 950);
-                }
+                return exactCount;
             }
 
-            countAccurateCharacters(typed, target, isComposing = false) {
-                if (!typed || !target) return 0;
-                const evalLength = isComposing ? Math.max(0, typed.length - 1) : typed.length;
-                let accurateCount = 0;
+            handleTypingInput() {
+                try {
+                    this.initAudio();
+                    const quote = this.quotes[this.currentIndex];
+                    if (!quote || this.isSentenceDone) return;
 
-                for (let i = 0; i < evalLength && i < target.length; i++) {
-                    const ch = typed[i];
-                    const expected = target[i];
-                    const isHangul = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(ch);
-                    const isEnglish = /[A-Za-z]/.test(ch);
-                    const isDigitOrSymbol = /[0-9\p{P}\p{S}\s]/u.test(ch);
+                    const target = quote.text;
+                    let typed = this.hiddenInput.value;
 
-                    if ((isHangul || isEnglish || isDigitOrSymbol) && ch === expected) {
-                        accurateCount++;
+                    if (typed.length > target.length) {
+                        typed = typed.slice(0, target.length);
+                        this.hiddenInput.value = typed;
                     }
+
+                    const now = performance.now();
+                    const delta = now - this.lastKeystrokeTime;
+                    this.lastKeystrokeTime = now;
+
+                    if (typed.length > 0) {
+                        const lastIdx = typed.length - 1;
+                        const lastTypedChar = typed[lastIdx];
+                        const expectedChar = target[lastIdx] || '';
+                        const isLatinTyped = /[a-zA-Z]/.test(lastTypedChar);
+                        const isHangulExpected = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(expectedChar);
+
+                        if (!this.isComposing && isLatinTyped && isHangulExpected) {
+                            this.showGentleNotice('한/영 키를 눌러 한글로 전환해 주세요.');
+                        } else if (this.gentleNotice.textContent === '한/영 키를 눌러 한글로 전환해 주세요.') {
+                            this.gentleNotice.style.opacity = '0';
+                        }
+
+                        const checkLen = this.isComposing ? Math.max(0, typed.length - 1) : typed.length;
+                        let hasError = false;
+                        for (let i = 0; i < checkLen; i++) {
+                            if (typed[i] !== target[i]) {
+                                hasError = true;
+                                break;
+                            }
+                        }
+
+                        if (!hasError && checkLen > 0) {
+                            const paceBonus = delta > 140 ? 0.004 : 0.00275;
+                            const stageScale = this.vitality >= 0.38 ? 0.5 : 1.0;
+                            this.vitality = Math.min(1.0, this.vitality + paceBonus * stageScale);
+                            this.spawnOrGrowSprout();
+                        }
+
+                        // 문장이 바뀌어도 누적되도록 정확한 글자 수를 갱신합니다.
+                        const currentSentenceExact = this.countAccurateCharacters(typed, target, this.isComposing);
+                        const prevSentenceExact = this.currentSentenceExactCount || 0;
+                        if (currentSentenceExact > prevSentenceExact) {
+                            this.correctKeystrokes += (currentSentenceExact - prevSentenceExact);
+                            this.currentSentenceExactCount = currentSentenceExact;
+                        } else if (currentSentenceExact < prevSentenceExact) {
+                            this.currentSentenceExactCount = currentSentenceExact;
+                        }
+                        this.updateTypingStatsBadge();
+                    } else {
+                        this.currentSentenceExactCount = 0;
+                    }
+
+                    this.renderSentenceChars(typed);
+
+                    const normalizeCoreText = (str) => String(str || '').replace(/[^\p{L}\p{N}]/gu, '');
+                    const isCoreMatched = typed.length >= target.length &&
+                        normalizeCoreText(typed) === normalizeCoreText(target);
+
+                    if (!this.isComposing && (typed === target || isCoreMatched)) {
+                        this.isSentenceDone = true;
+                        this.currentSentenceExactCount = 0;
+                        this.completedCount++;
+                        this.sessionCompletedCount++;
+                        this.saveCompletedCount();
+                        this.updateTypingStatsBadge();
+                        if (this.completedCount >= 10) {
+                            this.convertOneGrassToFlower();
+                        }
+                        const completeScale = this.vitality >= 0.38 ? 0.5 : 1.0;
+                        this.vitality = Math.min(1.0, this.vitality + 0.05 * completeScale);
+                        // 3단계 이상부터 문장 완료 시 3초간 바람 세기 1.5배
+                        if (this.vitality >= 0.38) {
+                            this.windGustTimer = 3.0;
+                            this.windGustStrength = 1.0;
+                        }
+                        this.spawnOrGrowSprout();
+                        this.playBirdChirp(false);
+                        this.showGentleNotice('한 문장이 피어났습니다. 고요한 숨결이 정원을 채웁니다.');
+                        setTimeout(() => {
+                            this.moveSentence(1);
+                        }, 950);
+                    }
+                } catch (err) {
+                    this.showToast('입력 처리 중 오류가 발생했습니다.');
                 }
-                return accurateCount;
             }
 
             renderSentenceChars(typed) {
                 const quote = this.quotes[this.currentIndex];
-                if (!quote || !this.sentenceDisplay) return;
+                if (!quote) return;
                 const target = quote.text;
 
                 const lines = target.split('\n');
@@ -1180,14 +1519,11 @@
             }
 
             showGentleNotice(msg) {
-                if (!this.gentleNotice) return;
                 this.gentleNotice.textContent = msg;
                 this.gentleNotice.style.opacity = '1';
                 clearTimeout(this.noticeTimer);
                 this.noticeTimer = setTimeout(() => {
-                    if (this.gentleNotice) {
-                        this.gentleNotice.style.opacity = '0';
-                    }
+                    this.gentleNotice.style.opacity = '0';
                 }, 2600);
             }
 
@@ -1197,28 +1533,15 @@
                 this.zenToast.classList.add('show');
                 clearTimeout(this.toastTimer);
                 this.toastTimer = setTimeout(() => {
-                    if (this.zenToast) {
-                        this.zenToast.classList.remove('show');
-                    }
+                    this.zenToast.classList.remove('show');
                 }, 2200);
-            }
-
-            escapeHTML(str) {
-                return String(str || '')
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&#39;');
             }
 
             startBreathCycle() {
                 let idx = 0;
                 setInterval(() => {
                     idx = (idx + 1) % this.breathMessages.length;
-                    if (this.breathGuideText) {
-                        this.breathGuideText.textContent = this.breathMessages[idx];
-                    }
+                    this.breathGuideText.textContent = this.breathMessages[idx];
                 }, 12000);
             }
 
@@ -1263,6 +1586,41 @@
                 } catch (e) {}
             }
 
+            playRainDropSound() {
+                if (!this.soundEnabled || !this.audioCtx || this.audioCtx.state !== 'running') return;
+                const now = performance.now();
+                // 가느다란 풀잎 끝을 스치며 미세하게 톡톡 튀는 맑고 짧은 간격의 물방울 소리
+                if (now - this.lastRainDropSoundTime < 95) return;
+                this.lastRainDropSoundTime = now;
+
+                try {
+                    const t = this.audioCtx.currentTime;
+                    const osc = this.audioCtx.createOscillator();
+                    const filter = this.audioCtx.createBiquadFilter();
+                    const gain = this.audioCtx.createGain();
+
+                    // 2번 스타일: 가느다란 풀잎 끝에서 미세하게 톡톡 튀는 고음역 미세 물방울 피치
+                    const baseFreq = 2150 + Math.random() * 1150;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(baseFreq, t);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.58, t + 0.026);
+
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(baseFreq * 1.15, t);
+                    filter.Q.setValueAtTime(4.2, t);
+
+                    gain.gain.setValueAtTime(0.0001, t);
+                    gain.gain.exponentialRampToValueAtTime(0.0085, t + 0.005);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.audioCtx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.036);
+                } catch (e) {}
+            }
+
             playBirdChirp(manual = false) {
                 if (!this.soundEnabled || !this.audioCtx) return;
                 const now = performance.now();
@@ -1299,10 +1657,9 @@
             }
 
             resizeCanvas() {
-                if (!this.canvas || !this.ctx) return;
                 const dpr = window.devicePixelRatio || 1;
-                this.width = Math.max(320, window.innerWidth);
-                this.height = Math.max(320, window.innerHeight);
+                this.width = window.innerWidth;
+                this.height = window.innerHeight;
                 this.canvas.width = this.width * dpr;
                 this.canvas.height = this.height * dpr;
                 this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1521,6 +1878,7 @@
             }
 
             spawnOrGrowSprout() {
+                if (this.vitality <= 0) return;
                 const targetCount = Math.ceil(this.vitality * this.sprouts.length);
                 for (let i = 0; i < this.sprouts.length; i++) {
                     if (i < targetCount) {
@@ -1549,8 +1907,8 @@
                     this.windGustTimer = Math.max(0, this.windGustTimer - dt);
                     this.windGustStrength = Math.min(1.0, this.windGustStrength + dt * 2.5);
                 } else if (this.windGustStrength > 0) {
-                    // 돌풍 종료 시 부드럽게 감쇠
-                    this.windGustStrength = Math.max(0, this.windGustStrength - dt * 0.65);
+                    // 3초간 1.5배 바람 종료 후 평시 바람으로 돌아갈 때 아주 완만하게 감쇠
+                    this.windGustStrength = Math.max(0, this.windGustStrength - dt * 0.12);
                 }
 
                 const shouldBeNight = this.dayPhase >= 0.75 || this.dayPhase < 0.14;
@@ -1570,7 +1928,7 @@
                     this.vitality = Math.max(0, this.vitality - 0.0048 * dt);
                 }
 
-                const activeSprouts = Math.floor(this.vitality * this.sprouts.length);
+                const activeSprouts = this.vitality <= 0 ? 0 : Math.floor(this.vitality * this.sprouts.length);
                 if (this.vitality >= 0.82) {
                     this.bloomElapsed += dt;
                 } else {
@@ -1578,6 +1936,11 @@
                 }
 
                 this.sprouts.forEach((s, idx) => {
+                    if (this.vitality <= 0) {
+                        s.growth = 0;
+                        s.bloomProgress = 0;
+                        return;
+                    }
                     if (idx < activeSprouts) {
                         s.growth = Math.min(1, s.growth + dt * 0.25);
                     } else {
@@ -1697,7 +2060,7 @@
                     if (d.y >= gy + 10) {
                         if (Math.random() < 0.35) {
                             this.ripples.push({ x: d.x, y: gy + 10 + Math.random() * 24, r: 1, alpha: 0.85 });
-                            if (this.drizzleActive) {
+                            if (this.drizzleActive && !this.squallActive) {
                                 this.playRainDropSound();
                             }
                         }
@@ -1722,33 +2085,37 @@
                         if (rb.x < this.width * 0.15) rb.dir = 1;
                     }
                 });
-            }
 
-            playRainDropSound() {
-                if (!this.soundEnabled || !this.audioCtx) return;
-                const now = performance.now();
-                if (now - this.lastRainDropSoundTime < 140) return;
-                this.lastRainDropSoundTime = now;
+                if (this.vitality >= 0.82) {
+                    this.butterflies.forEach(bf => {
+                        bf.phase += dt * 3.5;
+                        bf.x += (bf.vx + Math.sin(bf.phase) * 18) * dt;
+                        bf.y += (bf.vy + Math.cos(bf.phase * 1.3) * 12) * dt;
+                        if (bf.x < this.width * 0.1) bf.vx = Math.abs(bf.vx);
+                        if (bf.x > this.width * 0.9) bf.vx = -Math.abs(bf.vx);
+                        if (bf.y < this.height * 0.36) bf.vy = Math.abs(bf.vy);
+                        if (bf.y > gy - 12) bf.vy = -Math.abs(bf.vy);
+                    });
+                }
 
-                try {
-                    const t = this.audioCtx.currentTime;
-                    const osc = this.audioCtx.createOscillator();
-                    const gain = this.audioCtx.createGain();
-                    const baseFreq = 1150 + Math.random() * 650;
+                if (this.windGain && this.audioCtx) {
+                    // 돌풍 시 1.5배 바람 배율 적용 (1.0 + windGustStrength * 0.5)
+                    const windMultiplier = 1.0 + this.windGustStrength * 0.5;
+                    let baseWind = 0.0;
+                    if (this.soundEnabled && (this.vitality >= 0.38 || isRaining)) {
+                        if (this.squallActive) {
+                            baseWind = 0.045;
+                        } else if (this.drizzleActive) {
+                            baseWind = 0.025;
+                        } else {
+                            baseWind = 0.015;
+                        }
+                    }
+                    const targetWind = Math.min(0.09, baseWind * windMultiplier);
+                    this.windGain.gain.setTargetAtTime(targetWind, this.audioCtx.currentTime, 1.35);
+                }
 
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(baseFreq, t);
-                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, t + 0.035);
-
-                    gain.gain.setValueAtTime(0.0001, t);
-                    gain.gain.exponentialRampToValueAtTime(0.014, t + 0.008);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
-
-                    osc.connect(gain);
-                    gain.connect(this.audioCtx.destination);
-                    osc.start(t);
-                    osc.stop(t + 0.05);
-                } catch (e) {}
+                this.updateStageBadge();
             }
 
             updateTypingStatsBadge() {
@@ -1763,9 +2130,7 @@
             updateStageBadge() {
                 this.updateTypingStatsBadge();
                 const pct = Math.round(this.vitality * 100);
-                if (this.vitalityPercent) {
-                    this.vitalityPercent.textContent = `(${pct}%)`;
-                }
+                this.vitalityPercent.textContent = `(${pct}%)`;
 
                 let emoji = '🏜️';
                 let label = '1단계: 척박한 땅';
@@ -1783,10 +2148,10 @@
                     label = '2단계: 따스한 햇살';
                 }
 
-                if (this.stageEmoji) this.stageEmoji.textContent = emoji;
-                if (this.stageLabelText) this.stageLabelText.textContent = label;
-                if (this.drizzleBadge) this.drizzleBadge.classList.toggle('hidden', !this.drizzleActive);
-                if (this.squallBadge) this.squallBadge.classList.toggle('hidden', !this.squallActive);
+                this.stageEmoji.textContent = emoji;
+                this.stageLabelText.textContent = label;
+                this.drizzleBadge.classList.toggle('hidden', !this.drizzleActive);
+                this.squallBadge.classList.toggle('hidden', !this.squallActive);
             }
 
             animate(now) {
@@ -1794,11 +2159,10 @@
                 this.lastFrameTime = now;
                 this.updateSimulation(dt, now);
                 this.renderEcosystem(now / 1000);
-                requestAnimationFrame((ts) => this.animate(ts));
+                window.requestAnimationFrame((ts) => this.animate(ts));
             }
 
             renderEcosystem(t) {
-                if (!this.ctx) return;
                 const ctx = this.ctx;
                 const w = this.width;
                 const h = this.height;
@@ -1831,6 +2195,7 @@
 
                 ctx.clearRect(0, 0, w, h);
 
+                // 1. 하늘 그라데이션
                 let skyTop = lerpRgb([90, 169, 230], [11, 16, 27], nightFactor);
                 let skyMid = lerpRgb([155, 209, 242], [20, 29, 44], nightFactor);
                 let skyBot = lerpRgb([230, 242, 248], [25, 36, 54], nightFactor);
@@ -1853,6 +2218,7 @@
                 ctx.fillStyle = skyGrad;
                 ctx.fillRect(0, 0, w, seaHorizonY + 12);
 
+                // 별
                 if (nightFactor > 0.02) {
                     this.stars.forEach(st => {
                         const alpha = (0.35 + 0.55 * Math.abs(Math.sin(t * 1.4 + st.twinkle))) * nightFactor;
@@ -1863,6 +2229,7 @@
                     });
                 }
 
+                // 달
                 if (this.moonPhaseType !== 'none') {
                     const moonProgress = p >= 0.70 ? (p - 0.70) / 0.45 : (p < 0.15 ? (p + 0.30) / 0.45 : -1);
                     if (moonProgress >= 0 && moonProgress <= 1) {
@@ -1877,23 +2244,36 @@
                         ctx.rect(0, 0, w, seaHorizonY + 1);
                         ctx.clip();
 
+                        const moonHalo = ctx.createRadialGradient(moonX, moonY, moonR * 0.6, moonX, moonY, moonR * 2.6);
+                        moonHalo.addColorStop(0, `rgba(255, 248, 220, ${(0.24 * moonFade).toFixed(3)})`);
+                        moonHalo.addColorStop(1, 'rgba(255, 248, 220, 0)');
+                        ctx.fillStyle = moonHalo;
+                        ctx.beginPath();
+                        ctx.arc(moonX, moonY, moonR * 2.6, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.save();
+                        ctx.translate(moonX, moonY);
+                        ctx.rotate(-0.28);
                         ctx.fillStyle = `rgba(255, 246, 210, ${(0.92 * moonFade).toFixed(3)})`;
                         ctx.beginPath();
                         if (this.moonPhaseType === 'full') {
-                            ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+                            ctx.arc(0, 0, moonR, 0, Math.PI * 2);
                         } else if (this.moonPhaseType === 'half') {
-                            ctx.arc(moonX, moonY, moonR, -Math.PI / 2, Math.PI / 2, false);
+                            ctx.arc(0, 0, moonR, -Math.PI / 2, Math.PI / 2, false);
                             ctx.closePath();
                         } else {
-                            ctx.arc(moonX, moonY, moonR, -Math.PI / 2, Math.PI / 2, false);
-                            ctx.quadraticCurveTo(moonX + moonR * 0.38, moonY, moonX, moonY - moonR);
+                            ctx.arc(0, 0, moonR, -Math.PI / 2, Math.PI / 2, false);
+                            ctx.quadraticCurveTo(moonR * 0.38, 0, 0, -moonR);
                             ctx.closePath();
                         }
                         ctx.fill();
                         ctx.restore();
+                        ctx.restore();
                     }
                 }
 
+                // 해
                 if (p >= 0.09 && p <= 0.76) {
                     const sunProgress = (p - 0.09) / 0.67;
                     const sunFade = smoothstep(0.0, 0.12, sunProgress) * (1 - smoothstep(0.88, 1.0, sunProgress));
@@ -1923,10 +2303,12 @@
                     ctx.restore();
                 }
 
+                // 무지개 (기존 크기의 70% 적용)
                 if (this.rainbowAlpha > 0.01) {
+                    const rainbowScale = 0.7;
                     const rbCenterX = w * 0.56;
                     const rbCenterY = seaHorizonY + 12;
-                    const outerR = Math.min(w * 0.42, seaHorizonY * 0.92) * 0.7;
+                    const outerR = Math.min(w * 0.42, seaHorizonY * 0.92) * rainbowScale;
                     const innerR = outerR * 0.76;
 
                     ctx.save();
@@ -1937,9 +2319,12 @@
                     const rbGrad = ctx.createRadialGradient(rbCenterX, rbCenterY, innerR, rbCenterX, rbCenterY, outerR);
                     const a = this.rainbowAlpha * (this.isNightTheme ? 0.16 : 0.28);
                     rbGrad.addColorStop(0.00, 'rgba(138, 92, 246, 0)');
-                    rbGrad.addColorStop(0.18, `rgba(59, 130, 246, ${a * 0.85})`);
+                    rbGrad.addColorStop(0.12, `rgba(138, 92, 246, ${a * 0.75})`);
+                    rbGrad.addColorStop(0.28, `rgba(59, 130, 246, ${a * 0.85})`);
                     rbGrad.addColorStop(0.45, `rgba(34, 197, 94, ${a * 0.9})`);
-                    rbGrad.addColorStop(0.72, `rgba(250, 204, 21, ${a * 0.95})`);
+                    rbGrad.addColorStop(0.62, `rgba(250, 204, 21, ${a * 0.95})`);
+                    rbGrad.addColorStop(0.78, `rgba(249, 115, 22, ${a * 0.9})`);
+                    rbGrad.addColorStop(0.92, `rgba(239, 68, 68, ${a * 0.8})`);
                     rbGrad.addColorStop(1.00, 'rgba(239, 68, 68, 0)');
 
                     ctx.fillStyle = rbGrad;
@@ -1951,8 +2336,18 @@
                     ctx.restore();
                 }
 
+                // 뭉게구름
                 let cloudShadowRgb = lerpRgb([205, 222, 238], [34, 46, 66], nightFactor);
                 let cloudBodyRgb = lerpRgb([255, 255, 255], [54, 70, 96], nightFactor);
+                if (dawnFactor > 0.001) {
+                    cloudShadowRgb = lerpRgb(cloudShadowRgb, [218, 178, 172], dawnFactor);
+                    cloudBodyRgb = lerpRgb(cloudBodyRgb, [255, 234, 222], dawnFactor);
+                }
+                if (duskFactor > 0.001) {
+                    cloudShadowRgb = lerpRgb(cloudShadowRgb, [212, 158, 148], duskFactor);
+                    cloudBodyRgb = lerpRgb(cloudBodyRgb, [255, 224, 206], duskFactor);
+                }
+
                 this.clouds.forEach(cl => {
                     cl.x += cl.speed * 0.016;
                     if (cl.x > w + 140) cl.x = -140;
@@ -1977,9 +2372,17 @@
                     ctx.restore();
                 });
 
-                const seaTop = lerpRgb([34, 127, 179], [11, 29, 48], nightFactor);
-                const seaMid = lerpRgb([70, 172, 208], [17, 43, 68], nightFactor);
-                const seaBot = lerpRgb([132, 207, 224], [24, 60, 92], nightFactor);
+                // 2. 바다 및 해안선
+                let seaTop = lerpRgb([34, 127, 179], [11, 29, 48], nightFactor);
+                let seaMid = lerpRgb([70, 172, 208], [17, 43, 68], nightFactor);
+                let seaBot = lerpRgb([132, 207, 224], [24, 60, 92], nightFactor);
+                const warmTwilight = Math.max(dawnFactor, duskFactor);
+                if (warmTwilight > 0.001) {
+                    seaTop = lerpRgb(seaTop, [71, 118, 158], warmTwilight);
+                    seaMid = lerpRgb(seaMid, [99, 148, 184], warmTwilight);
+                    seaBot = lerpRgb(seaBot, [139, 186, 210], warmTwilight);
+                }
+
                 const seaGrad = ctx.createLinearGradient(0, seaHorizonY, 0, seaBottomY);
                 seaGrad.addColorStop(0, toRgbStr(seaTop));
                 seaGrad.addColorStop(0.55, toRgbStr(seaMid));
@@ -1987,15 +2390,41 @@
                 ctx.fillStyle = seaGrad;
                 ctx.fillRect(0, seaHorizonY, w, seaBottomY - seaHorizonY);
 
+                ctx.strokeStyle = `rgba(255, 255, 255, ${lerp(0.68, 0.24, nightFactor).toFixed(3)})`;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(0, seaHorizonY);
+                ctx.lineTo(w, seaHorizonY);
+                ctx.stroke();
+
+                for (let row = 0; row < 10; row++) {
+                    const ry = seaHorizonY + 8 + row * 9;
+                    const waveShift = Math.sin(t * 1.4 + row * 1.1) * 14;
+                    const baseWaveA = lerp(0.24 + (row % 2) * 0.14, 0.13 + (row % 2) * 0.07, nightFactor);
+                    ctx.strokeStyle = `rgba(240, 248, 255, ${baseWaveA.toFixed(3)})`;
+                    ctx.lineWidth = 1.3;
+                    for (let sx = 18 + (row % 2) * 28; sx < w - 24; sx += 64) {
+                        const segLen = 15 + Math.sin(t * 2 + sx * 0.05) * 6;
+                        ctx.beginPath();
+                        ctx.moveTo(sx + waveShift, ry);
+                        ctx.lineTo(sx + waveShift + segLen, ry);
+                        ctx.stroke();
+                    }
+                }
+
+                // 돛단배
                 this.sailboats.forEach(sb => {
                     sb.x += sb.dir * sb.speed * 0.016;
                     if (sb.x > w + 30) sb.x = -30;
                     if (sb.x < -30) sb.x = w + 30;
+
                     const by = seaHorizonY + (seaBottomY - seaHorizonY) * sb.depthRatio + Math.sin(t * 1.6 + sb.bobPhase) * 1.1;
                     const s = sb.scale;
+
                     ctx.save();
                     ctx.translate(sb.x, by);
                     ctx.scale(sb.dir * s, s);
+
                     ctx.fillStyle = this.isNightTheme ? '#364556' : '#5D4037';
                     ctx.beginPath();
                     ctx.moveTo(-11, -1.5);
@@ -2004,6 +2433,14 @@
                     ctx.lineTo(-8, 2);
                     ctx.closePath();
                     ctx.fill();
+
+                    ctx.strokeStyle = this.isNightTheme ? '#90A4AE' : '#6D4C41';
+                    ctx.lineWidth = 1.1;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -1.5);
+                    ctx.lineTo(0, -19);
+                    ctx.stroke();
+
                     ctx.fillStyle = this.isNightTheme ? 'rgba(210, 224, 238, 0.78)' : 'rgba(255, 253, 246, 0.94)';
                     ctx.beginPath();
                     ctx.moveTo(0.8, -18);
@@ -2011,30 +2448,83 @@
                     ctx.lineTo(0.8, -2.5);
                     ctx.closePath();
                     ctx.fill();
+
                     ctx.restore();
                 });
 
+                // 철새 무리
                 if (this.birdFlock) {
                     const fl = this.birdFlock;
                     const baseY = fl.y + Math.sin(fl.glidePhase) * 6;
-                    ctx.strokeStyle = this.isNightTheme ? 'rgba(215, 228, 242, 0.72)' : 'rgba(42, 54, 68, 0.76)';
-                    ctx.lineWidth = 1.6;
+                    const birdColor = this.isNightTheme ? 'rgba(215, 228, 242, 0.78)' : 'rgba(42, 54, 68, 0.82)';
+                    ctx.fillStyle = birdColor;
+                    ctx.strokeStyle = birdColor;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+
                     fl.birds.forEach(bd => {
                         const bx = fl.x + bd.dx;
                         const by = baseY + bd.dy + Math.sin(bd.flapPhase * 0.5) * 2.2;
-                        const wingSpan = 9.5 * bd.scale;
-                        const wingLift = Math.sin(bd.flapPhase) * 5.2 * bd.scale;
+                        const s = bd.scale;
+                        const wingSpan = 10.5 * s;
+                        const wingLift = Math.sin(bd.flapPhase) * 6.4 * s;
+                        const midArch = wingLift * 0.55 - 2.6 * s;
+
+                        ctx.save();
+                        ctx.translate(bx, by);
+                        ctx.scale(fl.dir, 1);
+
+                        // 자연스러운 새 날개 곡선과 작은 몸통·꼬리 실루엣
+                        ctx.lineWidth = 1.85 * s;
                         ctx.beginPath();
-                        ctx.moveTo(bx - wingSpan, by - wingLift);
-                        ctx.quadraticCurveTo(bx, by + 1, bx + wingSpan, by - wingLift);
+                        ctx.moveTo(-wingSpan, -wingLift);
+                        ctx.quadraticCurveTo(-wingSpan * 0.45, midArch, 0, 1.2 * s);
+                        ctx.quadraticCurveTo(wingSpan * 0.45, midArch, wingSpan, -wingLift * 0.9);
                         ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.ellipse(-1.5 * s, 1.5 * s, 3.6 * s, 1.6 * s, -0.08, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.beginPath();
+                        ctx.moveTo(-4.5 * s, 1.6 * s);
+                        ctx.lineTo(-8.2 * s, 0.4 * s);
+                        ctx.lineTo(-8.0 * s, 2.8 * s);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        ctx.restore();
                     });
                 }
 
-                const dayEarthTop = [Math.round(196 - v * 106), Math.round(166 - v * 6), Math.round(122 - v * 38)];
+                // 모래사장 & 파도 거품
+                const tideOffset = Math.sin(t * 1.35) * 3.8;
+                ctx.fillStyle = toRgbStr(lerpRgb([234, 224, 192], [43, 41, 36], nightFactor));
+                ctx.beginPath();
+                ctx.moveTo(0, seaHorizonY + 62);
+                ctx.bezierCurveTo(w * 0.28, seaHorizonY + 74, w * 0.68, seaHorizonY + 52, w, seaHorizonY + 66);
+                ctx.lineTo(w, seaBottomY);
+                ctx.lineTo(0, seaBottomY);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = `rgba(245, 250, 255, ${lerp(0.82, 0.28, nightFactor).toFixed(3)})`;
+                ctx.lineWidth = 2.0;
+                ctx.beginPath();
+                ctx.moveTo(0, seaHorizonY + 61 + tideOffset);
+                ctx.bezierCurveTo(w * 0.28, seaHorizonY + 73 + tideOffset, w * 0.68, seaHorizonY + 51 + tideOffset, w, seaHorizonY + 65 + tideOffset);
+                ctx.stroke();
+
+                // 3. 정원 대지
+                const dayEarthTop = [
+                    Math.round(196 - v * 106),
+                    Math.round(166 - v * 6),
+                    Math.round(122 - v * 38)
+                ];
                 const dayEarthBot = v > 0.35 ? [93, 140, 90] : [166, 136, 94];
                 const nightEarthTop = v > 0.35 ? [27, 51, 40] : [42, 35, 28];
                 const nightEarthBot = [16, 21, 28];
+
                 const earthGrad = ctx.createLinearGradient(0, gardenTopY - 8, 0, h);
                 earthGrad.addColorStop(0, toRgbStr(lerpRgb(dayEarthTop, nightEarthTop, nightFactor)));
                 earthGrad.addColorStop(1, toRgbStr(lerpRgb(dayEarthBot, nightEarthBot, nightFactor)));
@@ -2047,6 +2537,17 @@
                 ctx.closePath();
                 ctx.fill();
 
+                // 구름 그림자
+                this.clouds.forEach((cl, idx) => {
+                    const shadowX = cl.x + 28;
+                    const shadowY = gy + 24 + (idx % 3) * 16;
+                    ctx.fillStyle = this.isNightTheme ? 'rgba(8, 12, 18, 0.22)' : 'rgba(48, 68, 52, 0.11)';
+                    ctx.beginPath();
+                    ctx.ellipse(shadowX, shadowY, 58 * cl.scale, 13 * cl.scale, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // 갈라진 땅 틈 & 자갈
                 const barrenAlpha = Math.max(0, 1 - v * 1.45);
                 if (barrenAlpha > 0.03) {
                     ctx.strokeStyle = this.isNightTheme
@@ -2072,67 +2573,123 @@
                     });
                 }
 
+                // 4. S자 산책길 & 징검돌
+                const pathStartY = gardenTopY - 3;
+                const pathEndY = h * 0.86;
+                const pathSpanY = pathEndY - pathStartY;
+                const pathSteps = 28;
+                const leftEdge = [];
+                const rightEdge = [];
+
+                for (let step = 0; step <= pathSteps; step++) {
+                    const tPath = step / pathSteps;
+                    const perspY = Math.pow(tPath, 1.28);
+                    const py = pathStartY + perspY * pathSpanY;
+                    const centerX = w * (0.50 + Math.sin(tPath * Math.PI * 1.35) * (0.14 * (1 - tPath * 0.45)));
+                    const halfW = w * (0.009 + Math.pow(tPath, 1.45) * 0.088);
+                    leftEdge.push({ x: centerX - halfW, y: py });
+                    rightEdge.push({ x: centerX + halfW, y: py });
+                }
+
+                ctx.fillStyle = this.isNightTheme ? 'rgba(62, 58, 50, 0.80)' : 'rgba(235, 224, 198, 0.90)';
+                ctx.beginPath();
+                ctx.moveTo(leftEdge[0].x, leftEdge[0].y);
+                for (let i = 1; i < leftEdge.length; i++) ctx.lineTo(leftEdge[i].x, leftEdge[i].y);
+                for (let i = rightEdge.length - 1; i >= 0; i--) ctx.lineTo(rightEdge[i].x, rightEdge[i].y);
+                ctx.closePath();
+                ctx.fill();
+
+                for (let sIdx = 0; sIdx < 12; sIdx++) {
+                    const st = (sIdx + 0.4) / 12;
+                    const perspY = Math.pow(st, 1.28);
+                    const sx = w * (0.50 + Math.sin(st * Math.PI * 1.35) * (0.14 * (1 - st * 0.45)));
+                    const sy = pathStartY + perspY * pathSpanY;
+                    const scale = 0.25 + Math.pow(st, 1.35) * 1.15;
+                    ctx.fillStyle = this.isNightTheme ? 'rgba(140, 148, 156, 0.45)' : 'rgba(182, 174, 158, 0.72)';
+                    ctx.beginPath();
+                    ctx.ellipse(sx, sy, 9 * scale, 3.8 * scale, 0.08, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 자연석 바위
                 this.gardenRocks.forEach(rk => {
                     const rxPos = rk.xRatio * w;
                     const ryPos = gy + rk.yOffset;
                     const baseTone = this.isNightTheme ? 58 + rk.toneOffset * 0.4 : 138 + rk.toneOffset;
-                    ctx.fillStyle = `rgb(${baseTone - 14}, ${baseTone - 16}, ${baseTone - 18})`;
+                    const hiTone = this.isNightTheme ? 82 + rk.toneOffset * 0.4 : 172 + rk.toneOffset;
+
+                    const rockGrad = ctx.createLinearGradient(rxPos - rk.rx, ryPos - rk.ry, rxPos + rk.rx, ryPos + rk.ry);
+                    rockGrad.addColorStop(0, `rgb(${hiTone}, ${hiTone - 2}, ${hiTone - 6})`);
+                    rockGrad.addColorStop(1, `rgb(${baseTone - 14}, ${baseTone - 16}, ${baseTone - 18})`);
+                    ctx.fillStyle = rockGrad;
                     ctx.beginPath();
                     ctx.ellipse(rxPos, ryPos, rk.rx, rk.ry, rk.skew, 0, Math.PI * 2);
                     ctx.fill();
+
+                    if (v > 0.25) {
+                        ctx.fillStyle = this.isNightTheme ? 'rgba(72, 130, 88, 0.45)' : 'rgba(74, 142, 78, 0.42)';
+                        ctx.beginPath();
+                        ctx.ellipse(rxPos, ryPos + rk.ry * 0.42, rk.rx * 0.85, rk.ry * 0.24, 0, 0, Math.PI);
+                        ctx.fill();
+                    }
                 });
 
-                const gustStrength = this.windGustStrength;
-                const windSwayFactor = 1.0 + gustStrength;
-
-                if (v >= 0.38 || this.squallActive || gustStrength > 0.02) {
+                // 바람결 리본 (돌풍 시 1.5배 바람 배율 적용)
+                const gustFactor = 1.0 + this.windGustStrength * 0.5;
+                if (v >= 0.38 || this.squallActive || this.windGustStrength > 0.02) {
                     ctx.strokeStyle = this.isNightTheme ? 'rgba(200, 230, 215, 0.14)' : 'rgba(255, 255, 255, 0.32)';
-                    ctx.lineWidth = 1.3 * (1.0 + 0.35 * gustStrength);
+                    ctx.lineWidth = 1.3 * (1 + this.windGustStrength * 0.2);
                     this.windRibbons.forEach(rb => {
-                        rb.x = (rb.x + rb.speed * windSwayFactor * 0.016) % (w + 120);
+                        rb.x = (rb.x + rb.speed * gustFactor * 0.016) % (w + 120);
                         const rx = rb.x - 60;
-                        const ry = rb.y + Math.sin(t * 2 * windSwayFactor + rb.phase) * (6 * windSwayFactor);
+                        const ry = rb.y + Math.sin(t * 2 * gustFactor + rb.phase) * (6 * gustFactor);
                         ctx.beginPath();
                         ctx.moveTo(rx, ry);
-                        ctx.quadraticCurveTo(rx + rb.len * 0.5, ry - 7 * windSwayFactor, rx + rb.len, ry);
+                        ctx.quadraticCurveTo(rx + rb.len * 0.5, ry - 7 * gustFactor, rx + rb.len, ry);
                         ctx.stroke();
                     });
                 }
 
-                this.grassBlades.forEach(g => {
-                    const grassVisibility = Math.max(0, Math.min(1, (v - 0.02) * 1.45));
-                    if (grassVisibility <= 0.01 && !g.hasFlower) return;
+                const windSwayFactor = 1.0 + this.windGustStrength * 0.5;
 
-                    const gx = g.xRatio * w;
-                    const base = gy + g.yOffset;
-                    const sway = Math.sin(t * 2.2 * windSwayFactor + g.phase) * (2 + v * 4) * windSwayFactor;
-                    const tipX = gx + sway;
-                    const tipY = base - g.h * (g.hasFlower ? Math.max(grassVisibility, 0.85) : grassVisibility);
-                    ctx.strokeStyle = this.isNightTheme ? '#4A855C' : '#3E8849';
-                    ctx.lineWidth = 1.6;
-                    ctx.beginPath();
-                    ctx.moveTo(gx, base);
-                    ctx.quadraticCurveTo(gx + sway * 0.5, base - g.h * 0.6, tipX, tipY);
-                    ctx.stroke();
+                // 들풀 (생명력 0일 때는 보이지 않음)
+                if (v > 0) {
+                    this.grassBlades.forEach(g => {
+                        const gx = g.xRatio * w;
+                        const base = gy + g.yOffset;
+                        const sway = Math.sin(t * 2.2 * windSwayFactor + g.phase) * (2 + v * 4) * windSwayFactor;
+                        const tipX = gx + sway;
+                        const tipY = base - g.h * Math.min(1, Math.max(g.hasFlower ? 0.85 : 0, v * 1.4));
+                        ctx.strokeStyle = this.isNightTheme ? '#4A855C' : '#3E8849';
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.moveTo(gx, base);
+                        ctx.quadraticCurveTo(gx + sway * 0.5, base - g.h * 0.6, tipX, tipY);
+                        ctx.stroke();
 
-                    if (g.hasFlower) {
-                        g.flowerBloom = Math.min(1, (g.flowerBloom || 0.05) + 0.012);
-                        const bloom = g.flowerBloom;
-                        const fScale = g.flowerScale || 1.0;
-                        const petalDist = 3.8 * fScale * bloom;
-                        const petalRad = 2.9 * fScale * bloom;
-                        ctx.fillStyle = g.flowerColor || '#F48FB1';
-                        for (let pIdx = 0; pIdx < 5; pIdx++) {
-                            const ang = (pIdx / 5) * Math.PI * 2 + t * 0.3;
+                        if (g.hasFlower) {
+                            g.flowerBloom = Math.min(1, (g.flowerBloom || 0.05) + 0.012);
+                            const bloom = g.flowerBloom;
+                            const fScale = g.flowerScale || 1.0;
+                            const petalDist = 3.8 * fScale * bloom;
+                            const petalRad = 2.9 * fScale * bloom;
+                            ctx.fillStyle = g.flowerColor || '#F48FB1';
+                            for (let pIdx = 0; pIdx < 5; pIdx++) {
+                                const ang = (pIdx / 5) * Math.PI * 2 + t * 0.3;
+                                ctx.beginPath();
+                                ctx.arc(tipX + Math.cos(ang) * petalDist, tipY + Math.sin(ang) * petalDist, petalRad, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+                            ctx.fillStyle = '#FFE066';
                             ctx.beginPath();
-                            ctx.arc(tipX + Math.cos(ang) * petalDist, tipY + Math.sin(ang) * petalDist, petalRad, 0, Math.PI * 2);
+                            ctx.arc(tipX, tipY, 1.9 * fScale * bloom, 0, Math.PI * 2);
                             ctx.fill();
                         }
-                    }
-                });
+                    });
+                }
 
+                // 새싹 및 꽃
                 this.sprouts.forEach(s => {
-                    if (v <= 0.005 || s.growth <= 0.01) return;
                     const sx = s.xRatio * w;
                     const base = gy + s.yOffset;
                     const stemH = s.maxHeight * s.growth;
@@ -2167,9 +2724,14 @@
                             ctx.arc(fx + Math.cos(ang) * petalDist, fy + Math.sin(ang) * petalDist, petalRad, 0, Math.PI * 2);
                             ctx.fill();
                         }
+                        ctx.fillStyle = '#FFE066';
+                        ctx.beginPath();
+                        ctx.arc(fx, fy, 2.2 * fScale * bloom, 0, Math.PI * 2);
+                        ctx.fill();
                     }
                 });
 
+                // 아기 토끼
                 this.rabbits.forEach(rb => {
                     if (rb.alpha <= 0.02) return;
                     const hop = Math.abs(Math.sin(rb.hopPhase)) * 7;
@@ -2183,9 +2745,14 @@
                     ctx.ellipse(0, 0, 10, 7, 0, 0, Math.PI * 2);
                     ctx.arc(8, -5, 5.5, 0, Math.PI * 2);
                     ctx.fill();
+                    ctx.beginPath();
+                    ctx.ellipse(7, -13, 2, 6, -0.15, 0, Math.PI * 2);
+                    ctx.ellipse(10, -13, 2, 6, 0.15, 0, Math.PI * 2);
+                    ctx.fill();
                     ctx.restore();
                 });
 
+                // 나비
                 if (v >= 0.82) {
                     this.butterflies.forEach(bf => {
                         const wing = Math.abs(Math.sin(bf.phase * 2.2));
@@ -2197,6 +2764,7 @@
                     });
                 }
 
+                // 빗방울 & 파문
                 if (this.rainDrops.length > 0) {
                     ctx.strokeStyle = this.isNightTheme ? 'rgba(180, 215, 245, 0.45)' : 'rgba(120, 175, 220, 0.55)';
                     ctx.lineWidth = 1.2;
@@ -2219,7 +2787,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            window.mindGardenApp = new MindGardenTypingApp();
+            window.mindGardenApp = new MindGardenStandaloneApp();
         });
     </script>
 </body>
