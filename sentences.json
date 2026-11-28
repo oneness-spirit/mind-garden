@@ -2,11 +2,11 @@
 "version": 1,
 "updatedAt": "2026-11-28T19:11:00.000Z",
 "categories": [
-{ "id": "ORDINARY", "label": "소박한 진심", "icon": "🌿" }
+{ "id": "ORDINARY", "label": "소박한 진심", "icon": "🌿" },
 { "id": "DRAMA", "label": "DRAMA", "icon": "📺" },
 { "id": "MOVIE", "label": "MOVIE", "icon": "🎬" },
 { "id": "SMILE", "label": "SMILE", "icon": "😊" },
-{ "id": "SENIOR", "label": "MENTOR", "icon": "📜" },
+{ "id": "SENIOR", "label": "MENTOR", "icon": "📜" }
 ],
 "quotes": [
 { "category": "ORDINARY", "text": "오늘 하루도 각자의 자리에서 묵묵히 최선을 다한 대한민국의 모든 평범한 영웅들을 응원합니다.", "source": "라디오 사연 신청자의 글" },
