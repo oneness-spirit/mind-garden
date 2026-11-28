@@ -5,15 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>마음정원 타자 — 호흡과 새싹이 자라나는 명상 필사 타자연습</title>
 
-    <!-- Google tag (gtag.js) - GA4 방문자 및 체류 시간 분석 -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-NM1MLK0BY6"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-NM1MLK0BY6');
-    </script>
-
     <!-- SEO 검색 엔진 최적화 메타 태그 -->
     <meta name="description" content="한 글자씩 천천히 타이핑하며 척박한 대지에 새싹과 꽃을 피워내는 감성 명상 타자 사이트입니다. 산새 소리와 단비 속에서 좋은 글귀와 나만의 텍스트를 필사해 보세요.">
     <meta name="keywords" content="마음정원 타자, Mind Garden Type, 명상 타자, 힐링 타자, 온라인 필사, 감성 타자연습, 긴 글 타자연습, 좋은 글귀 타자, 한글 타자연습 사이트">
@@ -27,11 +18,6 @@
     <meta property="og:site_name" content="마음정원 타자">
     <meta property="og:title" content="마음정원 타자 — 호흡과 새싹이 자라나는 명상 필사 타자연습">
     <meta property="og:description" content="한 글자씩 천천히 타이핑하며 척박한 대지에 새싹과 꽃을 피워내는 감성 명상 타자연습 웹 애플리케이션">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="마음정원 타자 — 호흡과 새싹이 자라나는 명상 필사 타자연습">
-    <meta name="twitter:description" content="산새 소리와 단비 속에서 좋은 글귀와 명대사를 필사해 보세요.">
 
     <!-- 외부 이미지 파일 없이 동작하는 인라인 SVG 파비콘 -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23F7F5EE' stroke='%232E6B3E' stroke-width='3'/%3E%3Cpath d='M32 48V28' stroke='%232E6B3E' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 32C22 32 18 22 22 16C28 16 32 24 32 32Z' fill='%234D9B56'/%3E%3Cpath d='M32 28C42 28 46 18 42 12C36 12 32 20 32 28Z' fill='%232E6B3E'/%3E%3C/svg%3E">
@@ -48,9 +34,9 @@
         :root,
         [data-theme="light"] {
             --bg-primary: #F7F5EE;
-            --bg-surface: rgba(255, 253, 248, 0.56);
+            --bg-surface: rgba(255, 253, 248, 0.58);
             --bg-solid: #FCFBF7;
-            --bg-sub: rgba(242, 239, 229, 0.78);
+            --bg-sub: rgba(242, 239, 229, 0.82);
             --text-main: #1F2620;
             --text-muted: #4A544B;
             --text-faint: #5F6B60;
@@ -63,9 +49,9 @@
 
         [data-theme="dark"] {
             --bg-primary: #0F1319;
-            --bg-surface: rgba(20, 26, 35, 0.40);
+            --bg-surface: rgba(20, 26, 35, 0.44);
             --bg-solid: #151B24;
-            --bg-sub: rgba(28, 35, 47, 0.75);
+            --bg-sub: rgba(28, 35, 47, 0.78);
             --text-main: #EAE7E0;
             --text-muted: #9BA2AE;
             --text-faint: #576070;
@@ -94,7 +80,7 @@
             position: relative;
         }
 
-        /* 한지 질감 오버레이 */
+        /* 한지 미세 노이즈 질감 오버레이 */
         .hanji-grain {
             position: fixed;
             inset: 0;
@@ -108,7 +94,7 @@
             opacity: 0.13;
         }
 
-        /* 전체 화면 배경 생태계 Canvas */
+        /* 배경 생태계 Canvas */
         #ecosystemCanvas {
             position: fixed;
             inset: 0;
@@ -125,12 +111,12 @@
         .glass-panel {
             background-color: var(--bg-surface);
             border: 1px solid var(--border-color);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             box-shadow: var(--card-shadow);
         }
 
-        /* 실제 키 입력 및 한글 IME를 처리하는 숨겨진 입력창 */
+        /* 숨겨진 실제 입력창 */
         #hiddenTypingInput {
             position: fixed;
             top: 50%;
@@ -305,6 +291,23 @@
             opacity: 1;
             transform: translateX(-50%) translateY(0);
         }
+
+        /* 문장 관리 서랍 및 잠금 모달 */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            background-color: rgba(15, 19, 25, 0.56);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .drawer-backdrop.open {
+            display: flex;
+        }
     </style>
 </head>
 <body data-theme="light">
@@ -314,9 +317,8 @@
 
     <!-- 상단 헤더 -->
     <header class="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-6 pb-3 flex flex-col gap-2.5">
-        <!-- 1번째 줄: 브랜드 + 현재 생태 단계 알약 + 정확 글자수/완료 문장수 + 카테고리 필터 바 -->
         <div class="w-full flex flex-wrap items-center justify-between gap-3">
-            <!-- 브랜드 -->
+            <!-- 좌측 브랜드 -->
             <div class="flex items-center gap-3">
                 <span class="inline-flex items-center justify-center w-7 h-7 rounded-full border text-sm" style="border-color: var(--accent-color); color: var(--accent-color); background-color: var(--accent-soft);" aria-hidden="true">
                     🌱
@@ -327,7 +329,7 @@
                 </div>
             </div>
 
-            <!-- 1번째 줄 우측: 현재 생태 단계 알약 & 카테고리 필터 탭 -->
+            <!-- 1번째 줄 우측: 생태 단계 배지 & 카테고리 필터 -->
             <div class="flex flex-wrap items-center gap-2 font-sans-ui text-xs">
                 <div id="stageBadgePill" class="zen-pill-btn active px-3.5 py-1.5 flex items-center gap-2">
                     <span id="stageEmoji">🏜️</span>
@@ -341,7 +343,7 @@
             </div>
         </div>
 
-        <!-- 2번째 줄: 진행 순서 및 문장·사운드 조작 버튼 + 정확 글자수/완료 문장수 배지 -->
+        <!-- 2번째 줄: 순서·문장·사운드·통계·문장 관리 버튼 -->
         <div class="w-full flex flex-wrap items-center justify-end gap-2 font-sans-ui text-xs">
             <button id="orderToggleBtn" type="button" class="zen-pill-btn px-3 py-1.5 flex items-center gap-1 cursor-pointer" title="순서대로 / 무작위 전환">
                 <span id="orderIcon">🔀</span>
@@ -363,17 +365,31 @@
                 <span id="soundLabel" class="hidden sm:inline">소리 켜짐</span>
             </button>
 
-            <!-- <소리 켜짐> 버튼 오른쪽: 정확하게 입력한 글자수 / 완료된 문장수 -->
+            <!-- 정확하게 입력한 글자수 / 완료된 문장수 -->
             <div id="typingStatsPill" class="zen-pill-btn px-3 py-1.5 flex items-center gap-1.5" title="누적 정확하게 입력한 글자 수 / 완료된 문장 수">
                 <span aria-hidden="true">✓</span>
                 <span id="correctCharsCount" class="font-medium" style="color: var(--text-main);">0</span>
                 <span class="opacity-50">/</span>
                 <span id="completedSentencesCount" class="font-medium" style="color: var(--accent-color);">0</span>
             </div>
+
+            <!-- 문장 관리 서랍 버튼 -->
+            <button id="openManagerBtn" type="button" class="zen-pill-btn px-3 py-1.5 flex items-center gap-1.5 cursor-pointer" title="문장 관리 서랍 열기">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                </svg>
+                <span>문장</span>
+                <span id="quoteCountBadge" class="opacity-75">(6)</span>
+            </button>
+
+            <!-- HTML 파일 다운로드 버튼 -->
+            <button id="downloadSelfBtn" type="button" class="zen-pill-btn px-3 py-1.5 flex items-center gap-1 cursor-pointer" title="이 앱을 index.html 파일로 다운로드">
+                <span>⬇ 저장</span>
+            </button>
         </div>
     </header>
 
-    <!-- 메인 명상 타이핑 영역 -->
+    <!-- 메인 명상 타이핑 무대 -->
     <main id="practiceStage" class="relative z-10 flex-1 flex flex-col items-center justify-end px-5 sm:px-8 pt-6 pb-3 max-w-4xl mx-auto w-full cursor-text">
         <div class="mb-3 flex flex-col items-center gap-1.5">
             <div class="breath-orb" aria-hidden="true"></div>
@@ -395,13 +411,39 @@
         </div>
     </main>
 
+    <!-- 문장 관리 서랍 모달 -->
+    <div id="managerModal" class="drawer-backdrop font-sans-ui" role="dialog" aria-modal="true" aria-labelledby="managerTitle">
+        <div class="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl border p-6 space-y-5" style="background-color: var(--bg-solid); border-color: var(--border-color); color: var(--text-main);">
+            <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-color);">
+                <h2 id="managerTitle" class="text-base font-medium">📖 명상 문장 관리</h2>
+                <button id="closeManagerBtn" type="button" class="zen-pill-btn px-3 py-1 text-xs cursor-pointer">닫기 ✕</button>
+            </div>
+
+            <form id="addQuoteForm" class="space-y-2.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <select id="managerCategorySelect" class="px-3 py-1.5 rounded-full text-xs border outline-none" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);"></select>
+                    <input id="managerSourceInput" type="text" placeholder="출처 (선택)" class="flex-1 min-w-[140px] px-3.5 py-1.5 rounded-full text-xs border outline-none" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);">
+                </div>
+                <textarea id="managerTextInput" rows="2" required placeholder="추가할 문장이나 여러 문단을 입력하세요 (Enter로 줄바꿈)" class="w-full px-3.5 py-2 rounded-2xl text-xs border outline-none" style="background-color: var(--bg-sub); border-color: var(--border-color); color: var(--text-main);"></textarea>
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <label class="zen-pill-btn px-3 py-1.5 text-xs cursor-pointer">
+                            <span>📂 .txt 불러오기</span>
+                            <input id="managerTxtInput" type="file" accept=".txt,text/plain" class="hidden">
+                        </label>
+                        <button id="resetQuotesBtn" type="button" class="zen-pill-btn px-3 py-1.5 text-xs cursor-pointer">기본 목록 복원</button>
+                    </div>
+                    <button type="submit" class="zen-pill-btn active px-4 py-1.5 text-xs cursor-pointer">+ 문장 추가</button>
+                </div>
+            </form>
+
+            <div id="managerQuoteList" class="space-y-2"></div>
+        </div>
+    </div>
+
     <div id="zenToast" class="zen-toast font-sans-ui"></div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+    <script>
         const DEFAULT_CATEGORIES = [
             { id: "SMILE", label: "SMILE", icon: "😊" },
             { id: "DRAMA", label: "DRAMA", icon: "📺" },
@@ -413,17 +455,17 @@
         const DEFAULT_QUOTES = [
             { category: "SMILE", text: "웃음은 두 사람 사이의 가장 가까운 거리입니다.", source: "빅토르 보르게" },
             { category: "SMILE", text: "평화는 미소로부터 시작됩니다.", source: "마더 테레사" },
-            { category: "DRAMA", text: "네가 뭘 하든 나는 네 편이야. 나는 네가 정말 행복했으면 좋겠어.", source: "한국 드라마 〈나의 아저씨〉" },
-            { category: "MOVIE", text: "희망은 좋은 것입니다. 어쩌면 가장 좋은 것일지도 모릅니다. 그리고 좋은 것은 절대 사라지지 않습니다.", source: "외국 영화 〈쇼생크 탈출〉" },
+            { category: "DRAMA", text: "네가 뭘 하든 나는 네 편이야.\n나는 네가 정말 행복했으면 좋겠어.", source: "한국 드라마 〈나의 아저씨〉" },
+            { category: "MOVIE", text: "희망은 좋은 것입니다. 어쩌면 가장 좋은 것일지도 모릅니다.\n그리고 좋은 것은 절대 사라지지 않습니다.", source: "외국 영화 〈쇼생크 탈출〉" },
             { category: "SENIOR", text: "천 리 길도 한 걸음부터 시작됩니다. 지금 내딛는 작은 걸음을 가볍게 여기지 마십시오.", source: "노자" },
-            { category: "ORDINARY", text: "오늘도 무사히 퇴근해서 따뜻한 밥 한 끼 먹을 수 있다면, 그걸로 충분히 성공한 하루야.", source: "퇴근길 버스 안 직장인의 메모" }
+            { category: "ORDINARY", text: "오늘도 무사히 퇴근해서 따뜻한 밥 한 끼 먹을 수 있다면,\n그걸로 충분히 성공한 하루야.", source: "퇴근길 버스 안 직장인의 메모" }
         ];
 
         /**
-         * 마음정원 타자 메인 컨트롤러
-         * - 타이핑 상태 판정 및 생명력(vitality) 성장/회귀 시뮬레이션
-         * - 120초 주기 낮·밤/여명/황혼 연속 보간 및 해·달 궤적 렌더링
-         * - Web Audio API 기반 바람·비·산새 소리 합성
+         * 마음정원 타자 메인 애플리케이션 클래스
+         * - 타이핑 상태 판정 및 생명력(vitality) 성장/회귀
+         * - 정원 생태계 Canvas 애니메이션
+         * - Web Audio API 자연 사운드 합성
          */
         class MindGardenTypingApp {
             constructor() {
@@ -445,21 +487,13 @@
                 this.isComposing = false;
                 this.isSentenceDone = false;
 
-                this.db = null;
-                this.auth = null;
-                this.user = null;
-                this.appId = typeof __app_id !== 'undefined' ? __app_id : 'mind-garden-type';
-
                 const now = performance.now();
                 this.vitality = 0.0;
                 this.correctKeystrokes = 0;
                 this.sentenceCountedChars = 0;
                 this.lastKeystrokeTime = now - 10000;
-                this.calmScore = 1.0;
-                this.errorFlash = 0.0;
-                this.mistPulse = 0.0;
 
-                // 하루 순환 주기: 120초(2분)
+                // 낮·밤·여명·황혼 순환 상태
                 this.dayPhase = 0.24;
                 this.dayCycleDuration = 120.0;
                 this.isNightTheme = false;
@@ -467,29 +501,26 @@
                 this.moonPhaseType = this.moonTypes[Math.floor(Math.random() * this.moonTypes.length)];
                 this.wasNightCycle = false;
 
-                // 날씨 및 특별 기상 이벤트 상태
+                // 기상 및 돌풍 상태
                 this.drizzleActive = false;
                 this.drizzleTimer = 6.0;
                 this.squallActive = false;
                 this.squallTimer = 150.0;
                 this.windGustTimer = 0.0;
+                this.windGustStrength = 0.0;
                 this.rainbowAlpha = 0.0;
                 this.rainbowTimer = 0.0;
                 this.rainbowCooldown = 0.0;
 
-                // 생태 엔티티 컬렉션
+                // 생태 엔티티 배열
                 this.sprouts = [];
                 this.grassBlades = [];
                 this.gardenRocks = [];
-                this.worms = [];
                 this.rabbits = [];
-                this.crickets = [];
                 this.butterflies = [];
-                this.bees = [];
                 this.rainDrops = [];
                 this.ripples = [];
                 this.windRibbons = [];
-                this.pollenParticles = [];
                 this.stars = [];
                 this.clouds = [];
                 this.sailboats = [];
@@ -499,12 +530,12 @@
                 this.pebbles = [];
                 this.bloomElapsed = 0;
 
-                // 오디오 상태
+                // Web Audio 상태
                 this.soundEnabled = true;
                 this.audioCtx = null;
                 this.windGain = null;
-                this.rainGain = null;
                 this.lastBirdChirpTime = 0;
+                this.lastRainDropSoundTime = 0;
 
                 this.breathMessages = [
                     "숨을 고르며 천천히 새싹을 틔워보세요...",
@@ -517,6 +548,7 @@
                 this.initCanvas();
                 this.initWorldEntities();
                 this.renderCategoryBar();
+                this.renderManagerDrawer();
                 this.bindEvents();
                 this.loadSentence(this.currentIndex, false);
                 this.updateStageBadge();
@@ -525,14 +557,8 @@
 
                 this.lastFrameTime = now;
                 requestAnimationFrame((ts) => this.animate(ts));
-
-                this.fetchRepoSentencesJson();
-                this.initCloudSync();
             }
 
-            /**
-             * 필요한 DOM 노드를 캐싱합니다.
-             */
             cacheDOM() {
                 this.canvas = document.getElementById('ecosystemCanvas');
                 this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
@@ -548,9 +574,9 @@
                 this.stageEmoji = document.getElementById('stageEmoji');
                 this.stageLabelText = document.getElementById('stageLabelText');
                 this.vitalityPercent = document.getElementById('vitalityPercent');
-                this.typingStatsPill = document.getElementById('typingStatsPill');
                 this.correctCharsCountEl = document.getElementById('correctCharsCount');
                 this.completedSentencesCountEl = document.getElementById('completedSentencesCount');
+                this.quoteCountBadge = document.getElementById('quoteCountBadge');
                 this.drizzleBadge = document.getElementById('drizzleBadge');
                 this.squallBadge = document.getElementById('squallBadge');
                 this.categoryFilterBar = document.getElementById('categoryFilterBar');
@@ -564,21 +590,18 @@
                 this.soundToggleBtn = document.getElementById('soundToggleBtn');
                 this.soundIcon = document.getElementById('soundIcon');
                 this.soundLabel = document.getElementById('soundLabel');
-            }
+                this.downloadSelfBtn = document.getElementById('downloadSelfBtn');
 
-            /**
-             * 코드펜/마크다운 코드블록이 섞인 JSON 텍스트를 안전하게 파싱합니다.
-             */
-            parseSafeJsonText(rawText) {
-                if (!rawText) return null;
-                let cleaned = String(rawText).trim();
-                cleaned = cleaned.replace(/^```[a-zA-Z]*\s*/i, '').replace(/```\s*$/i, '').trim();
-                const firstBrace = cleaned.indexOf('{');
-                const lastBrace = cleaned.lastIndexOf('}');
-                if (firstBrace !== -1 && lastBrace !== -1 && lastBrace >= firstBrace) {
-                    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
-                }
-                return JSON.parse(cleaned);
+                this.openManagerBtn = document.getElementById('openManagerBtn');
+                this.closeManagerBtn = document.getElementById('closeManagerBtn');
+                this.managerModal = document.getElementById('managerModal');
+                this.addQuoteForm = document.getElementById('addQuoteForm');
+                this.managerCategorySelect = document.getElementById('managerCategorySelect');
+                this.managerSourceInput = document.getElementById('managerSourceInput');
+                this.managerTextInput = document.getElementById('managerTextInput');
+                this.managerTxtInput = document.getElementById('managerTxtInput');
+                this.resetQuotesBtn = document.getElementById('resetQuotesBtn');
+                this.managerQuoteList = document.getElementById('managerQuoteList');
             }
 
             loadCategories() {
@@ -587,16 +610,10 @@
                     if (raw) {
                         const parsed = JSON.parse(raw);
                         if (Array.isArray(parsed) && parsed.length > 0) {
-                            return parsed.map(c => ({
-                                id: String(c.id || c.label || 'SMILE').trim(),
-                                label: String(c.label || c.id || 'SMILE').trim(),
-                                icon: String(c.icon || '🌿').trim()
-                            }));
+                            return parsed;
                         }
                     }
-                } catch (e) {
-                    // 스토리지 접근 불가 시 기본 카테고리 사용
-                }
+                } catch (e) {}
                 return DEFAULT_CATEGORIES.map(c => ({ ...c }));
             }
 
@@ -606,117 +623,33 @@
                     if (raw) {
                         const parsed = JSON.parse(raw);
                         if (Array.isArray(parsed) && parsed.length > 0) {
-                            return parsed.map(q => ({
-                                category: String(q.category || 'SMILE').trim(),
-                                text: String(q.text || '').trim(),
-                                source: String(q.source || '').trim()
-                            })).filter(q => q.text.length > 0);
+                            return parsed.filter(q => q && typeof q.text === 'string' && q.text.trim().length > 0);
                         }
                     }
-                } catch (e) {
-                    // 스토리지 접근 불가 시 기본 문장 사용
-                }
+                } catch (e) {}
                 return DEFAULT_QUOTES.map(q => ({ ...q }));
+            }
+
+            saveQuotes() {
+                try {
+                    localStorage.setItem(this.STORAGE_QUOTES_KEY, JSON.stringify(this.quotes));
+                } catch (e) {}
+                if (this.quoteCountBadge) {
+                    this.quoteCountBadge.textContent = `(${this.quotes.length})`;
+                }
             }
 
             loadCompletedCount() {
                 try {
                     localStorage.setItem(this.STORAGE_COUNT_KEY, '0');
-                } catch (e) {
-                    // 스토리지 접근 제한 무시
-                }
+                } catch (e) {}
                 return 0;
             }
 
             saveCompletedCount() {
                 try {
                     localStorage.setItem(this.STORAGE_COUNT_KEY, String(this.completedCount));
-                } catch (e) {
-                    // 스토리지 용량 초과 또는 제한 무시
-                }
-            }
-
-            async fetchRepoSentencesJson() {
-                try {
-                    const res = await fetch(`./sentences.json?t=${Date.now()}`, { cache: 'no-store' });
-                    if (!res.ok) return;
-                    const raw = await res.text();
-                    const data = this.parseSafeJsonText(raw);
-                    if (!data) return;
-
-                    let updated = false;
-                    if (Array.isArray(data.categories) && data.categories.length > 0) {
-                        this.categories = data.categories.map(c => ({
-                            id: String(c.id || c.label || 'SMILE').trim(),
-                            label: String(c.label || c.id || 'SMILE').trim(),
-                            icon: String(c.icon || '🌿').trim()
-                        }));
-                        try {
-                            localStorage.setItem(this.STORAGE_CATEGORIES_KEY, JSON.stringify(this.categories));
-                        } catch (e) {}
-                        updated = true;
-                    }
-                    if (Array.isArray(data.quotes) && data.quotes.length > 0) {
-                        this.quotes = data.quotes.map(q => ({
-                            category: String(q.category || (this.categories[0] ? this.categories[0].id : 'SMILE')).trim(),
-                            text: String(q.text || '').trim(),
-                            source: String(q.source || '').trim()
-                        })).filter(q => q.text.length > 0);
-                        try {
-                            localStorage.setItem(this.STORAGE_QUOTES_KEY, JSON.stringify(this.quotes));
-                        } catch (e) {}
-                        updated = true;
-                    }
-                    if (updated) {
-                        this.renderCategoryBar();
-                        const indices = this.getFilteredIndices();
-                        this.currentIndex = indices.length > 0
-                            ? (this.isRandomOrder ? indices[Math.floor(Math.random() * indices.length)] : indices[0])
-                            : 0;
-                        this.loadSentence(this.currentIndex, false);
-                    }
-                } catch (e) {
-                    // 외부 sentences.json이 없는 단독 배포 환경에서도 정상 동작
-                }
-            }
-
-            async initCloudSync() {
-                try {
-                    if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = initializeApp(firebaseConfig);
-                    this.auth = getAuth(app);
-                    this.db = getFirestore(app);
-
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        const cred = await signInWithCustomToken(this.auth, __initial_auth_token);
-                        this.user = cred.user;
-                    } else {
-                        const cred = await signInAnonymously(this.auth);
-                        this.user = cred.user;
-                    }
-                    if (!this.user) return;
-
-                    const libCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'garden_library');
-                    onSnapshot(libCol, (snapshot) => {
-                        let changed = false;
-                        snapshot.forEach((docSnap) => {
-                            const data = docSnap.data();
-                            if (docSnap.id === 'categories' && Array.isArray(data.items) && data.items.length > 0) {
-                                this.categories = data.items;
-                                changed = true;
-                            } else if (docSnap.id === 'quotes' && Array.isArray(data.items) && data.items.length > 0) {
-                                this.quotes = data.items;
-                                changed = true;
-                            }
-                        });
-                        if (changed) {
-                            this.renderCategoryBar();
-                        }
-                    }, () => {});
-                } catch (e) {
-                    // 클라우드 동기화 미설정 환경 무시
-                }
+                } catch (e) {}
             }
 
             getFilteredIndices() {
@@ -765,11 +698,91 @@
                 });
             }
 
+            renderManagerDrawer() {
+                if (this.quoteCountBadge) {
+                    this.quoteCountBadge.textContent = `(${this.quotes.length})`;
+                }
+                if (this.managerCategorySelect) {
+                    this.managerCategorySelect.innerHTML = this.categories
+                        .map(c => `<option value="${this.escapeHTML(c.id)}">${this.escapeHTML(c.icon)} ${this.escapeHTML(c.label)}</option>`)
+                        .join('');
+                }
+                if (!this.managerQuoteList) return;
+                this.managerQuoteList.innerHTML = '';
+
+                this.quotes.forEach((q, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'p-3 rounded-2xl border flex items-start justify-between gap-3 text-xs';
+                    row.style.borderColor = 'var(--border-color)';
+                    row.style.backgroundColor = 'var(--bg-sub)';
+                    row.innerHTML = `
+                        <button type="button" class="text-left flex-1 cursor-pointer space-y-1">
+                            <div class="font-medium" style="color: var(--accent-color);">[${this.escapeHTML(q.category)}] ${q.source ? '— ' + this.escapeHTML(q.source) : ''}</div>
+                            <div class="whitespace-pre-line leading-relaxed">${this.escapeHTML(q.text)}</div>
+                        </button>
+                        <button type="button" class="delete-quote-btn zen-pill-btn px-2.5 py-1 cursor-pointer shrink-0" title="삭제">🗑</button>
+                    `;
+                    row.querySelector('button:first-child').addEventListener('click', () => {
+                        this.loadSentence(idx, true);
+                        this.closeManager();
+                        this.focusInput();
+                    });
+                    row.querySelector('.delete-quote-btn').addEventListener('click', () => {
+                        if (this.quotes.length <= 1) {
+                            this.showToast('최소 1개의 문장은 남겨두어야 합니다.');
+                            return;
+                        }
+                        this.quotes.splice(idx, 1);
+                        this.saveQuotes();
+                        this.renderManagerDrawer();
+                        this.showToast('문장을 삭제했습니다.');
+                    });
+                    this.managerQuoteList.appendChild(row);
+                });
+            }
+
+            openManager() {
+                if (!this.managerModal) return;
+                this.renderManagerDrawer();
+                this.managerModal.classList.add('open');
+            }
+
+            closeManager() {
+                if (!this.managerModal) return;
+                this.managerModal.classList.remove('open');
+                this.focusInput();
+            }
+
+            downloadSelfHtml() {
+                try {
+                    const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'index.html';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    this.showToast('index.html 파일을 다운로드했습니다.');
+                } catch (e) {
+                    this.showToast('파일 저장 중 오류가 발생했습니다.');
+                }
+            }
+
             bindEvents() {
                 if (this.practiceStage) {
-                    this.practiceStage.addEventListener('click', () => this.focusInput());
+                    this.practiceStage.addEventListener('click', () => {
+                        if (!this.managerModal || !this.managerModal.classList.contains('open')) {
+                            this.focusInput();
+                        }
+                    });
                 }
+
                 window.addEventListener('keydown', (e) => {
+                    if (this.managerModal && this.managerModal.classList.contains('open')) {
+                        if (e.key === 'Escape') this.closeManager();
+                        return;
+                    }
                     if (e.target === this.hiddenInput) return;
                     if (!e.ctrlKey && !e.metaKey && !e.altKey) {
                         this.focusInput();
@@ -780,12 +793,10 @@
                     this.hiddenInput.addEventListener('compositionstart', () => {
                         this.isComposing = true;
                     });
-
                     this.hiddenInput.addEventListener('compositionend', () => {
                         this.isComposing = false;
                         this.handleTypingInput();
                     });
-
                     this.hiddenInput.addEventListener('input', () => {
                         this.handleTypingInput();
                     });
@@ -841,6 +852,94 @@
                     });
                 }
 
+                if (this.downloadSelfBtn) {
+                    this.downloadSelfBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.downloadSelfHtml();
+                    });
+                }
+
+                if (this.openManagerBtn) {
+                    this.openManagerBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.openManager();
+                    });
+                }
+
+                if (this.closeManagerBtn) {
+                    this.closeManagerBtn.addEventListener('click', () => this.closeManager());
+                }
+
+                if (this.managerModal) {
+                    this.managerModal.addEventListener('click', (e) => {
+                        if (e.target === this.managerModal) this.closeManager();
+                    });
+                }
+
+                if (this.addQuoteForm) {
+                    this.addQuoteForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const text = this.managerTextInput ? this.managerTextInput.value.trim() : '';
+                        if (!text) return;
+                        const category = this.managerCategorySelect ? this.managerCategorySelect.value : 'SMILE';
+                        const source = this.managerSourceInput ? this.managerSourceInput.value.trim() : '';
+                        this.quotes.unshift({ category, text, source });
+                        this.saveQuotes();
+                        this.renderManagerDrawer();
+                        if (this.managerTextInput) this.managerTextInput.value = '';
+                        if (this.managerSourceInput) this.managerSourceInput.value = '';
+                        this.showToast('새 문장이 추가되었습니다.');
+                    });
+                }
+
+                if (this.resetQuotesBtn) {
+                    this.resetQuotesBtn.addEventListener('click', () => {
+                        this.quotes = DEFAULT_QUOTES.map(q => ({ ...q }));
+                        this.saveQuotes();
+                        this.renderManagerDrawer();
+                        this.showToast('기본 문장 목록으로 복원했습니다.');
+                    });
+                }
+
+                if (this.managerTxtInput) {
+                    this.managerTxtInput.addEventListener('change', (e) => {
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            const raw = String(ev.target.result || '');
+                            const blocks = raw.includes('\n---\n') ? raw.split(/\n-{3,}\n/) : raw.split(/\n\s*\n/);
+                            const added = [];
+                            blocks.forEach(blk => {
+                                const trimmed = blk.trim();
+                                if (!trimmed) return;
+                                const pipeIdx = trimmed.lastIndexOf('|');
+                                if (pipeIdx !== -1 && pipeIdx > trimmed.length - 60) {
+                                    added.push({
+                                        category: this.managerCategorySelect ? this.managerCategorySelect.value : 'ORDINARY',
+                                        text: trimmed.slice(0, pipeIdx).trim(),
+                                        source: trimmed.slice(pipeIdx + 1).trim()
+                                    });
+                                } else {
+                                    added.push({
+                                        category: this.managerCategorySelect ? this.managerCategorySelect.value : 'ORDINARY',
+                                        text: trimmed,
+                                        source: ''
+                                    });
+                                }
+                            });
+                            if (added.length > 0) {
+                                this.quotes = [...added, ...this.quotes];
+                                this.saveQuotes();
+                                this.renderManagerDrawer();
+                                this.showToast(`${added.length}개의 글을 불러왔습니다.`);
+                            }
+                        };
+                        reader.readAsText(file, 'UTF-8');
+                        e.target.value = '';
+                    });
+                }
+
                 window.addEventListener('resize', () => this.resizeCanvas());
             }
 
@@ -879,7 +978,6 @@
                     if (this.hiddenInput) this.hiddenInput.value = '';
                     this.isComposing = false;
                     this.isSentenceDone = false;
-                    // 새 문장으로 넘어가도 이전 문장까지의 누적 정확 글자 수는 유지하고 현재 문장 기준 카운터만 초기화
                     this.sentenceCountedChars = 0;
                     if (this.sourceDisplay) {
                         this.sourceDisplay.textContent = quote.source ? `— ${quote.source}` : '';
@@ -900,9 +998,6 @@
                 }
             }
 
-            /**
-             * 글자 입력 및 문장 완성을 판정하여 생명력과 정원 상태를 갱신합니다.
-             */
             handleTypingInput() {
                 this.initAudio();
                 const quote = this.quotes[this.currentIndex];
@@ -946,25 +1041,22 @@
                         const paceBonus = delta > 140 ? 0.004 : 0.00275;
                         const stageScale = this.vitality >= 0.38 ? 0.5 : 1.0;
                         this.vitality = Math.min(1.0, this.vitality + paceBonus * stageScale);
+
                         const currentSentenceAccurate = this.countAccurateCharacters(typed, target, this.isComposing);
                         if (currentSentenceAccurate > this.sentenceCountedChars) {
                             this.correctKeystrokes += (currentSentenceAccurate - this.sentenceCountedChars);
                             this.sentenceCountedChars = currentSentenceAccurate;
                         } else if (currentSentenceAccurate < this.sentenceCountedChars) {
-                            // 지우거나 수정으로 현재 문장의 확정 일치 글자 수가 줄어든 만큼만 반영
                             this.correctKeystrokes = Math.max(0, this.correctKeystrokes - (this.sentenceCountedChars - currentSentenceAccurate));
                             this.sentenceCountedChars = currentSentenceAccurate;
                         }
                         this.updateTypingStatsBadge();
                         this.spawnOrGrowSprout();
-                    } else if (hasError) {
-                        this.errorFlash = 1.0;
                     }
                 }
 
                 this.renderSentenceChars(typed);
 
-                // 공백과 기호를 제외한 핵심 글자 일치 여부 확인
                 const normalizeCoreText = (str) => String(str || '').replace(/[^\p{L}\p{N}]/gu, '');
                 const isCoreMatched = typed.length >= target.length &&
                     normalizeCoreText(typed) === normalizeCoreText(target);
@@ -983,7 +1075,8 @@
                     const completeScale = this.vitality >= 0.38 ? 0.5 : 1.0;
                     this.vitality = Math.min(1.0, this.vitality + 0.05 * completeScale);
                     if (this.vitality >= 0.38) {
-                        this.windGustTimer = 3.0;
+                        this.windGustTimer = 5.0;
+                        this.windGustStrength = 1.0;
                     }
                     this.spawnOrGrowSprout();
                     this.playBirdChirp(false);
@@ -994,11 +1087,6 @@
                 }
             }
 
-            /**
-             * 한글(완성형 음절·자모), 영문, 숫자, 기호를 기준으로
-             * 원문과 정확히 일치하는 글자 수를 계산합니다.
-             * 한글 조합 중인 마지막 글자는 확정 후 집계합니다.
-             */
             countAccurateCharacters(typed, target, isComposing = false) {
                 if (!typed || !target) return 0;
                 const evalLength = isComposing ? Math.max(0, typed.length - 1) : typed.length;
@@ -1007,8 +1095,6 @@
                 for (let i = 0; i < evalLength && i < target.length; i++) {
                     const ch = typed[i];
                     const expected = target[i];
-
-                    // 한글(완성형 가-힣, 자모 ㄱ-ㅎㅏ-ㅣ), 영문(A-Za-z), 숫자(0-9), 기호/공백 구분 판별
                     const isHangul = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(ch);
                     const isEnglish = /[A-Za-z]/.test(ch);
                     const isDigitOrSymbol = /[0-9\p{P}\p{S}\s]/u.test(ch);
@@ -1017,7 +1103,6 @@
                         accurateCount++;
                     }
                 }
-
                 return accurateCount;
             }
 
@@ -1118,6 +1203,15 @@
                 }, 2200);
             }
 
+            escapeHTML(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
             startBreathCycle() {
                 let idx = 0;
                 setInterval(() => {
@@ -1166,9 +1260,7 @@
                     if (this.audioCtx.state === 'suspended') {
                         this.audioCtx.resume();
                     }
-                } catch (e) {
-                    // 오디오 컨텍스트 제한 환경 무시
-                }
+                } catch (e) {}
             }
 
             playBirdChirp(manual = false) {
@@ -1199,9 +1291,7 @@
                         osc.start(start);
                         osc.stop(start + 0.12);
                     });
-                } catch (e) {
-                    // 합성 오디오 오류 무시
-                }
+                } catch (e) {}
             }
 
             initCanvas() {
@@ -1454,9 +1544,15 @@
 
             updateSimulation(dt, now) {
                 this.dayPhase = (this.dayPhase + dt / this.dayCycleDuration) % 1.0;
+
                 if (this.windGustTimer > 0) {
                     this.windGustTimer = Math.max(0, this.windGustTimer - dt);
+                    this.windGustStrength = Math.min(1.0, this.windGustStrength + dt * 2.5);
+                } else if (this.windGustStrength > 0) {
+                    // 돌풍 종료 시 부드럽게 감쇠
+                    this.windGustStrength = Math.max(0, this.windGustStrength - dt * 0.65);
                 }
+
                 const shouldBeNight = this.dayPhase >= 0.75 || this.dayPhase < 0.14;
                 const isNightCycle = this.dayPhase >= 0.68 || this.dayPhase < 0.16;
                 if (isNightCycle && !this.wasNightCycle) {
@@ -1601,6 +1697,9 @@
                     if (d.y >= gy + 10) {
                         if (Math.random() < 0.35) {
                             this.ripples.push({ x: d.x, y: gy + 10 + Math.random() * 24, r: 1, alpha: 0.85 });
+                            if (this.drizzleActive) {
+                                this.playRainDropSound();
+                            }
                         }
                         this.rainDrops.splice(i, 1);
                     }
@@ -1623,36 +1722,33 @@
                         if (rb.x < this.width * 0.15) rb.dir = 1;
                     }
                 });
+            }
 
-                if (this.vitality >= 0.82) {
-                    this.butterflies.forEach(bf => {
-                        bf.phase += dt * 3.5;
-                        bf.x += (bf.vx + Math.sin(bf.phase) * 18) * dt;
-                        bf.y += (bf.vy + Math.cos(bf.phase * 1.3) * 12) * dt;
-                        if (bf.x < this.width * 0.1) bf.vx = Math.abs(bf.vx);
-                        if (bf.x > this.width * 0.9) bf.vx = -Math.abs(bf.vx);
-                        if (bf.y < this.height * 0.36) bf.vy = Math.abs(bf.vy);
-                        if (bf.y > gy - 12) bf.vy = -Math.abs(bf.vy);
-                    });
-                }
+            playRainDropSound() {
+                if (!this.soundEnabled || !this.audioCtx) return;
+                const now = performance.now();
+                if (now - this.lastRainDropSoundTime < 140) return;
+                this.lastRainDropSoundTime = now;
 
-                if (this.windGain && this.audioCtx) {
-                    const windMultiplier = this.windGustTimer > 0 ? 2.0 : 1.0;
-                    let baseWind = 0.0;
-                    if (this.soundEnabled && (this.vitality >= 0.38 || isRaining)) {
-                        if (this.squallActive) {
-                            baseWind = 0.045;
-                        } else if (this.drizzleActive) {
-                            baseWind = 0.025;
-                        } else {
-                            baseWind = 0.015;
-                        }
-                    }
-                    const targetWind = Math.min(0.09, baseWind * windMultiplier);
-                    this.windGain.gain.setTargetAtTime(targetWind, this.audioCtx.currentTime, 0.4);
-                }
+                try {
+                    const t = this.audioCtx.currentTime;
+                    const osc = this.audioCtx.createOscillator();
+                    const gain = this.audioCtx.createGain();
+                    const baseFreq = 1150 + Math.random() * 650;
 
-                this.updateStageBadge();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(baseFreq, t);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, t + 0.035);
+
+                    gain.gain.setValueAtTime(0.0001, t);
+                    gain.gain.exponentialRampToValueAtTime(0.014, t + 0.008);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+
+                    osc.connect(gain);
+                    gain.connect(this.audioCtx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.05);
+                } catch (e) {}
             }
 
             updateTypingStatsBadge() {
@@ -1781,32 +1877,19 @@
                         ctx.rect(0, 0, w, seaHorizonY + 1);
                         ctx.clip();
 
-                        const moonHalo = ctx.createRadialGradient(moonX, moonY, moonR * 0.6, moonX, moonY, moonR * 2.6);
-                        moonHalo.addColorStop(0, `rgba(255, 248, 220, ${(0.24 * moonFade).toFixed(3)})`);
-                        moonHalo.addColorStop(1, 'rgba(255, 248, 220, 0)');
-                        ctx.fillStyle = moonHalo;
-                        ctx.beginPath();
-                        ctx.arc(moonX, moonY, moonR * 2.6, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        ctx.save();
-                        ctx.translate(moonX, moonY);
-                        ctx.rotate(-0.28);
                         ctx.fillStyle = `rgba(255, 246, 210, ${(0.92 * moonFade).toFixed(3)})`;
                         ctx.beginPath();
                         if (this.moonPhaseType === 'full') {
-                            ctx.arc(0, 0, moonR, 0, Math.PI * 2);
+                            ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
                         } else if (this.moonPhaseType === 'half') {
-                            ctx.arc(0, 0, moonR, -Math.PI / 2, Math.PI / 2, false);
+                            ctx.arc(moonX, moonY, moonR, -Math.PI / 2, Math.PI / 2, false);
                             ctx.closePath();
                         } else {
-                            ctx.arc(0, 0, moonR, -Math.PI / 2, Math.PI / 2, false);
-                            ctx.quadraticCurveTo(moonR * 0.38, 0, 0, -moonR);
+                            ctx.arc(moonX, moonY, moonR, -Math.PI / 2, Math.PI / 2, false);
+                            ctx.quadraticCurveTo(moonX + moonR * 0.38, moonY, moonX, moonY - moonR);
                             ctx.closePath();
                         }
                         ctx.fill();
-                        ctx.restore();
-
                         ctx.restore();
                     }
                 }
@@ -1837,14 +1920,13 @@
                     ctx.beginPath();
                     ctx.arc(sunX, sunY, outerGlowR, 0, Math.PI * 2);
                     ctx.fill();
-
                     ctx.restore();
                 }
 
                 if (this.rainbowAlpha > 0.01) {
                     const rbCenterX = w * 0.56;
                     const rbCenterY = seaHorizonY + 12;
-                    const outerR = Math.min(w * 0.42, seaHorizonY * 0.92);
+                    const outerR = Math.min(w * 0.42, seaHorizonY * 0.92) * 0.7;
                     const innerR = outerR * 0.76;
 
                     ctx.save();
@@ -1855,12 +1937,9 @@
                     const rbGrad = ctx.createRadialGradient(rbCenterX, rbCenterY, innerR, rbCenterX, rbCenterY, outerR);
                     const a = this.rainbowAlpha * (this.isNightTheme ? 0.16 : 0.28);
                     rbGrad.addColorStop(0.00, 'rgba(138, 92, 246, 0)');
-                    rbGrad.addColorStop(0.12, `rgba(138, 92, 246, ${a * 0.75})`);
-                    rbGrad.addColorStop(0.28, `rgba(59, 130, 246, ${a * 0.85})`);
+                    rbGrad.addColorStop(0.18, `rgba(59, 130, 246, ${a * 0.85})`);
                     rbGrad.addColorStop(0.45, `rgba(34, 197, 94, ${a * 0.9})`);
-                    rbGrad.addColorStop(0.62, `rgba(250, 204, 21, ${a * 0.95})`);
-                    rbGrad.addColorStop(0.78, `rgba(249, 115, 22, ${a * 0.9})`);
-                    rbGrad.addColorStop(0.92, `rgba(239, 68, 68, ${a * 0.8})`);
+                    rbGrad.addColorStop(0.72, `rgba(250, 204, 21, ${a * 0.95})`);
                     rbGrad.addColorStop(1.00, 'rgba(239, 68, 68, 0)');
 
                     ctx.fillStyle = rbGrad;
@@ -1874,15 +1953,6 @@
 
                 let cloudShadowRgb = lerpRgb([205, 222, 238], [34, 46, 66], nightFactor);
                 let cloudBodyRgb = lerpRgb([255, 255, 255], [54, 70, 96], nightFactor);
-                if (dawnFactor > 0.001) {
-                    cloudShadowRgb = lerpRgb(cloudShadowRgb, [218, 178, 172], dawnFactor);
-                    cloudBodyRgb = lerpRgb(cloudBodyRgb, [255, 234, 222], dawnFactor);
-                }
-                if (duskFactor > 0.001) {
-                    cloudShadowRgb = lerpRgb(cloudShadowRgb, [212, 158, 148], duskFactor);
-                    cloudBodyRgb = lerpRgb(cloudBodyRgb, [255, 224, 206], duskFactor);
-                }
-
                 this.clouds.forEach(cl => {
                     cl.x += cl.speed * 0.016;
                     if (cl.x > w + 140) cl.x = -140;
@@ -1907,16 +1977,9 @@
                     ctx.restore();
                 });
 
-                let seaTop = lerpRgb([34, 127, 179], [11, 29, 48], nightFactor);
-                let seaMid = lerpRgb([70, 172, 208], [17, 43, 68], nightFactor);
-                let seaBot = lerpRgb([132, 207, 224], [24, 60, 92], nightFactor);
-                const warmTwilight = Math.max(dawnFactor, duskFactor);
-                if (warmTwilight > 0.001) {
-                    seaTop = lerpRgb(seaTop, [71, 118, 158], warmTwilight);
-                    seaMid = lerpRgb(seaMid, [99, 148, 184], warmTwilight);
-                    seaBot = lerpRgb(seaBot, [139, 186, 210], warmTwilight);
-                }
-
+                const seaTop = lerpRgb([34, 127, 179], [11, 29, 48], nightFactor);
+                const seaMid = lerpRgb([70, 172, 208], [17, 43, 68], nightFactor);
+                const seaBot = lerpRgb([132, 207, 224], [24, 60, 92], nightFactor);
                 const seaGrad = ctx.createLinearGradient(0, seaHorizonY, 0, seaBottomY);
                 seaGrad.addColorStop(0, toRgbStr(seaTop));
                 seaGrad.addColorStop(0.55, toRgbStr(seaMid));
@@ -1924,47 +1987,15 @@
                 ctx.fillStyle = seaGrad;
                 ctx.fillRect(0, seaHorizonY, w, seaBottomY - seaHorizonY);
 
-                ctx.strokeStyle = `rgba(255, 255, 255, ${lerp(0.68, 0.24, nightFactor).toFixed(3)})`;
-                ctx.lineWidth = 1.2;
-                ctx.beginPath();
-                ctx.moveTo(0, seaHorizonY);
-                ctx.lineTo(w, seaHorizonY);
-                ctx.stroke();
-
-                for (let row = 0; row < 10; row++) {
-                    const ry = seaHorizonY + 8 + row * 9;
-                    const waveShift = Math.sin(t * 1.4 + row * 1.1) * 14;
-                    const baseWaveA = lerp(0.24 + (row % 2) * 0.14, 0.13 + (row % 2) * 0.07, nightFactor);
-                    ctx.strokeStyle = `rgba(240, 248, 255, ${baseWaveA.toFixed(3)})`;
-                    ctx.lineWidth = 1.3;
-                    for (let sx = 18 + (row % 2) * 28; sx < w - 24; sx += 64) {
-                        const segLen = 15 + Math.sin(t * 2 + sx * 0.05) * 6;
-                        ctx.beginPath();
-                        ctx.moveTo(sx + waveShift, ry);
-                        ctx.lineTo(sx + waveShift + segLen, ry);
-                        ctx.stroke();
-                    }
-                }
-
                 this.sailboats.forEach(sb => {
                     sb.x += sb.dir * sb.speed * 0.016;
                     if (sb.x > w + 30) sb.x = -30;
                     if (sb.x < -30) sb.x = w + 30;
-
                     const by = seaHorizonY + (seaBottomY - seaHorizonY) * sb.depthRatio + Math.sin(t * 1.6 + sb.bobPhase) * 1.1;
                     const s = sb.scale;
-
                     ctx.save();
                     ctx.translate(sb.x, by);
                     ctx.scale(sb.dir * s, s);
-
-                    ctx.strokeStyle = this.isNightTheme ? 'rgba(180, 215, 245, 0.22)' : 'rgba(255, 255, 255, 0.52)';
-                    ctx.lineWidth = 1;
-                    ctx.beginPath();
-                    ctx.moveTo(-14, 1.5);
-                    ctx.lineTo(14, 1.5);
-                    ctx.stroke();
-
                     ctx.fillStyle = this.isNightTheme ? '#364556' : '#5D4037';
                     ctx.beginPath();
                     ctx.moveTo(-11, -1.5);
@@ -1973,14 +2004,6 @@
                     ctx.lineTo(-8, 2);
                     ctx.closePath();
                     ctx.fill();
-
-                    ctx.strokeStyle = this.isNightTheme ? '#90A4AE' : '#6D4C41';
-                    ctx.lineWidth = 1.1;
-                    ctx.beginPath();
-                    ctx.moveTo(0, -1.5);
-                    ctx.lineTo(0, -19);
-                    ctx.stroke();
-
                     ctx.fillStyle = this.isNightTheme ? 'rgba(210, 224, 238, 0.78)' : 'rgba(255, 253, 246, 0.94)';
                     ctx.beginPath();
                     ctx.moveTo(0.8, -18);
@@ -1988,103 +2011,41 @@
                     ctx.lineTo(0.8, -2.5);
                     ctx.closePath();
                     ctx.fill();
-
-                    ctx.fillStyle = this.isNightTheme ? 'rgba(185, 202, 220, 0.72)' : 'rgba(245, 240, 228, 0.90)';
-                    ctx.beginPath();
-                    ctx.moveTo(-0.8, -16);
-                    ctx.quadraticCurveTo(-6.5, -9, -8.5, -2.5);
-                    ctx.lineTo(-0.8, -2.5);
-                    ctx.closePath();
-                    ctx.fill();
-
                     ctx.restore();
                 });
 
                 if (this.birdFlock) {
                     const fl = this.birdFlock;
                     const baseY = fl.y + Math.sin(fl.glidePhase) * 6;
-                    ctx.strokeStyle = this.isNightTheme
-                        ? 'rgba(215, 228, 242, 0.72)'
-                        : 'rgba(42, 54, 68, 0.76)';
+                    ctx.strokeStyle = this.isNightTheme ? 'rgba(215, 228, 242, 0.72)' : 'rgba(42, 54, 68, 0.76)';
                     ctx.lineWidth = 1.6;
-                    ctx.lineCap = 'round';
-
                     fl.birds.forEach(bd => {
                         const bx = fl.x + bd.dx;
                         const by = baseY + bd.dy + Math.sin(bd.flapPhase * 0.5) * 2.2;
                         const wingSpan = 9.5 * bd.scale;
                         const wingLift = Math.sin(bd.flapPhase) * 5.2 * bd.scale;
-
                         ctx.beginPath();
                         ctx.moveTo(bx - wingSpan, by - wingLift);
-                        ctx.quadraticCurveTo(bx - wingSpan * 0.45, by - wingLift * 0.85 - 2.2 * bd.scale, bx, by);
-                        ctx.quadraticCurveTo(bx + wingSpan * 0.45, by - wingLift * 0.85 - 2.2 * bd.scale, bx + wingSpan, by - wingLift);
+                        ctx.quadraticCurveTo(bx, by + 1, bx + wingSpan, by - wingLift);
                         ctx.stroke();
                     });
                 }
 
-                const tideOffset = Math.sin(t * 1.35) * 3.8;
-                ctx.fillStyle = toRgbStr(lerpRgb([234, 224, 192], [43, 41, 36], nightFactor));
-                ctx.beginPath();
-                ctx.moveTo(0, seaHorizonY + 62);
-                ctx.bezierCurveTo(
-                    w * 0.28, seaHorizonY + 74,
-                    w * 0.68, seaHorizonY + 52,
-                    w, seaHorizonY + 66
-                );
-                ctx.lineTo(w, seaBottomY);
-                ctx.lineTo(0, seaBottomY);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.strokeStyle = `rgba(245, 250, 255, ${lerp(0.82, 0.28, nightFactor).toFixed(3)})`;
-                ctx.lineWidth = 2.0;
-                ctx.beginPath();
-                ctx.moveTo(0, seaHorizonY + 61 + tideOffset);
-                ctx.bezierCurveTo(
-                    w * 0.28, seaHorizonY + 73 + tideOffset,
-                    w * 0.68, seaHorizonY + 51 + tideOffset,
-                    w, seaHorizonY + 65 + tideOffset
-                );
-                ctx.stroke();
-
-                const dayEarthTop = [
-                    Math.round(196 - v * 106),
-                    Math.round(166 - v * 6),
-                    Math.round(122 - v * 38)
-                ];
+                const dayEarthTop = [Math.round(196 - v * 106), Math.round(166 - v * 6), Math.round(122 - v * 38)];
                 const dayEarthBot = v > 0.35 ? [93, 140, 90] : [166, 136, 94];
                 const nightEarthTop = v > 0.35 ? [27, 51, 40] : [42, 35, 28];
                 const nightEarthBot = [16, 21, 28];
-
                 const earthGrad = ctx.createLinearGradient(0, gardenTopY - 8, 0, h);
                 earthGrad.addColorStop(0, toRgbStr(lerpRgb(dayEarthTop, nightEarthTop, nightFactor)));
                 earthGrad.addColorStop(1, toRgbStr(lerpRgb(dayEarthBot, nightEarthBot, nightFactor)));
                 ctx.fillStyle = earthGrad;
                 ctx.beginPath();
                 ctx.moveTo(0, gardenTopY + 4);
-                ctx.bezierCurveTo(
-                    w * 0.30, gardenTopY - 8,
-                    w * 0.70, gardenTopY - 8,
-                    w, gardenTopY + 4
-                );
+                ctx.bezierCurveTo(w * 0.30, gardenTopY - 8, w * 0.70, gardenTopY - 8, w, gardenTopY + 4);
                 ctx.lineTo(w, h);
                 ctx.lineTo(0, h);
                 ctx.closePath();
                 ctx.fill();
-
-                this.clouds.forEach((cl, idx) => {
-                    const shadowX = cl.x + 28;
-                    const shadowY = gy + 24 + (idx % 3) * 16;
-                    const rx = 58 * cl.scale;
-                    const ry = 13 * cl.scale;
-                    ctx.fillStyle = this.isNightTheme
-                        ? 'rgba(8, 12, 18, 0.22)'
-                        : 'rgba(48, 68, 52, 0.11)';
-                    ctx.beginPath();
-                    ctx.ellipse(shadowX, shadowY, rx, ry, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                });
 
                 const barrenAlpha = Math.max(0, 1 - v * 1.45);
                 if (barrenAlpha > 0.03) {
@@ -2097,9 +2058,7 @@
                         const sy = gy + cr.yOffset;
                         ctx.beginPath();
                         ctx.moveTo(sx, sy);
-                        cr.branches.forEach(pt => {
-                            ctx.lineTo(sx + pt.x, sy + pt.y);
-                        });
+                        cr.branches.forEach(pt => ctx.lineTo(sx + pt.x, sy + pt.y));
                         ctx.stroke();
                     });
 
@@ -2113,106 +2072,32 @@
                     });
                 }
 
-                const pathStartY = gardenTopY - 3;
-                const pathEndY = h * 0.86;
-                const pathSpanY = pathEndY - pathStartY;
-                const pathSteps = 28;
-                const leftEdge = [];
-                const rightEdge = [];
-
-                for (let step = 0; step <= pathSteps; step++) {
-                    const tPath = step / pathSteps;
-                    const perspY = Math.pow(tPath, 1.28);
-                    const py = pathStartY + perspY * pathSpanY;
-                    const centerX = w * (0.50 + Math.sin(tPath * Math.PI * 1.35) * (0.14 * (1 - tPath * 0.45)));
-                    const halfW = w * (0.009 + Math.pow(tPath, 1.45) * 0.088);
-                    leftEdge.push({ x: centerX - halfW, y: py });
-                    rightEdge.push({ x: centerX + halfW, y: py });
-                }
-
-                ctx.fillStyle = this.isNightTheme ? 'rgba(62, 58, 50, 0.80)' : 'rgba(235, 224, 198, 0.90)';
-                ctx.beginPath();
-                ctx.moveTo(leftEdge[0].x, leftEdge[0].y);
-                for (let i = 1; i < leftEdge.length; i++) {
-                    ctx.lineTo(leftEdge[i].x, leftEdge[i].y);
-                }
-                for (let i = rightEdge.length - 1; i >= 0; i--) {
-                    ctx.lineTo(rightEdge[i].x, rightEdge[i].y);
-                }
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.strokeStyle = this.isNightTheme ? 'rgba(130, 184, 142, 0.22)' : 'rgba(165, 144, 108, 0.44)';
-                ctx.lineWidth = 1.1;
-                ctx.stroke();
-
-                const stoneCount = 12;
-                for (let sIdx = 0; sIdx < stoneCount; sIdx++) {
-                    const st = (sIdx + 0.4) / stoneCount;
-                    const perspY = Math.pow(st, 1.28);
-                    const sx = w * (0.50 + Math.sin(st * Math.PI * 1.35) * (0.14 * (1 - st * 0.45)));
-                    const sy = pathStartY + perspY * pathSpanY;
-                    const scale = 0.25 + Math.pow(st, 1.35) * 1.15;
-                    const rx = 9 * scale;
-                    const ry = 3.8 * scale;
-                    ctx.fillStyle = this.isNightTheme ? 'rgba(140, 148, 156, 0.45)' : 'rgba(182, 174, 158, 0.72)';
-                    ctx.beginPath();
-                    ctx.ellipse(sx, sy, rx, ry, 0.08, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
                 this.gardenRocks.forEach(rk => {
                     const rxPos = rk.xRatio * w;
                     const ryPos = gy + rk.yOffset;
                     const baseTone = this.isNightTheme ? 58 + rk.toneOffset * 0.4 : 138 + rk.toneOffset;
-                    const hiTone = this.isNightTheme ? 82 + rk.toneOffset * 0.4 : 172 + rk.toneOffset;
-
-                    ctx.fillStyle = this.isNightTheme ? 'rgba(10, 14, 20, 0.45)' : 'rgba(65, 62, 54, 0.22)';
-                    ctx.beginPath();
-                    ctx.ellipse(rxPos + 2, ryPos + rk.ry * 0.45, rk.rx * 1.06, rk.ry * 0.42, 0, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    const rockGrad = ctx.createLinearGradient(rxPos - rk.rx, ryPos - rk.ry, rxPos + rk.rx, ryPos + rk.ry);
-                    rockGrad.addColorStop(0, `rgb(${hiTone}, ${hiTone - 2}, ${hiTone - 6})`);
-                    rockGrad.addColorStop(1, `rgb(${baseTone - 14}, ${baseTone - 16}, ${baseTone - 18})`);
-                    ctx.fillStyle = rockGrad;
+                    ctx.fillStyle = `rgb(${baseTone - 14}, ${baseTone - 16}, ${baseTone - 18})`;
                     ctx.beginPath();
                     ctx.ellipse(rxPos, ryPos, rk.rx, rk.ry, rk.skew, 0, Math.PI * 2);
                     ctx.fill();
-
-                    if (rk.hasCompanion) {
-                        const cX = rxPos + (rk.skew >= 0 ? rk.rx * 0.88 : -rk.rx * 0.88);
-                        const cY = ryPos + rk.ry * 0.35;
-                        ctx.fillStyle = `rgb(${baseTone - 4}, ${baseTone - 6}, ${baseTone - 10})`;
-                        ctx.beginPath();
-                        ctx.ellipse(cX, cY, rk.rx * 0.48, rk.ry * 0.45, -rk.skew, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-
-                    if (v > 0.25) {
-                        ctx.fillStyle = this.isNightTheme ? 'rgba(72, 130, 88, 0.45)' : 'rgba(74, 142, 78, 0.42)';
-                        ctx.beginPath();
-                        ctx.ellipse(rxPos, ryPos + rk.ry * 0.42, rk.rx * 0.85, rk.ry * 0.24, 0, 0, Math.PI);
-                        ctx.fill();
-                    }
                 });
 
-                if (v >= 0.38 || this.squallActive) {
-                    const gustFactor = this.windGustTimer > 0 ? 2.0 : 1.0;
+                const gustStrength = this.windGustStrength;
+                const windSwayFactor = 1.0 + gustStrength;
+
+                if (v >= 0.38 || this.squallActive || gustStrength > 0.02) {
                     ctx.strokeStyle = this.isNightTheme ? 'rgba(200, 230, 215, 0.14)' : 'rgba(255, 255, 255, 0.32)';
-                    ctx.lineWidth = 1.3 * (this.windGustTimer > 0 ? 1.35 : 1.0);
+                    ctx.lineWidth = 1.3 * (1.0 + 0.35 * gustStrength);
                     this.windRibbons.forEach(rb => {
-                        rb.x = (rb.x + rb.speed * gustFactor * 0.016) % (w + 120);
+                        rb.x = (rb.x + rb.speed * windSwayFactor * 0.016) % (w + 120);
                         const rx = rb.x - 60;
-                        const ry = rb.y + Math.sin(t * 2 * gustFactor + rb.phase) * (6 * gustFactor);
+                        const ry = rb.y + Math.sin(t * 2 * windSwayFactor + rb.phase) * (6 * windSwayFactor);
                         ctx.beginPath();
                         ctx.moveTo(rx, ry);
-                        ctx.quadraticCurveTo(rx + rb.len * 0.5, ry - 7 * gustFactor, rx + rb.len, ry);
+                        ctx.quadraticCurveTo(rx + rb.len * 0.5, ry - 7 * windSwayFactor, rx + rb.len, ry);
                         ctx.stroke();
                     });
                 }
-
-                const windSwayFactor = this.windGustTimer > 0 ? 2.0 : 1.0;
 
                 this.grassBlades.forEach(g => {
                     const grassVisibility = Math.max(0, Math.min(1, (v - 0.02) * 1.45));
@@ -2237,16 +2122,12 @@
                         const petalDist = 3.8 * fScale * bloom;
                         const petalRad = 2.9 * fScale * bloom;
                         ctx.fillStyle = g.flowerColor || '#F48FB1';
-                        for (let p = 0; p < 5; p++) {
-                            const ang = (p / 5) * Math.PI * 2 + t * 0.3;
+                        for (let pIdx = 0; pIdx < 5; pIdx++) {
+                            const ang = (pIdx / 5) * Math.PI * 2 + t * 0.3;
                             ctx.beginPath();
                             ctx.arc(tipX + Math.cos(ang) * petalDist, tipY + Math.sin(ang) * petalDist, petalRad, 0, Math.PI * 2);
                             ctx.fill();
                         }
-                        ctx.fillStyle = '#FFE066';
-                        ctx.beginPath();
-                        ctx.arc(tipX, tipY, 1.9 * fScale * bloom, 0, Math.PI * 2);
-                        ctx.fill();
                     }
                 });
 
@@ -2280,16 +2161,12 @@
                         const petalDist = 4.4 * fScale * bloom;
                         const petalRad = 3.4 * fScale * bloom;
                         ctx.fillStyle = s.flowerColor;
-                        for (let p = 0; p < 5; p++) {
-                            const ang = (p / 5) * Math.PI * 2 + t * 0.3;
+                        for (let pIdx = 0; pIdx < 5; pIdx++) {
+                            const ang = (pIdx / 5) * Math.PI * 2 + t * 0.3;
                             ctx.beginPath();
                             ctx.arc(fx + Math.cos(ang) * petalDist, fy + Math.sin(ang) * petalDist, petalRad, 0, Math.PI * 2);
                             ctx.fill();
                         }
-                        ctx.fillStyle = '#FFE066';
-                        ctx.beginPath();
-                        ctx.arc(fx, fy, 2.2 * fScale * bloom, 0, Math.PI * 2);
-                        ctx.fill();
                     }
                 });
 
@@ -2305,10 +2182,6 @@
                     ctx.beginPath();
                     ctx.ellipse(0, 0, 10, 7, 0, 0, Math.PI * 2);
                     ctx.arc(8, -5, 5.5, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.beginPath();
-                    ctx.ellipse(7, -13, 2, 6, -0.15, 0, Math.PI * 2);
-                    ctx.ellipse(10, -13, 2, 6, 0.15, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.restore();
                 });
