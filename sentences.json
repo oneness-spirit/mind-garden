@@ -1,14 +1,14 @@
 {
 "version": 1,
 "updatedAt": "2026-11-28T03:11:00.000Z",
-"categories": \[
+"categories": [
 { "id": "SMILE", "label": "SMILE", "icon": "😊" },
 { "id": "DRAMA", "label": "DRAMA", "icon": "📺" },
 { "id": "MOVIE", "label": "MOVIE", "icon": "🎬" },
 { "id": "SENIOR", "label": "SENIOR", "icon": "📜" },
 { "id": "ORDINARY", "label": "ORDINARY", "icon": "🌿" }
-\],
-"quotes": \[
+],
+"quotes": [
 { "category": "SMILE", "text": "웃음은 두 사람 사이의 가장 가까운 거리입니다.", "source": "빅토르 보르게" },
 { "category": "SMILE", "text": "웃는 얼굴에 침 뱉으랴. 따뜻한 미소는 어떤 닫힌 마음도 엽니다.", "source": "한국 속담" },
 { "category": "SMILE", "text": "평화는 미소로부터 시작됩니다.", "source": "마더 테레사" },
@@ -379,5 +379,5 @@
 { "category": "ORDINARY", "text": "할아버지가 깎아주신 연필 한 자루로 꿈을 키웠던 어린 시절의 기억이 평생 나를 지탱해 줍니다.", "source": "어느 어른의 어린 시절 회상" },
 { "category": "ORDINARY", "text": "오늘 하루도 각자의 자리에서 묵묵히 최선을 다한 대한민국의 모든 평범한 영웅들을 응원합니다.", "source": "라디오 사연 신청자의 글" },
 { "category": "ORDINARY", "text": "내일도 맑은 햇살과 다정한 인사가 당신의 하루를 환하게 밝혀주기를 진심으로 바랍니다.", "source": "이웃에게 건네는 밤인사" }
-\]
+]
 }
