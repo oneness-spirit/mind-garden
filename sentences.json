@@ -2,7 +2,7 @@
 "version": 1,
 "updatedAt": "2026-11-28T03:11:00.000Z",
 "categories": [
-{ "id": "SMILE", "label": "sMILE", "icon": "😊" },
+{ "id": "SMILE", "label": "SMILE", "icon": "😊" },
 { "id": "DRAMA", "label": "DRAMA", "icon": "📺" },
 { "id": "MOVIE", "label": "MOVIE", "icon": "🎬" },
 { "id": "SENIOR", "label": "SENIOR", "icon": "📜" },
