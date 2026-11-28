@@ -441,7 +441,7 @@
                 this.mistPulse = 0.0;
 
                 this.dayPhase = 0.24;
-                this.dayCycleDuration = 60.0;
+                this.dayCycleDuration = 120.0;
                 this.isNightTheme = false;
                 this.moonTypes = ['none', 'crescent', 'half', 'full'];
                 this.moonPhaseType = this.moonTypes[Math.floor(Math.random() * this.moonTypes.length)];
@@ -884,11 +884,18 @@
 
                 this.renderSentenceChars(typed);
 
-                if (!this.isComposing && typed === target) {
+                const normalizeCoreText = (str) => String(str || '').replace(/[^\p{L}\p{N}]/gu, '');
+                const isCoreMatched = typed.length >= target.length &&
+                    normalizeCoreText(typed) === normalizeCoreText(target);
+
+                if (!this.isComposing && (typed === target || isCoreMatched)) {
                     this.isSentenceDone = true;
                     this.completedCount++;
                     this.sessionCompletedCount++;
                     this.saveCompletedCount();
+                    if (this.completedCount >= 10) {
+                        this.convertOneGrassToFlower();
+                    }
                     this.vitality = Math.min(1.0, this.vitality + 0.05);
                     this.spawnOrGrowSprout();
                     this.playBirdChirp(false);
@@ -1215,7 +1222,11 @@
                         xRatio,
                         yOffset,
                         h: onRoad ? (5 + Math.random() * 4) : (10 + Math.random() * 14),
-                        phase: Math.random() * Math.PI * 2
+                        phase: Math.random() * Math.PI * 2,
+                        hasFlower: false,
+                        flowerColor: null,
+                        flowerScale: 1.0,
+                        flowerBloom: 0
                     });
                 }
 
@@ -1295,6 +1306,19 @@
                         this.sprouts[i].growth = Math.min(1, this.sprouts[i].growth + 0.14);
                     }
                 }
+            }
+
+            convertOneGrassToFlower() {
+                if (!this.grassBlades || this.grassBlades.length === 0) return;
+                const candidates = this.grassBlades.filter(g => !g.hasFlower);
+                if (candidates.length === 0) return;
+                const flowerPalette = ['#F48FB1', '#FFE082', '#CE93D8', '#FFAB91', '#90CAF9', '#FFF59D', '#F8BBD0'];
+                const flowerSizeTiers = [0.62, 0.82, 1.02, 1.24, 1.48];
+                const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+                chosen.hasFlower = true;
+                chosen.flowerColor = flowerPalette[Math.floor(Math.random() * flowerPalette.length)];
+                chosen.flowerScale = flowerSizeTiers[Math.floor(Math.random() * flowerSizeTiers.length)];
+                chosen.flowerBloom = 0.05;
             }
 
             updateSimulation(dt, now) {
@@ -2051,12 +2075,33 @@
                     const gx = g.xRatio * w;
                     const base = gy + g.yOffset;
                     const sway = Math.sin(t * 2.2 + g.phase) * (2 + v * 4);
+                    const tipX = gx + sway;
+                    const tipY = base - g.h * Math.min(1, Math.max(g.hasFlower ? 0.85 : 0, v * 1.4));
                     ctx.strokeStyle = this.isNightTheme ? '#4A855C' : '#3E8849';
                     ctx.lineWidth = 1.6;
                     ctx.beginPath();
                     ctx.moveTo(gx, base);
-                    ctx.quadraticCurveTo(gx + sway * 0.5, base - g.h * 0.6, gx + sway, base - g.h * Math.min(1, v * 1.4));
+                    ctx.quadraticCurveTo(gx + sway * 0.5, base - g.h * 0.6, tipX, tipY);
                     ctx.stroke();
+
+                    if (g.hasFlower) {
+                        g.flowerBloom = Math.min(1, (g.flowerBloom || 0.05) + 0.012);
+                        const bloom = g.flowerBloom;
+                        const fScale = g.flowerScale || 1.0;
+                        const petalDist = 3.8 * fScale * bloom;
+                        const petalRad = 2.9 * fScale * bloom;
+                        ctx.fillStyle = g.flowerColor || '#F48FB1';
+                        for (let p = 0; p < 5; p++) {
+                            const ang = (p / 5) * Math.PI * 2 + t * 0.3;
+                            ctx.beginPath();
+                            ctx.arc(tipX + Math.cos(ang) * petalDist, tipY + Math.sin(ang) * petalDist, petalRad, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                        ctx.fillStyle = '#FFE066';
+                        ctx.beginPath();
+                        ctx.arc(tipX, tipY, 1.9 * fScale * bloom, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
                 });
 
                 this.sprouts.forEach(s => {
