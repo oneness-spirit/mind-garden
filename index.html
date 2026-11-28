@@ -140,6 +140,7 @@
             background: transparent;
             font-size: 16px;
             resize: none;
+            ime-mode: active;
         }
 
         .paragraph-block {
@@ -374,7 +375,7 @@
                 <div id="sentenceDisplay" class="text-[1.15rem] sm:text-[1.42rem] md:text-[1.58rem] font-light leading-relaxed sm:leading-loose tracking-wide break-keep min-h-[3.4rem] overflow-hidden px-1 flex flex-col items-center select-none" aria-live="polite"></div>
                 <p id="sourceDisplay" class="mt-3 text-xs sm:text-sm font-light tracking-widest" style="color: var(--text-muted);"></p>
             </div>
-            <textarea id="hiddenTypingInput" rows="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="명상 문장 및 문단 입력"></textarea>
+            <textarea id="hiddenTypingInput" lang="ko" rows="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="명상 문장 및 문단 입력"></textarea>
         </section>
 
         <div class="h-7 mt-1.5 flex items-center justify-center text-center px-4">
@@ -415,6 +416,7 @@
                 this.categories = this.loadCategories();
                 this.quotes = this.loadQuotes();
                 this.completedCount = this.loadCompletedCount();
+                this.sessionCompletedCount = 0;
                 this.activeCategory = 'ALL';
                 this.isRandomOrder = true;
 
@@ -446,6 +448,9 @@
                 this.drizzleTimer = 6.0;
                 this.squallActive = false;
                 this.squallTimer = 150.0;
+                this.rainbowAlpha = 0.0;
+                this.rainbowTimer = 0.0;
+                this.rainbowCooldown = 0.0;
 
                 this.sprouts = [];
                 this.grassBlades = [];
@@ -466,12 +471,11 @@
                 this.birdFlockTimer = 6.0;
                 this.soilCracks = [];
                 this.pebbles = [];
+                this.bloomElapsed = 0;
 
                 this.soundEnabled = true;
                 this.audioCtx = null;
                 this.windGain = null;
-                this.waveGain = null;
-                this.waveFilter = null;
                 this.rainGain = null;
                 this.lastBirdChirpTime = 0;
 
@@ -488,6 +492,7 @@
                 this.renderCategoryBar();
                 this.bindEvents();
                 this.loadSentence(this.currentIndex, false);
+                this.focusInput();
                 this.startBreathCycle();
 
                 this.lastFrameTime = now;
@@ -843,6 +848,18 @@
                 this.lastKeystrokeTime = now;
 
                 if (typed.length > 0) {
+                    const lastIdx = typed.length - 1;
+                    const lastTypedChar = typed[lastIdx];
+                    const expectedChar = target[lastIdx] || '';
+                    const isLatinTyped = /[a-zA-Z]/.test(lastTypedChar);
+                    const isHangulExpected = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(expectedChar);
+
+                    if (!this.isComposing && isLatinTyped && isHangulExpected) {
+                        this.showGentleNotice('한/영 키를 눌러 한글로 전환해 주세요.');
+                    } else if (this.gentleNotice.textContent === '한/영 키를 눌러 한글로 전환해 주세요.') {
+                        this.gentleNotice.style.opacity = '0';
+                    }
+
                     const checkLen = this.isComposing ? Math.max(0, typed.length - 1) : typed.length;
                     let hasError = false;
                     for (let i = 0; i < checkLen; i++) {
@@ -867,6 +884,7 @@
                 if (!this.isComposing && typed === target) {
                     this.isSentenceDone = true;
                     this.completedCount++;
+                    this.sessionCompletedCount++;
                     this.saveCompletedCount();
                     this.vitality = Math.min(1.0, this.vitality + 0.07);
                     this.spawnOrGrowSprout();
@@ -995,7 +1013,7 @@
                         output[i] *= 2.8;
                     }
 
-                    // 1. 산들바람 & 빗소리 노이즈 채널
+                    // 산들바람 & 빗소리 노이즈 채널
                     const windNoise = this.audioCtx.createBufferSource();
                     windNoise.buffer = noiseBuffer;
                     windNoise.loop = true;
@@ -1011,23 +1029,6 @@
                     filter.connect(this.windGain);
                     this.windGain.connect(this.audioCtx.destination);
                     windNoise.start();
-
-                    // 2. 잔잔한 해안 파도 소리 채널 (밀려왔다 쓸려나가는 파도 주파수·음량 변조)
-                    const waveNoise = this.audioCtx.createBufferSource();
-                    waveNoise.buffer = noiseBuffer;
-                    waveNoise.loop = true;
-
-                    this.waveFilter = this.audioCtx.createBiquadFilter();
-                    this.waveFilter.type = 'lowpass';
-                    this.waveFilter.frequency.value = 260;
-
-                    this.waveGain = this.audioCtx.createGain();
-                    this.waveGain.gain.value = 0.032;
-
-                    waveNoise.connect(this.waveFilter);
-                    this.waveFilter.connect(this.waveGain);
-                    this.waveGain.connect(this.audioCtx.destination);
-                    waveNoise.start();
                 }
                 if (this.audioCtx.state === 'suspended') {
                     this.audioCtx.resume();
@@ -1088,20 +1089,20 @@
                 }
 
                 this.clouds = [];
-                for (let i = 0; i < 4; i++) {
+                const cloudCount = 3 + Math.floor(Math.random() * 3);
+                for (let i = 0; i < cloudCount; i++) {
                     this.clouds.push({
-                        x: Math.random() * this.width,
-                        y: this.height * (0.14 + Math.random() * 0.18),
-                        speed: 8 + Math.random() * 10,
-                        scale: 0.8 + Math.random() * 0.65
+                        x: (this.width / cloudCount) * i + Math.random() * 90,
+                        y: this.height * (0.09 + Math.random() * 0.16),
+                        speed: 5.5 + Math.random() * 7.5,
+                        scale: 0.62 + Math.random() * 0.88
                     });
                 }
 
-                // 바다 위 멀리 수평선 가까이 떠가는 돛단배 2~3척 랜덤 배치
                 this.sailboats = [];
-                const boatCount = 2 + Math.floor(Math.random() * 2); // 2~3척
+                const boatCount = 2 + Math.floor(Math.random() * 2);
                 for (let i = 0; i < boatCount; i++) {
-                    const depthRatio = 0.08 + Math.random() * 0.16; // 수평선 가까이 배치
+                    const depthRatio = 0.08 + Math.random() * 0.16;
                     this.sailboats.push({
                         x: this.width * (0.14 + (i / boatCount) * 0.56 + Math.random() * 0.08),
                         depthRatio,
@@ -1115,7 +1116,6 @@
                 this.birdFlock = null;
                 this.birdFlockTimer = 6.0;
 
-                // 실제 렌더링되는 산책길과 100% 동일한 좌표계로 길 영역(중심 X, 반폭)을 역산
                 const getPathMetrics = (yRatioOfSpan) => {
                     const clampedPersp = Math.max(0, Math.min(1, yRatioOfSpan));
                     const tPath = Math.pow(clampedPersp, 1 / 1.28);
@@ -1124,12 +1124,10 @@
                     return { tPath, centerX, halfW };
                 };
 
-                // renderEcosystem 기준: pathStartY = gy - 11, pathEndY = h * 0.86, gy = h * 0.63
                 const estSpanRatio = Math.max(0.15, 0.23 + 11 / Math.max(400, this.height));
 
-                // 정원 내 크고 작은 돌/바위 5~7개 랜덤 배치 (산책길 침범 제외)
                 this.gardenRocks = [];
-                const rockCount = 5 + Math.floor(Math.random() * 3); // 5, 6, 7개 랜덤
+                const rockCount = 5 + Math.floor(Math.random() * 3);
                 for (let i = 0; i < rockCount; i++) {
                     const yOffset = 6 + Math.random() * 68;
                     const yRatioOfSpan = (yOffset + 11) / (this.height * estSpanRatio);
@@ -1150,10 +1148,8 @@
                         hasCompanion: Math.random() < 0.65
                     });
                 }
-                // 위쪽(먼 곳) 바위부터 먼저 그려 자연스러운 앞뒤 겹침 순서 유지
                 this.gardenRocks.sort((a, b) => a.yOffset - b.yOffset);
 
-                // 척박한 땅 표현용 메마른 땅 틈 & 작은 자갈 생성
                 this.soilCracks = [];
                 for (let i = 0; i < 22; i++) {
                     const yOffset = 8 + Math.random() * 68;
@@ -1202,47 +1198,59 @@
                     let xRatio = 0.03 + Math.random() * 0.94;
                     let onRoad = false;
 
-                    // 길 위에는 최대 2포기의 아주 작은 들풀만 허용하고 나머지는 모두 길 바깥으로 배치
                     if (Math.abs(xRatio - centerX) < halfW * 1.12) {
                         if (roadGrassCount < 2 && Math.random() < 0.04) {
                             roadGrassCount++;
                             onRoad = true;
-                            const innerEdge = (Math.random() < 0.5 ? -1 : 1) * halfW * (0.65 + Math.random() * 0.25);
-                            xRatio = centerX + innerEdge;
                         } else {
                             const side = xRatio < centerX ? -1 : 1;
-                            xRatio = Math.max(0.03, Math.min(0.97, centerX + side * (halfW * 1.18 + Math.random() * 0.28)));
+                            xRatio = Math.max(0.03, Math.min(0.97, centerX + side * (halfW * 1.16 + Math.random() * 0.34)));
                         }
                     }
 
                     this.grassBlades.push({
                         xRatio,
                         yOffset,
-                        h: onRoad ? (4 + Math.random() * 4) : (12 + Math.random() * 18),
+                        h: onRoad ? (5 + Math.random() * 4) : (10 + Math.random() * 14),
                         phase: Math.random() * Math.PI * 2
                     });
                 }
 
-                const flowerPalette = ['#F48FB1', '#FFE082', '#CE93D8', '#FFAB91', '#90CAF9'];
+                const flowerPalette = ['#F48FB1', '#FFE082', '#CE93D8', '#FFAB91', '#90CAF9', '#FFF59D', '#F8BBD0'];
+                const flowerSizeTiers = [0.62, 0.82, 1.02, 1.24, 1.48];
                 this.sprouts = [];
-                for (let i = 0; i < 30; i++) {
-                    const tPath = i / 29;
+                const totalPlants = 54;
+                const bloomOrder = Array.from({ length: totalPlants }, (_, idx) => idx);
+                for (let i = bloomOrder.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [bloomOrder[i], bloomOrder[j]] = [bloomOrder[j], bloomOrder[i]];
+                }
+
+                for (let i = 0; i < totalPlants; i++) {
+                    const isBorderPlant = i < 28;
+                    const tPath = isBorderPlant ? (i / 27) : Math.random();
                     const side = i % 2 === 0 ? -1 : 1;
                     const perspY = Math.pow(tPath, 1.28);
                     const pathCenterX = 0.50 + Math.sin(tPath * Math.PI * 1.35) * (0.14 * (1 - tPath * 0.45));
                     const roadHalfWidth = 0.009 + Math.pow(tPath, 1.45) * 0.088;
-                    // 길 경계선 바깥쪽(1.18배 이상)에만 새싹과 꽃을 심어 길 침범을 원천 차단
-                    const borderMargin = roadHalfWidth * 1.18 + 0.008 + Math.random() * 0.042;
+                    const spread = isBorderPlant
+                        ? (0.008 + Math.random() * 0.045)
+                        : (0.055 + Math.random() * 0.32);
+                    const borderMargin = roadHalfWidth * 1.18 + spread;
                     const perspectiveScale = 0.48 + Math.pow(tPath, 0.85) * 0.82;
                     const yOffset = Math.max(2, perspY * (this.height * estSpanRatio) - 11);
+                    const rankRatio = bloomOrder[i] / (totalPlants - 1);
 
                     this.sprouts.push({
                         xRatio: Math.max(0.04, Math.min(0.96, pathCenterX + side * borderMargin)),
                         yOffset,
-                        maxHeight: (22 + Math.random() * 16) * perspectiveScale,
+                        maxHeight: (20 + Math.random() * 17) * perspectiveScale,
                         growth: 0,
                         swayPhase: Math.random() * Math.PI * 2,
-                        hasFlower: i % 2 === 0 || i % 3 === 0,
+                        hasFlower: Math.random() < 0.88,
+                        flowerScale: flowerSizeTiers[i % flowerSizeTiers.length],
+                        bloomDelay: rankRatio * 155,
+                        bloomProgress: 0,
                         flowerColor: flowerPalette[i % flowerPalette.length]
                     });
                 }
@@ -1300,22 +1308,61 @@
                 }
 
                 const activeSprouts = Math.floor(this.vitality * this.sprouts.length);
+                if (this.vitality >= 0.82) {
+                    this.bloomElapsed += dt;
+                } else {
+                    this.bloomElapsed = Math.max(0, this.bloomElapsed - dt * 1.5);
+                }
+
                 this.sprouts.forEach((s, idx) => {
                     if (idx < activeSprouts) {
                         s.growth = Math.min(1, s.growth + dt * 0.25);
                     } else {
                         s.growth = Math.max(0, s.growth - dt * 0.12);
                     }
+
+                    if (this.vitality >= 0.82 && s.hasFlower && s.growth > 0.55 && this.bloomElapsed >= s.bloomDelay) {
+                        s.bloomProgress = Math.min(1, s.bloomProgress + dt * 0.22);
+                    } else if (this.vitality < 0.78) {
+                        s.bloomProgress = Math.max(0, s.bloomProgress - dt * 0.25);
+                    }
                 });
+
+                if (this.rainbowCooldown > 0) {
+                    this.rainbowCooldown = Math.max(0, this.rainbowCooldown - dt);
+                }
 
                 if (this.vitality >= 0.60) {
                     this.drizzleTimer -= dt;
                     if (this.drizzleTimer <= 0) {
+                        const wasDrizzling = this.drizzleActive;
                         this.drizzleActive = !this.drizzleActive;
                         this.drizzleTimer = this.drizzleActive ? 6.0 : 12.0;
+
+                        if (wasDrizzling && !this.drizzleActive &&
+                            this.sessionCompletedCount >= 10 &&
+                            this.vitality >= 0.16 &&
+                            this.rainbowCooldown <= 0) {
+                            this.rainbowTimer = 18.0;
+                            this.rainbowCooldown = 180.0;
+                        }
                     }
                 } else {
+                    if (this.drizzleActive &&
+                        this.sessionCompletedCount >= 10 &&
+                        this.vitality >= 0.16 &&
+                        this.rainbowCooldown <= 0) {
+                        this.rainbowTimer = 18.0;
+                        this.rainbowCooldown = 180.0;
+                    }
                     this.drizzleActive = false;
+                }
+
+                if (this.rainbowTimer > 0) {
+                    this.rainbowTimer = Math.max(0, this.rainbowTimer - dt);
+                    this.rainbowAlpha = Math.min(1, this.rainbowAlpha + dt * 0.45);
+                } else if (this.rainbowAlpha > 0) {
+                    this.rainbowAlpha = Math.max(0, this.rainbowAlpha - dt * 0.35);
                 }
 
                 this.squallTimer -= dt;
@@ -1327,12 +1374,11 @@
                     this.vitality = Math.min(1.0, this.vitality + 0.015 * dt);
                 }
 
-                // 2~3분(120~180초) 주기로 3~5마리의 철새 떼가 편대를 지어 날아감
                 if (!this.birdFlock) {
                     this.birdFlockTimer -= dt;
                     if (this.birdFlockTimer <= 0) {
                         const dir = Math.random() < 0.5 ? 1 : -1;
-                        const count = 3 + Math.floor(Math.random() * 3); // 3~5마리
+                        const count = 3 + Math.floor(Math.random() * 3);
                         const birds = [];
                         for (let b = 0; b < count; b++) {
                             const rank = Math.ceil(b / 2);
@@ -1352,7 +1398,7 @@
                             glidePhase: Math.random() * Math.PI * 2,
                             birds
                         };
-                        this.birdFlockTimer = 120 + Math.random() * 60; // 2~3분 후 다음 철새 무리
+                        this.birdFlockTimer = 120 + Math.random() * 60;
                     }
                 } else {
                     this.birdFlock.x += this.birdFlock.dir * this.birdFlock.speed * dt;
@@ -1428,19 +1474,6 @@
                         ? (this.squallActive ? 0.045 : 0.015)
                         : 0.0;
                     this.windGain.gain.setTargetAtTime(targetWind, this.audioCtx.currentTime, 0.4);
-                }
-
-                // 잔잔한 파도 소리 연속 파동(약 7.5초 주기로 밀려오고 빠지는 소리)
-                if (this.waveGain && this.waveFilter && this.audioCtx) {
-                    if (this.soundEnabled) {
-                        const waveCycle = 0.5 - 0.5 * Math.cos((now / 1000) * 0.85);
-                        const targetWaveGain = 0.016 + Math.pow(waveCycle, 1.6) * 0.036;
-                        const targetWaveFreq = 180 + Math.pow(waveCycle, 1.4) * 260;
-                        this.waveGain.gain.setTargetAtTime(targetWaveGain, this.audioCtx.currentTime, 0.25);
-                        this.waveFilter.frequency.setTargetAtTime(targetWaveFreq, this.audioCtx.currentTime, 0.25);
-                    } else {
-                        this.waveGain.gain.setTargetAtTime(0.0, this.audioCtx.currentTime, 0.25);
-                    }
                 }
 
                 this.updateStageBadge();
@@ -1539,7 +1572,68 @@
                     ctx.fill();
                 }
 
-                // 2. 화면 전체 너비로 잔잔하게 펼쳐진 푸른 바다 & 곡선 백사장 해안선
+                // 1-1. 가랑비가 그친 직후 떠오르는 은은한 일곱 빛깔 무지개
+                if (this.rainbowAlpha > 0.01) {
+                    const rbCenterX = w * 0.56;
+                    const rbCenterY = seaHorizonY + 12;
+                    const outerR = Math.min(w * 0.42, seaHorizonY * 0.92);
+                    const innerR = outerR * 0.76;
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(0, 0, w, seaHorizonY + 8);
+                    ctx.clip();
+
+                    const rbGrad = ctx.createRadialGradient(rbCenterX, rbCenterY, innerR, rbCenterX, rbCenterY, outerR);
+                    const a = this.rainbowAlpha * (this.isNightTheme ? 0.16 : 0.28);
+                    rbGrad.addColorStop(0.00, 'rgba(138, 92, 246, 0)');
+                    rbGrad.addColorStop(0.12, `rgba(138, 92, 246, ${a * 0.75})`);
+                    rbGrad.addColorStop(0.28, `rgba(59, 130, 246, ${a * 0.85})`);
+                    rbGrad.addColorStop(0.45, `rgba(34, 197, 94, ${a * 0.9})`);
+                    rbGrad.addColorStop(0.62, `rgba(250, 204, 21, ${a * 0.95})`);
+                    rbGrad.addColorStop(0.78, `rgba(249, 115, 22, ${a * 0.9})`);
+                    rbGrad.addColorStop(0.92, `rgba(239, 68, 68, ${a * 0.8})`);
+                    rbGrad.addColorStop(1.00, 'rgba(239, 68, 68, 0)');
+
+                    ctx.fillStyle = rbGrad;
+                    ctx.beginPath();
+                    ctx.arc(rbCenterX, rbCenterY, outerR, Math.PI, 0, false);
+                    ctx.arc(rbCenterX, rbCenterY, innerR, 0, Math.PI, true);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // 1-2. 크고 작은 뭉게구름 3~5개 이동
+                this.clouds.forEach(cl => {
+                    cl.x += cl.speed * 0.016;
+                    if (cl.x > w + 140) cl.x = -140;
+
+                    const s = cl.scale;
+                    ctx.save();
+                    ctx.translate(cl.x, cl.y);
+                    ctx.scale(s, s);
+
+                    ctx.fillStyle = this.isNightTheme
+                        ? 'rgba(34, 46, 66, 0.42)'
+                        : 'rgba(205, 222, 238, 0.55)';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 10, 56, 12, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = this.isNightTheme
+                        ? 'rgba(54, 70, 96, 0.46)'
+                        : 'rgba(255, 255, 255, 0.88)';
+                    ctx.beginPath();
+                    ctx.arc(-34, 2, 20, 0, Math.PI * 2);
+                    ctx.arc(-12, -8, 27, 0, Math.PI * 2);
+                    ctx.arc(16, -5, 24, 0, Math.PI * 2);
+                    ctx.arc(38, 4, 17, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+
+                // 2. 잔잔하게 펼쳐진 푸른 바다 & 곡선 백사장 해안선
                 const seaGrad = ctx.createLinearGradient(0, seaHorizonY, 0, seaBottomY);
                 if (this.isNightTheme) {
                     seaGrad.addColorStop(0, '#0B1D30');
@@ -1557,7 +1651,6 @@
                 ctx.fillStyle = seaGrad;
                 ctx.fillRect(0, seaHorizonY, w, seaBottomY - seaHorizonY);
 
-                // 탁 트인 수평선
                 ctx.strokeStyle = this.isNightTheme ? 'rgba(180, 215, 245, 0.26)' : 'rgba(255, 255, 255, 0.68)';
                 ctx.lineWidth = 1.2;
                 ctx.beginPath();
@@ -1565,7 +1658,6 @@
                 ctx.lineTo(w, seaHorizonY);
                 ctx.stroke();
 
-                // 바다 위 잔잔한 윤슬
                 for (let row = 0; row < 10; row++) {
                     const ry = seaHorizonY + 8 + row * 9;
                     const waveShift = Math.sin(t * 1.4 + row * 1.1) * 14;
@@ -1595,7 +1687,6 @@
                     ctx.translate(sb.x, by);
                     ctx.scale(sb.dir * s, s);
 
-                    // 바다 위 잔물결 그림자
                     ctx.strokeStyle = this.isNightTheme ? 'rgba(180, 215, 245, 0.22)' : 'rgba(255, 255, 255, 0.52)';
                     ctx.lineWidth = 1;
                     ctx.beginPath();
@@ -1603,7 +1694,6 @@
                     ctx.lineTo(14, 1.5);
                     ctx.stroke();
 
-                    // 선체(배 몸통)
                     ctx.fillStyle = this.isNightTheme ? '#364556' : '#5D4037';
                     ctx.beginPath();
                     ctx.moveTo(-11, -1.5);
@@ -1613,7 +1703,6 @@
                     ctx.closePath();
                     ctx.fill();
 
-                    // 돛대
                     ctx.strokeStyle = this.isNightTheme ? '#90A4AE' : '#6D4C41';
                     ctx.lineWidth = 1.1;
                     ctx.beginPath();
@@ -1621,7 +1710,6 @@
                     ctx.lineTo(0, -19);
                     ctx.stroke();
 
-                    // 앞·뒤 하얀 삼각 돛
                     ctx.fillStyle = this.isNightTheme ? 'rgba(210, 224, 238, 0.78)' : 'rgba(255, 253, 246, 0.94)';
                     ctx.beginPath();
                     ctx.moveTo(0.8, -18);
@@ -1693,7 +1781,7 @@
                 );
                 ctx.stroke();
 
-                // 3. 바다 가까이에 있는 정원 대지 (시작 시 척박한 황토·메마른 대지에서 시작)
+                // 3. 바다 가까이에 있는 정원 대지
                 const earthGrad = ctx.createLinearGradient(0, gardenTopY - 8, 0, h);
                 if (this.isNightTheme) {
                     earthGrad.addColorStop(0, v > 0.35 ? '#1B3328' : '#2A231C');
@@ -1718,7 +1806,21 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // 척박한 땅 표현: 갈라진 땅 틈 & 메마른 작은 자갈 (생명력이 낮을 때 뚜렷하고 푸르러지면 옅어짐)
+                // 3-2. 정원 대지 위로 흘러가는 구름 그림자
+                this.clouds.forEach((cl, idx) => {
+                    const shadowX = cl.x + 28;
+                    const shadowY = gy + 24 + (idx % 3) * 16;
+                    const rx = 58 * cl.scale;
+                    const ry = 13 * cl.scale;
+                    ctx.fillStyle = this.isNightTheme
+                        ? 'rgba(8, 12, 18, 0.22)'
+                        : 'rgba(48, 68, 52, 0.11)';
+                    ctx.beginPath();
+                    ctx.ellipse(shadowX, shadowY, rx, ry, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // 척박한 땅 표현: 갈라진 땅 틈 & 메마른 작은 자갈
                 const barrenAlpha = Math.max(0, 1 - v * 1.45);
                 if (barrenAlpha > 0.03) {
                     ctx.strokeStyle = this.isNightTheme
@@ -1756,7 +1858,6 @@
 
                 for (let step = 0; step <= pathSteps; step++) {
                     const tPath = step / pathSteps;
-                    // 원근감 비선형 매핑으로 멀리 바다 쪽은 촘촘하고 가늘게, 앞쪽은 넓게 펼쳐짐
                     const perspY = Math.pow(tPath, 1.28);
                     const py = pathStartY + perspY * pathSpanY;
                     const centerX = w * (0.50 + Math.sin(tPath * Math.PI * 1.35) * (0.14 * (1 - tPath * 0.45)));
@@ -1777,12 +1878,10 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // 산책길 양옆 가장자리 부드러운 흙선
                 ctx.strokeStyle = this.isNightTheme ? 'rgba(130, 184, 142, 0.22)' : 'rgba(165, 144, 108, 0.44)';
                 ctx.lineWidth = 1.1;
                 ctx.stroke();
 
-                // 원근감에 따라 크기가 작아지며 멀어지는 산책길 징검돌
                 const stoneCount = 12;
                 for (let sIdx = 0; sIdx < stoneCount; sIdx++) {
                     const st = (sIdx + 0.4) / stoneCount;
@@ -1805,13 +1904,11 @@
                     const baseTone = this.isNightTheme ? 58 + rk.toneOffset * 0.4 : 138 + rk.toneOffset;
                     const hiTone = this.isNightTheme ? 82 + rk.toneOffset * 0.4 : 172 + rk.toneOffset;
 
-                    // 바위 바닥 그림자
                     ctx.fillStyle = this.isNightTheme ? 'rgba(10, 14, 20, 0.45)' : 'rgba(65, 62, 54, 0.22)';
                     ctx.beginPath();
                     ctx.ellipse(rxPos + 2, ryPos + rk.ry * 0.45, rk.rx * 1.06, rk.ry * 0.42, 0, 0, Math.PI * 2);
                     ctx.fill();
 
-                    // 메인 바위 몸체
                     const rockGrad = ctx.createLinearGradient(rxPos - rk.rx, ryPos - rk.ry, rxPos + rk.rx, ryPos + rk.ry);
                     rockGrad.addColorStop(0, `rgb(${hiTone}, ${hiTone - 2}, ${hiTone - 6})`);
                     rockGrad.addColorStop(1, `rgb(${baseTone - 14}, ${baseTone - 16}, ${baseTone - 18})`);
@@ -1820,7 +1917,6 @@
                     ctx.ellipse(rxPos, ryPos, rk.rx, rk.ry, rk.skew, 0, Math.PI * 2);
                     ctx.fill();
 
-                    // 곁에 놓인 작은 돌멩이
                     if (rk.hasCompanion) {
                         const cX = rxPos + (rk.skew >= 0 ? rk.rx * 0.88 : -rk.rx * 0.88);
                         const cY = ryPos + rk.ry * 0.35;
@@ -1830,7 +1926,6 @@
                         ctx.fill();
                     }
 
-                    // 생명력이 오르면 바위 밑동에 은은한 초록 이끼 표현
                     if (v > 0.25) {
                         ctx.fillStyle = this.isNightTheme ? 'rgba(72, 130, 88, 0.45)' : 'rgba(74, 142, 78, 0.42)';
                         ctx.beginPath();
@@ -1883,23 +1978,26 @@
                     ctx.fillStyle = this.isNightTheme ? '#78C48A' : '#439652';
                     ctx.beginPath();
                     ctx.ellipse(sx + sway * 0.6 - leafSize * 0.8, base - stemH * 0.55, leafSize, leafSize * 0.45, -0.45, 0, Math.PI * 2);
-                    ctx.ellipse(sx + sway * 0.6 + leafSize * 0.8, base - stemH * 0.55, leafSize, leafSize * 0.45, 0.45, 0, Math.PI * 2);
+                    ctx.ellipse(sx + sway * 0.6 + leafSize * 0.8, base - stemH * 0.45, leafSize, leafSize * 0.45, 0.45, 0, Math.PI * 2);
                     ctx.fill();
 
-                    if (v >= 0.82 && s.hasFlower && s.growth > 0.65) {
-                        const bloom = Math.min(1, (v - 0.82) / 0.15);
+                    if (s.hasFlower && s.bloomProgress > 0.02) {
+                        const bloom = s.bloomProgress;
+                        const fScale = s.flowerScale || 1.0;
                         const fx = sx + sway;
                         const fy = base - stemH;
+                        const petalDist = 4.4 * fScale * bloom;
+                        const petalRad = 3.4 * fScale * bloom;
                         ctx.fillStyle = s.flowerColor;
                         for (let p = 0; p < 5; p++) {
                             const ang = (p / 5) * Math.PI * 2 + t * 0.3;
                             ctx.beginPath();
-                            ctx.arc(fx + Math.cos(ang) * 4.5 * bloom, fy + Math.sin(ang) * 4.5 * bloom, 3.6 * bloom, 0, Math.PI * 2);
+                            ctx.arc(fx + Math.cos(ang) * petalDist, fy + Math.sin(ang) * petalDist, petalRad, 0, Math.PI * 2);
                             ctx.fill();
                         }
                         ctx.fillStyle = '#FFE066';
                         ctx.beginPath();
-                        ctx.arc(fx, fy, 2.4 * bloom, 0, Math.PI * 2);
+                        ctx.arc(fx, fy, 2.2 * fScale * bloom, 0, Math.PI * 2);
                         ctx.fill();
                     }
                 });
