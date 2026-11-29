@@ -457,18 +457,27 @@
 
                 this.soundEnabled = true;
                 this.audioCtx = null;
+                this.brownNoiseBuffer = null;
                 this.pinkNoiseBuffer = null;
                 this.windGain = null;
+                this.windFilter = null;
+                this.gustGain = null;
+                this.gustFilter = null;
+                this.rainGain = null;
+                this.rainFilter = null;
+                this.squallDropTimer = null;
+                this.squallCycleStartTime = 0;
+                this.isSquallSoundRunning = false;
                 this.waveBedGain = null;
                 this.waveBedFilter = null;
                 this.waveSwellGain = null;
                 this.waveSwellFilter = null;
                 this.waveFoamGain = null;
                 this.waveFoamFilter = null;
-                this.waveChatterTimer = null;
                 this.waveBubbleTimer = null;
                 this.waveCycleStartTime = 0;
                 this.isCoastalSoundRunning = false;
+                this.isWaveReceding = false;
                 this.drizzleBedGain = null;
                 this.drizzleSubGain = null;
                 this.drizzleMistTimer = null;
@@ -538,12 +547,29 @@
                 if (!rawText) return null;
                 let cleaned = String(rawText).trim();
                 cleaned = cleaned.replace(/^```[a-zA-Z]*\s*/i, '').replace(/```\s*$/i, '').trim();
-                const firstBrace = cleaned.indexOf('{');
-                const lastBrace = cleaned.lastIndexOf('}');
-                if (firstBrace !== -1 && lastBrace !== -1 && lastBrace >= firstBrace) {
-                    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+                const firstObj = cleaned.indexOf('{');
+                const firstArr = cleaned.indexOf('[');
+                let startIdx = -1;
+                let endIdx = -1;
+                if (firstArr !== -1 && (firstObj === -1 || firstArr < firstObj)) {
+                    startIdx = firstArr;
+                    endIdx = cleaned.lastIndexOf(']');
+                } else if (firstObj !== -1) {
+                    startIdx = firstObj;
+                    endIdx = cleaned.lastIndexOf('}');
+                }
+                if (startIdx !== -1 && endIdx !== -1 && endIdx >= startIdx) {
+                    cleaned = cleaned.slice(startIdx, endIdx + 1);
                 }
                 return JSON.parse(cleaned);
+            }
+
+            normalizeQuoteText(text) {
+                return String(text || '')
+                    .replace(/\\r\\n/g, '\n')
+                    .replace(/\\n/g, '\n')
+                    .replace(/\r\n/g, '\n')
+                    .trim();
             }
 
             async fetchRepoSentencesJson() {
@@ -551,6 +577,11 @@
                     localStorage.removeItem(this.STORAGE_CATEGORIES_KEY);
                     localStorage.removeItem(this.STORAGE_QUOTES_KEY);
                 } catch (e) {}
+
+                if (window.location.protocol === 'file:') {
+                    this.showToast('로컬 파일 직접 실행 중입니다. 웹 서버 환경에서 sentences.json이 자동 로드됩니다.');
+                    return;
+                }
 
                 try {
                     const jsonUrl = new URL('./sentences.json', window.location.href).href;
@@ -576,7 +607,7 @@
                     }
 
                     let updated = false;
-                    if (Array.isArray(data.categories) && data.categories.length > 0) {
+                    if (!Array.isArray(data) && Array.isArray(data.categories) && data.categories.length > 0) {
                         this.categories = data.categories.map(c => ({
                             id: String(c.id || c.label || '').trim(),
                             label: String(c.label || c.id || '').trim(),
@@ -584,15 +615,18 @@
                         })).filter(c => c.id.length > 0);
                         updated = true;
                     }
-                    if (Array.isArray(data.quotes) && data.quotes.length > 0) {
+
+                    const rawQuotes = Array.isArray(data) ? data : data.quotes;
+                    if (Array.isArray(rawQuotes) && rawQuotes.length > 0) {
                         const fallbackCatId = this.categories[0] ? this.categories[0].id : 'SMILE';
-                        this.quotes = data.quotes.map(q => ({
+                        this.quotes = rawQuotes.map(q => ({
                             category: String(q.category || fallbackCatId).trim(),
-                            text: String(q.text || '').trim(),
+                            text: this.normalizeQuoteText(q.text),
                             source: String(q.source || '').trim()
                         })).filter(q => q.text.length > 0);
                         updated = true;
                     }
+
                     if (updated) {
                         if (this.activeCategory !== 'ALL' && !this.categories.some(c => c.id === this.activeCategory)) {
                             this.activeCategory = 'ALL';
@@ -989,6 +1023,18 @@
                             output[i] *= 2.8;
                         }
 
+                        // Brown noise buffer for squall wind & low gust layers
+                        const brownLen = this.audioCtx.sampleRate * 5;
+                        this.brownNoiseBuffer = this.audioCtx.createBuffer(1, brownLen, this.audioCtx.sampleRate);
+                        const brownData = this.brownNoiseBuffer.getChannelData(0);
+                        let bLast = 0.0;
+                        for (let i = 0; i < brownLen; i++) {
+                            const white = Math.random() * 2 - 1;
+                            brownData[i] = (bLast + 0.03 * white) / 1.03;
+                            bLast = brownData[i];
+                            brownData[i] *= 2.6;
+                        }
+
                         const windNoise = this.audioCtx.createBufferSource();
                         windNoise.buffer = noiseBuffer;
                         windNoise.loop = true;
@@ -1004,6 +1050,42 @@
                         filter.connect(this.windGain);
                         this.windGain.connect(this.audioCtx.destination);
                         windNoise.start();
+
+                        // Squall layer 1: windBed (swishing wind)
+                        const squallWindSrc = this.audioCtx.createBufferSource();
+                        squallWindSrc.buffer = this.brownNoiseBuffer;
+                        squallWindSrc.loop = true;
+
+                        this.windFilter = this.audioCtx.createBiquadFilter();
+                        this.windFilter.type = 'bandpass';
+                        this.windFilter.frequency.value = 340;
+                        this.windFilter.Q.value = 0.55;
+
+                        const squallWindGain = this.audioCtx.createGain();
+                        squallWindGain.gain.value = 1.0;
+
+                        squallWindSrc.connect(this.windFilter);
+                        this.windFilter.connect(squallWindGain);
+                        squallWindGain.connect(this.windGain);
+                        squallWindSrc.start(0, 0.4);
+
+                        // Squall layer 2: gustLow (low-frequency gust rumble)
+                        const gustSrc = this.audioCtx.createBufferSource();
+                        gustSrc.buffer = this.brownNoiseBuffer;
+                        gustSrc.loop = true;
+
+                        this.gustFilter = this.audioCtx.createBiquadFilter();
+                        this.gustFilter.type = 'lowpass';
+                        this.gustFilter.frequency.value = 155;
+                        this.gustFilter.Q.value = 0.5;
+
+                        this.gustGain = this.audioCtx.createGain();
+                        this.gustGain.gain.value = 0.0;
+
+                        gustSrc.connect(this.gustFilter);
+                        this.gustFilter.connect(this.gustGain);
+                        this.gustGain.connect(this.audioCtx.destination);
+                        gustSrc.start(0, 1.9);
 
                         const pinkLen = this.audioCtx.sampleRate * 5;
                         this.pinkNoiseBuffer = this.audioCtx.createBuffer(1, pinkLen, this.audioCtx.sampleRate);
@@ -1054,7 +1136,7 @@
                         this.drizzleSubGain.connect(this.audioCtx.destination);
                         drizzleSubSrc.start(0, 1.7);
 
-                        // 해안가 배경음 3번: 도란도란 물결 + 은은한 물거품 찰랑임 레이어
+                        // 해안가 배경음: 도란도란 물결 + 잔잔한 저역 스웰 + 은은한 물거품 레이어
                         const waveSrc = this.audioCtx.createBufferSource();
                         waveSrc.buffer = this.pinkNoiseBuffer;
                         waveSrc.loop = true;
@@ -1105,6 +1187,24 @@
                         this.waveFoamFilter.connect(this.waveFoamGain);
                         this.waveFoamGain.connect(this.audioCtx.destination);
                         foamSrc.start(0, 1.1);
+
+                        // Squall layer 3: rainBed (slanting rain sheet)
+                        const squallRainSrc = this.audioCtx.createBufferSource();
+                        squallRainSrc.buffer = this.pinkNoiseBuffer;
+                        squallRainSrc.loop = true;
+
+                        this.rainFilter = this.audioCtx.createBiquadFilter();
+                        this.rainFilter.type = 'bandpass';
+                        this.rainFilter.frequency.value = 1280;
+                        this.rainFilter.Q.value = 0.5;
+
+                        this.rainGain = this.audioCtx.createGain();
+                        this.rainGain.gain.value = 0.0;
+
+                        squallRainSrc.connect(this.rainFilter);
+                        this.rainFilter.connect(this.rainGain);
+                        this.rainGain.connect(this.audioCtx.destination);
+                        squallRainSrc.start(0, 1.1);
                     }
                     if (this.audioCtx.state === 'suspended') {
                         this.audioCtx.resume().catch(() => {});
@@ -1201,57 +1301,28 @@
                 }
             }
 
-            // 해안가 배경음 3번: 도란도란 재잘거리는 짧은 물입자 파열음
-            triggerWaveChatterParticle() {
-                if (!this.soundEnabled || !this.isCoastalSoundRunning || !this.audioCtx || !this.pinkNoiseBuffer) return;
+            // Squall layer 4: rainDrop impact particle
+            triggerSquallRainDrop() {
+                if (!this.soundEnabled || !this.isSquallSoundRunning || !this.audioCtx || !this.pinkNoiseBuffer) return;
                 try {
                     const now = this.audioCtx.currentTime;
                     const src = this.audioCtx.createBufferSource();
                     src.buffer = this.pinkNoiseBuffer;
                     const offset = Math.random() * 4.5;
 
+                    const toneSoft = 0.70;
                     const filter = this.audioCtx.createBiquadFilter();
                     filter.type = 'bandpass';
-                    filter.frequency.setValueAtTime(1360 + Math.random() * 720, now);
-                    filter.Q.setValueAtTime(1.2 + Math.random() * 1.0, now);
+                    const baseFreq = 1400 + Math.random() * 1400 * (1 - toneSoft * 0.35);
+                    filter.frequency.setValueAtTime(baseFreq, now);
+                    filter.Q.setValueAtTime(1.4 + Math.random() * 1.1, now);
 
-                    const dur = 0.026 + Math.random() * 0.032;
-                    const peak = 0.017 + Math.random() * 0.013;
+                    const dur = 0.016 + Math.random() * 0.022;
+                    const peak = 0.018 * (0.75 + Math.random() * 0.55);
 
                     const gain = this.audioCtx.createGain();
                     gain.gain.setValueAtTime(0.0001, now);
-                    gain.gain.linearRampToValueAtTime(peak, now + 0.005);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-                    src.connect(filter);
-                    filter.connect(gain);
-                    gain.connect(this.audioCtx.destination);
-
-                    src.start(now, offset, dur + 0.015);
-                    src.stop(now + dur + 0.02);
-                } catch (e) {}
-            }
-
-            // 해안가 배경음 3번: 은은한 물거품 기포 파열음
-            triggerWaveFoamBubble() {
-                if (!this.soundEnabled || !this.isCoastalSoundRunning || !this.audioCtx || !this.pinkNoiseBuffer) return;
-                try {
-                    const now = this.audioCtx.currentTime;
-                    const src = this.audioCtx.createBufferSource();
-                    src.buffer = this.pinkNoiseBuffer;
-                    const offset = Math.random() * 4.7;
-
-                    const filter = this.audioCtx.createBiquadFilter();
-                    filter.type = 'bandpass';
-                    filter.frequency.setValueAtTime(1700 + Math.random() * 800, now);
-                    filter.Q.setValueAtTime(1.6 + Math.random() * 1.2, now);
-
-                    const dur = 0.018 + Math.random() * 0.024;
-                    const peak = 0.009 + Math.random() * 0.008;
-
-                    const gain = this.audioCtx.createGain();
-                    gain.gain.setValueAtTime(0.0001, now);
-                    gain.gain.linearRampToValueAtTime(peak, now + 0.004);
+                    gain.gain.linearRampToValueAtTime(Math.max(0.0002, peak), now + 0.0035);
                     gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
                     src.connect(filter);
@@ -1263,18 +1334,72 @@
                 } catch (e) {}
             }
 
-            scheduleWaveChatter() {
-                if (!this.isCoastalSoundRunning) return;
-                const burstCount = 2 + Math.floor(Math.random() * 3);
-                const stepMs = 68 + Math.random() * 38;
+            scheduleSquallRainDrops() {
+                if (!this.isSquallSoundRunning) return;
+                const densityRatio = 0.65;
+                const burstCount = densityRatio > 0.7 ? 2 : 1;
+                const stepMs = 35 + Math.random() * 35;
+
                 for (let i = 0; i < burstCount; i++) {
                     setTimeout(() => {
-                        if (this.isCoastalSoundRunning) this.triggerWaveChatterParticle();
+                        if (this.isSquallSoundRunning) this.triggerSquallRainDrop();
                     }, i * stepMs);
                 }
-                const restMs = 210 + Math.random() * 250;
-                clearTimeout(this.waveChatterTimer);
-                this.waveChatterTimer = setTimeout(() => this.scheduleWaveChatter(), burstCount * stepMs + restMs);
+
+                const minGap = 45;
+                const maxGap = 360;
+                const gapMs = maxGap - (maxGap - minGap) * densityRatio + Math.random() * 70;
+                clearTimeout(this.squallDropTimer);
+                this.squallDropTimer = setTimeout(() => this.scheduleSquallRainDrops(), burstCount * stepMs + gapMs);
+            }
+
+            updateSquallSoundState(active) {
+                if (active && !this.isSquallSoundRunning && this.audioCtx) {
+                    this.isSquallSoundRunning = true;
+                    this.squallCycleStartTime = this.audioCtx.currentTime;
+                    this.scheduleSquallRainDrops();
+                } else if (!active && this.isSquallSoundRunning) {
+                    this.isSquallSoundRunning = false;
+                    clearTimeout(this.squallDropTimer);
+                    if (this.audioCtx) {
+                        const t = this.audioCtx.currentTime;
+                        if (this.windGain) this.windGain.gain.setTargetAtTime(0.0, t, 0.25);
+                        if (this.gustGain) this.gustGain.gain.setTargetAtTime(0.0, t, 0.25);
+                        if (this.rainGain) this.rainGain.gain.setTargetAtTime(0.0, t, 0.25);
+                    }
+                }
+            }
+
+            updateSquallMotion() {
+                if (!this.isSquallSoundRunning || !this.audioCtx) return;
+
+                const elapsed = Math.max(0, this.audioCtx.currentTime - this.squallCycleStartTime);
+                const period = 8.0;
+                const depth = 1.0;
+                const toneSoft = 0.70;
+
+                const phase = (elapsed % period) / period;
+                const waveEnv = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
+                const gustFactor = (1 - depth * 0.65) + waveEnv * (depth * 0.65);
+
+                const now = this.audioCtx.currentTime;
+                const targetWindGain = 0.045 * gustFactor;
+                const targetGustGain = 0.024 * (0.35 + 0.65 * gustFactor);
+                const targetRainGain = 0.036 * (0.65 + 0.35 * gustFactor);
+
+                const windMaxFreq = 680 - toneSoft * 260;
+                const targetWindFreq = 240 + gustFactor * (windMaxFreq - 240);
+                const targetGustFreq = 115 + gustFactor * (85 - toneSoft * 25);
+                const rainMaxFreq = 1850 - toneSoft * 520;
+                const targetRainFreq = 960 + gustFactor * (rainMaxFreq - 960);
+
+                if (this.windGain) this.windGain.gain.setTargetAtTime(Math.min(0.09, targetWindGain), now, 0.14);
+                if (this.gustGain) this.gustGain.gain.setTargetAtTime(targetGustGain, now, 0.18);
+                if (this.rainGain) this.rainGain.gain.setTargetAtTime(targetRainGain, now, 0.12);
+
+                if (this.windFilter) this.windFilter.frequency.setTargetAtTime(targetWindFreq, now, 0.16);
+                if (this.gustFilter) this.gustFilter.frequency.setTargetAtTime(targetGustFreq, now, 0.18);
+                if (this.rainFilter) this.rainFilter.frequency.setTargetAtTime(targetRainFreq, now, 0.14);
             }
 
             scheduleWaveBubbles() {
@@ -1295,17 +1420,16 @@
                 if (active && !this.isCoastalSoundRunning && this.audioCtx) {
                     this.isCoastalSoundRunning = true;
                     this.waveCycleStartTime = this.audioCtx.currentTime;
-                    this.scheduleWaveChatter();
                     this.scheduleWaveBubbles();
                 } else if (!active && this.isCoastalSoundRunning) {
                     this.isCoastalSoundRunning = false;
-                    clearTimeout(this.waveChatterTimer);
+                    this.isWaveReceding = false;
                     clearTimeout(this.waveBubbleTimer);
                     if (this.audioCtx) {
                         const t = this.audioCtx.currentTime;
-                        if (this.waveBedGain) this.waveBedGain.gain.setTargetAtTime(0.0, t, 0.3);
-                        if (this.waveSwellGain) this.waveSwellGain.gain.setTargetAtTime(0.0, t, 0.3);
-                        if (this.waveFoamGain) this.waveFoamGain.gain.setTargetAtTime(0.0, t, 0.3);
+                        if (this.waveBedGain) this.waveBedGain.gain.setTargetAtTime(0.0, t, 0.25);
+                        if (this.waveSwellGain) this.waveSwellGain.gain.setTargetAtTime(0.0, t, 0.25);
+                        if (this.waveFoamGain) this.waveFoamGain.gain.setTargetAtTime(0.0, t, 0.25);
                     }
                 }
             }
@@ -1315,27 +1439,62 @@
                 if (!this.waveBedGain || !this.waveBedFilter || !this.waveSwellGain || !this.waveSwellFilter || !this.waveFoamGain || !this.waveFoamFilter) return;
 
                 const elapsed = Math.max(0, this.audioCtx.currentTime - this.waveCycleStartTime);
-                const period = 6.5;
+                const period = 11.0;
+                const approachSmooth = 0.45;
+                const approachStart = 0.90;
+                const recedeSmooth = 0.80;
+
                 const phase = (elapsed % period) / period;
-                const env = phase < 0.42
-                    ? (phase / 0.42) * (phase / 0.42) * (3 - 2 * (phase / 0.42))
-                    : Math.pow(1 - (phase - 0.42) / 0.58, 1.45);
+                this.isWaveReceding = phase >= 0.42;
+
+                let env;
+                if (phase < 0.42) {
+                    const rawU = phase / 0.42;
+                    const startExp = 1.0 + approachStart * 1.45;
+                    const u = Math.pow(rawU, startExp);
+                    const baseRise = u * u * (3 - 2 * u);
+                    const gentleRise = Math.pow(0.5 * (1 - Math.cos(Math.PI * u)), 1.35);
+                    env = baseRise * (1 - approachSmooth) + gentleRise * approachSmooth;
+                } else {
+                    const u = (phase - 0.42) / 0.58;
+                    const sharpCurve = Math.pow(1 - u, 1.45);
+                    const cosineCurve = Math.pow(0.5 * (1 + Math.cos(Math.PI * u)), 1.35);
+                    env = sharpCurve * (1 - recedeSmooth) + cosineCurve * recedeSmooth;
+                }
 
                 const chatterWave = 0.5 + 0.5 * Math.sin((elapsed / 1.45) * Math.PI * 2);
-                const foamPhase = Math.max(0, Math.sin(((phase - 0.15) / 0.85) * Math.PI));
+                const rawFoamPhase = Math.max(0, Math.sin(((phase - 0.15) / 0.85) * Math.PI));
+                const foamPhase = this.isWaveReceding
+                    ? rawFoamPhase * (1 - recedeSmooth * 0.65)
+                    : rawFoamPhase * (1 - approachSmooth * 0.45);
 
+                const activeSmooth = this.isWaveReceding ? recedeSmooth : approachSmooth;
                 const now = this.audioCtx.currentTime;
                 const targetWaveGain = (0.008 + env * 0.052) * (0.84 + 0.16 * chatterWave);
-                const targetSwellGain = 0.005 + Math.pow(env, 0.85) * 0.015;
-                const targetFoamGain = (0.002 + Math.pow(env, 0.7) * 0.011) * (0.65 + 0.35 * foamPhase);
-                const targetFreq = 440 + Math.pow(env, 1.15) * (1160 - 440);
+                const targetSwellGain = 0.005 + Math.pow(env, 0.85 + approachSmooth * 0.2) * 0.015;
+                const targetFoamGain = (0.002 + Math.pow(env, 0.7 + activeSmooth * 0.45) * 0.011) * (0.65 + 0.35 * foamPhase);
 
-                this.waveBedGain.gain.setTargetAtTime(targetWaveGain, now, 0.07);
-                this.waveSwellGain.gain.setTargetAtTime(targetSwellGain, now, 0.12);
-                this.waveFoamGain.gain.setTargetAtTime(targetFoamGain, now, 0.09);
-                this.waveBedFilter.frequency.setTargetAtTime(targetFreq, now, 0.08);
-                this.waveSwellFilter.frequency.setTargetAtTime(228 + env * 55, now, 0.12);
-                this.waveFoamFilter.frequency.setTargetAtTime(1650 + env * 650, now, 0.1);
+                const maxBedFreq = this.isWaveReceding
+                    ? (1160 - recedeSmooth * 260)
+                    : (1160 - approachSmooth * 200);
+                const targetFreq = 440 + Math.pow(env, 1.15) * (maxBedFreq - 440);
+                const targetFoamFreq = this.isWaveReceding
+                    ? 1520 + env * (650 - recedeSmooth * 280)
+                    : 1580 + env * (650 - approachSmooth * 220);
+
+                const bedTau = this.isWaveReceding
+                    ? (0.08 + recedeSmooth * 0.14)
+                    : (0.07 + approachSmooth * 0.10 + approachStart * 0.08);
+                const foamTau = this.isWaveReceding
+                    ? (0.10 + recedeSmooth * 0.18)
+                    : (0.09 + approachSmooth * 0.13 + approachStart * 0.08);
+
+                this.waveBedGain.gain.setTargetAtTime(targetWaveGain, now, bedTau);
+                this.waveSwellGain.gain.setTargetAtTime(targetSwellGain, now, 0.12 + activeSmooth * 0.08);
+                this.waveFoamGain.gain.setTargetAtTime(targetFoamGain, now, foamTau);
+                this.waveBedFilter.frequency.setTargetAtTime(targetFreq, now, bedTau + 0.02);
+                this.waveSwellFilter.frequency.setTargetAtTime(228 + env * 55, now, 0.14);
+                this.waveFoamFilter.frequency.setTargetAtTime(targetFoamFreq, now, foamTau + 0.02);
             }
 
             initCanvas() {
@@ -1666,7 +1825,7 @@
                 this.squallTimer -= dt;
                 if (this.squallTimer <= 0) {
                     this.squallActive = !this.squallActive;
-                    this.squallTimer = this.squallActive ? 4.0 : 150.0;
+                    this.squallTimer = this.squallActive ? 8.0 : 150.0;
                 }
                 if (this.squallActive) {
                     this.vitality = Math.min(1.0, this.vitality + 0.015 * dt);
@@ -1771,17 +1930,22 @@
                     const isPureDrizzle = this.soundEnabled && this.drizzleActive && !this.squallActive;
                     this.updateDrizzleSoundState(isPureDrizzle);
 
+                    const squallSoundActive = this.soundEnabled && this.squallActive;
+                    this.updateSquallSoundState(squallSoundActive);
+
                     const coastalActive = this.soundEnabled && !this.drizzleActive && !this.squallActive && this.vitality >= 0.16;
                     this.updateCoastalSoundState(coastalActive);
                     if (coastalActive) {
                         this.updateCoastalMotion();
                     }
 
-                    let baseWind = 0.0;
-                    if (this.soundEnabled && (this.vitality >= 0.38 || this.squallActive)) {
-                        baseWind = this.squallActive ? 0.045 : 0.015;
+                    if (squallSoundActive) {
+                        this.updateSquallMotion();
+                    } else if (!this.soundEnabled || this.vitality < 0.38) {
+                        this.windGain.gain.setTargetAtTime(0.0, this.audioCtx.currentTime, 0.25);
+                    } else {
+                        this.windGain.gain.setTargetAtTime(0.015, this.audioCtx.currentTime, 0.4);
                     }
-                    this.windGain.gain.setTargetAtTime(Math.min(0.09, baseWind), this.audioCtx.currentTime, 0.4);
                 }
 
                 this.updateStageBadge();
