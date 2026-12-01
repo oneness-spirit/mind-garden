@@ -447,6 +447,8 @@
 
                 const now = performance.now();
                 this.vitality = 0.0;
+                this.completedCorrectChars = 0;
+                this.currentSentenceCorrectChars = 0;
                 this.correctKeystrokes = 0;
                 this.lastKeystrokeTime = now - 10000;
 
@@ -834,6 +836,9 @@
                     if (this.hiddenInput) this.hiddenInput.value = '';
                     this.isComposing = false;
                     this.isSentenceDone = false;
+                    this.currentSentenceCorrectChars = 0;
+                    this.correctKeystrokes = this.completedCorrectChars;
+                    this.updateTypingStatsBadge();
                     if (this.sourceDisplay) {
                         this.sourceDisplay.textContent = quote.source ? `— ${quote.source}` : '';
                     }
@@ -896,11 +901,21 @@
                         const paceBonus = delta > 140 ? 0.004 : 0.00275;
                         const stageScale = this.vitality >= 0.38 ? 0.5 : 1.0;
                         this.vitality = Math.min(1.0, this.vitality + paceBonus * stageScale);
-                        this.correctKeystrokes++;
-                        this.updateTypingStatsBadge();
                         this.spawnOrGrowSprout();
                     }
                 }
+
+                // 현재 입력된 확정 글자(음절·영문·기호·공백) 중 원문과 정확히 일치하는 글자 수 계산
+                const confirmedLen = this.isComposing ? Math.max(0, typed.length - 1) : typed.length;
+                let currentCorrect = 0;
+                for (let i = 0; i < confirmedLen; i++) {
+                    if (typed[i] === target[i]) {
+                        currentCorrect++;
+                    }
+                }
+                this.currentSentenceCorrectChars = currentCorrect;
+                this.correctKeystrokes = this.completedCorrectChars + this.currentSentenceCorrectChars;
+                this.updateTypingStatsBadge();
 
                 this.renderSentenceChars(typed);
 
@@ -910,6 +925,9 @@
 
                 if (!this.isComposing && (typed === target || isCoreMatched)) {
                     this.isSentenceDone = true;
+                    this.completedCorrectChars += target.length;
+                    this.currentSentenceCorrectChars = 0;
+                    this.correctKeystrokes = this.completedCorrectChars;
                     this.completedCount++;
                     this.sessionCompletedCount++;
                     this.updateTypingStatsBadge();
@@ -1429,6 +1447,46 @@
                 if (this.rainFilter) this.rainFilter.frequency.setTargetAtTime(targetRainFreq, now, 0.14);
             }
 
+            triggerWaveFoamBubble() {
+                if (!this.soundEnabled || !this.isCoastalSoundRunning || !this.audioCtx || !this.pinkNoiseBuffer) return;
+                const approachSmooth = 0.45;
+                const recedeSmooth = 0.80;
+                if (!this.isWaveReceding && Math.random() < approachSmooth * 0.58) return;
+                if (this.isWaveReceding && Math.random() < recedeSmooth * 0.72) return;
+
+                try {
+                    const now = this.audioCtx.currentTime;
+                    const src = this.audioCtx.createBufferSource();
+                    src.buffer = this.pinkNoiseBuffer;
+                    const offset = Math.random() * 4.7;
+
+                    const filter = this.audioCtx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    const activeSmooth = this.isWaveReceding ? recedeSmooth : approachSmooth;
+                    const freqMax = 800 - activeSmooth * 320;
+                    filter.frequency.setValueAtTime(1650 + Math.random() * Math.max(250, freqMax), now);
+                    filter.Q.setValueAtTime(1.6 + Math.random() * 1.2, now);
+
+                    const dur = 0.018 + Math.random() * 0.024;
+                    const phaseAtten = this.isWaveReceding
+                        ? (1 - recedeSmooth * 0.45)
+                        : (1 - approachSmooth * 0.35);
+                    const peak = 0.009 * phaseAtten * (0.8 + Math.random() * 0.6);
+
+                    const gain = this.audioCtx.createGain();
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(Math.max(0.0002, peak), now + 0.004);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+                    src.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.audioCtx.destination);
+
+                    src.start(now, offset, dur + 0.012);
+                    src.stop(now + dur + 0.016);
+                } catch (e) {}
+            }
+
             scheduleWaveBubbles() {
                 if (!this.isCoastalSoundRunning) return;
                 const count = 1 + Math.floor(Math.random() * 2);
@@ -1833,7 +1891,7 @@
                     }
                 } else {
                     if (this.drizzleActive &&
-                        this.sessionCompletedCount >= 5 &&
+                        this.sessionCompletedCount >= 10 &&
                         this.vitality >= 0.16 &&
                         this.rainbowCooldown <= 0) {
                         this.rainbowTimer = 18.0;
