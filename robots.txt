@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://oneness-spirit.github.io/mind-garden/sitemap.xml
