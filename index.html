@@ -379,7 +379,7 @@ function drawClouds(k,dt,g=G0){const tgt=1+.8*wn+.35*Math.min(w,2);csp+=(tgt-csp
 // ---- 체류시간·노을·별·무지개·시험 모드
 const DEV=(()=>{try{return !(matchMedia('(pointer:coarse)').matches&&innerWidth<=900)}catch(e){return true}})();
 let wr=1.5,wfr=.14,wq=0;
-let testOn=DEV||/[?&]test\b/.test(location.search),tsp=1,ss=0,dst=0,nst=0,nxs=0,sunX=0,se=0,lrain=0,lwt=0,RB=null,SH=null,tmU=0,tmT=0,tmLong=false,ftc=0,ftt=0;
+let testOn=/[?&]test\b/.test(location.search),tsp=1,ss=0,dst=0,nst=0,nxs=0,sunX=0,se=0,lrain=0,lwt=0,RB=null,SH=null,tmU=0,tmT=0,tmLong=false,ftc=0,ftt=0;
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const tmEl=document.createElement('button');tmEl.id='tmb';tmEl.type='button';document.body.appendChild(tmEl);
 const tmC=document.createElement('button');tmC.id='tmc';tmC.type='button';tmC.textContent='은하수 색 ▶';document.body.appendChild(tmC);
