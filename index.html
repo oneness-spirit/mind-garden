@@ -853,7 +853,7 @@ $('#flx').onclick=()=>flOpen(false);
 function flGo(){const v=fli.value.trim();if(!v||FL)return;flOpen(false);const L=v.slice(0,24);FL={t:L,a:0,gone:false,sw:0,sk:[0,0,0],wk:-1,m:FLM?FLM-1:Math.floor(Math.random()*4),dp:[],dr:Math.random()<.5?1:-1,ca:null,pt:[],sp:[],rj:[...L].map(()=>Math.random())};document.body.classList.add('flx');say('마음을 모래에 적었어요')}
 $('#flg').onclick=flGo;fli.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();flGo()}else if(e.key==='Escape')flOpen(false)};
 function flowDraw(dt){if(!FL)return;FL.a+=dt;const a=FL.a,hx=W*.5,ff=getComputedStyle(document.body).fontFamily;
-  let fs=H*.0255;g.save();g.font=`500 ${fs}px ${ff}`;g.textAlign='center';
+  let fs=H*.0255*(MOB?1.4:1);g.save();g.font=`500 ${fs}px ${ff}`;g.textAlign='center';
   let lines=[FL.t];const tw=g.measureText(FL.t).width,mw=W*.84;
   if(tw>mw&&FL.t.length>3){let c=Math.floor(FL.t.length/2);const sp=[...FL.t].map((ch,i)=>ch===' '?i:-1).filter(i=>i>0&&i<FL.t.length-1).sort((x,y)=>Math.abs(x-c)-Math.abs(y-c))[0];if(sp!==undefined)c=sp;lines=[FL.t.slice(0,c).trim(),FL.t.slice(c).trim()]}
   const wmax=Math.max(...lines.map(l=>g.measureText(l).width));if(wmax>mw){fs*=mw/wmax}
@@ -931,7 +931,7 @@ function flowText(){if(!FL||!FL.c||FL.gone)return;const{lines,fs,ty,lh,n,hx,ff,f
   const p=clamp(a/1.6),wm=FL.m===2;
   lines.forEach((l,i)=>{const r=cm[i],lw=r.lw,f=clamp(p*n-i);if(f<=0)return;const y=ty+(i-(n-1)/2)*lh,x0=hx-lw/2;g.save();if(p<1){g.beginPath();g.rect(x0-4,y-fs*1.1,(lw+8)*f,fs*1.6);g.clip()}
     r.ch.forEach((ch,j)=>{const al=FL.ca[i][j];if(al<=.01)return;let ox=0,oy=0;if((FL.m===0||FL.m===3)&&al<1)oy=(1-al)*fs*.14;if(FL.m===3&&al<1){g.shadowColor='rgba(84,62,38,.55)';g.shadowBlur=(1-al)*fs*.45}if(wm&&al<1){const ag=(1-al)*1.7;ox=FL.dr*Math.pow(ag,1.6)*W*.035;oy=-Math.sin(ag*3+j)*fs*.12*clamp(ag)}
-      g.globalAlpha=al;g.fillStyle='rgba(255,248,230,.7)';g.fillText(ch,x0+r.xs[j]+ox+1,y+oy+1.6);g.fillStyle='rgba(84,62,38,.9)';g.fillText(ch,x0+r.xs[j]+ox,y+oy)});g.restore()});
+      g.globalAlpha=al;if(MOB){g.lineJoin='round';g.lineWidth=fs*.1;g.strokeStyle='rgba(255,247,228,.8)';g.strokeText(ch,x0+r.xs[j]+ox,y+oy);g.fillStyle='rgba(52,34,16,.97)'}else{g.fillStyle='rgba(255,248,230,.7)';g.fillText(ch,x0+r.xs[j]+ox+1,y+oy+1.6);g.fillStyle='rgba(84,62,38,.9)'}g.fillText(ch,x0+r.xs[j]+ox,y+oy)});g.restore()});
   g.restore();
   if(FL.m===3&&FL.dp.length){g.save();g.lineCap='round';g.lineWidth=1.4;FL.dp.forEach(d=>{const f=clamp(d.t/.28),yy=d.y0+(d.y1-d.y0)*f;g.strokeStyle=`rgba(205,224,240,${.55+.3*f})`;g.beginPath();g.moveTo(d.x,yy-d.L);g.lineTo(d.x,yy);g.stroke()});g.restore()}
   if(FL.m===2){g.save();const env=sm(clamp((a-2.6)/1))*(1-sm(clamp((a-9)/2.5)));
