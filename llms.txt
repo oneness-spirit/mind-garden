@@ -1,0 +1,24 @@
+# 마음정원 (Mind Garden)
+
+> 힘이 되는 문장을 한 글자씩 읽고 타이핑하며 쉬어 가는 마음정원. 나만의 정원을 가꾸고, 노을·은하수·바다 같은 풍경 속에서 천천히 쉬어 가는 무료 웹사이트예요. 회원가입이 필요 없어요.
+
+Mind Garden is a free, no-sign-up web app. You read and type uplifting sentences one character at a time, and the flowers in your own beach garden grow as you do. Sunsets, the Milky Way, the sea, rain and wind are part of the scenery.
+
+- URL: https://oneness-spirit.github.io/mind-garden/
+- Languages: Korean (primary), English summary
+- Price: free, no account
+- Platforms: any modern web browser on desktop or mobile
+
+## What you can do
+- 문장 읽고 타이핑하기 / Read and type sentences: tap to read one character at a time, or type it yourself. Plants in the garden grow with your progress. Built-in sentences are mostly East Asian classics, and you can add your own.
+- 바다에게 / Write to the sea: write what is on your mind in the sand; waves, crabs, wind or drizzle carry it away. What you write is not saved.
+- 표지판 / Signpost: write up to 12 characters of your own on a signpost in the sand.
+- 풍경 / Scenery: day and night, sunsets, the Milky Way, drizzle, showers, storm, wind, birdsong and ocean sounds.
+
+## Privacy
+- No sign-up. Text written to the sea is not saved.
+- Signpost text, your own sentences and garden vitality are stored only in your browser (localStorage) and are not sent to a server.
+- Visit statistics are collected anonymously without cookies.
+
+## Page
+- [마음정원 Mind Garden](https://oneness-spirit.github.io/mind-garden/): the whole app is a single page.
