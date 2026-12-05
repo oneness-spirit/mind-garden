@@ -2,7 +2,7 @@
 "version": 1,
 "updatedAt": "2026-11-28T19:11:00.000Z",
 "notes": [
-{ "id": "default", "label": ""},
+{ "id": "default", "label": "DEFAULT"},
 { "id": "ordinary", "label": "소박한 진심"},
 { "id": "drama", "label": "DRAMA"},
 { "id": "movie", "label": "MOVIE"},
