@@ -139,7 +139,7 @@ button.on{background:rgba(120,170,110,.55);border-color:rgba(60,110,50,.5)}
 <dl>
 <dt>무료인가요? 회원가입이 필요한가요?</dt><dd>무료이고 회원가입이 필요 없어요.</dd>
 <dt>내가 쓴 글은 저장되나요?</dt><dd>바다에게 쓴 글은 저장하지 않아요. 표지판 글, 내 문장, 정원의 생기는 내 브라우저에만 저장되고 서버로 보내지지 않아요.</dd>
-<dt>쿠키를 쓰나요?</dt><dd>방문 통계는 쿠키 없이 익명으로만 집계해요.</dd>
+<dt>쿠키를 쓰나요?</dt><dd>방문 통계를 위해 Google Analytics의 익명 쿠키(_ga)를 사용해요. 광고에는 쓰지 않고, 쓴 글의 내용은 수집하지 않아요.</dd>
 </dl>
 <h2>Mind Garden — read and type uplifting sentences, one character at a time</h2>
 <p>Mind Garden (마음정원) is a free web app where you grow your own garden by reading and typing sentences that give you strength. Rest slowly while your flowers bloom, surrounded by sunsets, the Milky Way, the sea, rain and wind. No sign-up is required.</p>
@@ -154,7 +154,7 @@ button.on{background:rgba(120,170,110,.55);border-color:rgba(60,110,50,.5)}
 <dl>
 <dt>Is it free? Do I need an account?</dt><dd>It is free and needs no sign-up.</dd>
 <dt>Is what I write saved?</dt><dd>Text you write to the sea is not saved. Your signpost text, your own sentences and your garden's vitality stay only in your browser and are never sent to a server.</dd>
-<dt>Does it use cookies?</dt><dd>Visit statistics are collected anonymously without cookies.</dd>
+<dt>Does it use cookies?</dt><dd>It uses an anonymous Google Analytics cookie (_ga) for visit statistics only. It is not used for advertising, and nothing you write is collected.</dd>
 </dl>
 </main>
 <noscript><p style="position:fixed;inset:0;margin:0;padding:24px;background:#dfe9dc;color:#2f3b2c;font:16px/1.7 serif">마음정원은 자바스크립트가 필요한 웹사이트예요. 자바스크립트를 켜 주세요. / Mind Garden needs JavaScript. Please enable it.</p></noscript>
@@ -178,8 +178,7 @@ try{localStorage.removeItem('mg_noga')}catch(e){}
 try{const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(h)||/claude\.(ai|com)$|claudeusercontent/.test(h))return}catch(e){}
 window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
-let cid='';try{cid=localStorage.getItem('mg_cid')||'';if(!/^\d+\.\d+$/.test(cid)){cid=Math.floor(Math.random()*2147483647)+'.'+Math.floor(Date.now()/1000);localStorage.setItem('mg_cid',cid)}}catch(e){cid=Math.floor(Math.random()*2147483647)+'.'+Math.floor(Date.now()/1000)}
-gtag('js',new Date());gtag('config',ID,{client_storage:'none',client_id:cid,allow_google_signals:false,allow_ad_personalization_signals:false});
+gtag('js',new Date());gtag('config',ID,{allow_google_signals:false,allow_ad_personalization_signals:false});
 const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);window.GA_ON=true})();
 </script>
 <script>

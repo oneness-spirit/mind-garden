@@ -18,7 +18,7 @@ Mind Garden is a free, no-sign-up web app. You read and type uplifting sentences
 ## Privacy
 - No sign-up. Text written to the sea is not saved.
 - Signpost text, your own sentences and garden vitality are stored only in your browser (localStorage) and are not sent to a server.
-- Visit statistics are collected anonymously without cookies.
+- Visit statistics use an anonymous Google Analytics cookie (_ga). It is not used for advertising, and nothing you write is collected.
 
 ## Page
 - [마음정원 Mind Garden](https://oneness-spirit.github.io/mind-garden/): the whole app is a single page.
