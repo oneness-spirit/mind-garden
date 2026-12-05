@@ -177,8 +177,9 @@ button.on{background:rgba(120,170,110,.55);border-color:rgba(60,110,50,.5)}
 try{localStorage.removeItem('mg_noga')}catch(e){}
 try{const h=location.hostname;if(!/^https?:$/.test(location.protocol)||/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(h)||/claude\.(ai|com)$|claudeusercontent/.test(h))return}catch(e){}
 window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
-gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});
-gtag('js',new Date());gtag('config',ID,{client_storage:'none',allow_google_signals:false,allow_ad_personalization_signals:false});
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+let cid='';try{cid=localStorage.getItem('mg_cid')||'';if(!/^\d+\.\d+$/.test(cid)){cid=Math.floor(Math.random()*2147483647)+'.'+Math.floor(Date.now()/1000);localStorage.setItem('mg_cid',cid)}}catch(e){cid=Math.floor(Math.random()*2147483647)+'.'+Math.floor(Date.now()/1000)}
+gtag('js',new Date());gtag('config',ID,{client_storage:'none',client_id:cid,allow_google_signals:false,allow_ad_personalization_signals:false});
 const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);window.GA_ON=true})();
 </script>
 <script>
