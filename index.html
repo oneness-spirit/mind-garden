@@ -977,6 +977,9 @@ $('#cuo').onclick=()=>{const s=$('#cut').value.replace(/\s+/g,' ').trim();if(!s)
 // 내 글 목록: 이 기기에만 저장돼요 (최대 100개, 문장당 200자)
 const MYMAX=20,MYLEN=200;let MY=[];try{const a=JSON.parse(localStorage.getItem('mg_my')||'[]');if(Array.isArray(a))MY=a.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.slice(0,MYLEN)).slice(0,MYMAX)}catch(e){}
 function mySave(){try{localStorage.setItem('mg_my',JSON.stringify(MY))}catch(e){}}
+let MS={};try{const o=JSON.parse(localStorage.getItem('mg_mysrc')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).forEach(k=>{if(typeof o[k]==='string'&&o[k]&&o[k].length<=40)MS[k]=o[k]})}catch(e){}
+function msSave(){try{const k=Object.keys(MS);if(k.length>60)k.forEach(x=>{if(!MY.includes(x))delete MS[x]});localStorage.setItem('mg_mysrc',JSON.stringify(MS))}catch(e){}}
+const myCus=()=>MY.map(t=>({t,s:MS[t]||'내 글',my:1}));
 function cuSplit(s){return s.replace(/\r/g,'').split(/\n+/).flatMap(l=>l.replace(/\s+/g,' ').trim().replace(/([.!?。…]+["'”’」』)]*)\s+/g,'$1\n').split('\n')).map(x=>x.trim()).filter(Boolean).map(x=>x.slice(0,MYLEN))}
 function cuAdd(arr){let n=0,full=false;arr.forEach(x=>{if(MY.includes(x))return;if(MY.length>=MYMAX){full=true;return}MY.push(x);n++});mySave();cuList();return{n,full}}
 function cuPv(){if(cuEd>=0){const s=$('#cut').value.replace(/\s+/g,' ').trim().slice(0,MYLEN),b=$('#cua'),dup=MY.some((x,k)=>k!==cuEd&&x===s);$('#cupv').textContent='';$('#cuchip').textContent=dup?'이미 있는 문장이에요':'';b.textContent='저장';b.disabled=!s||dup||s===MY[cuEd];return}const v=$('#cut').value,a=v.trim()?cuSplit(v):[],u=[...new Set(a)],fresh=u.filter(x=>!MY.includes(x)),room=MYMAX-MY.length,take=Math.min(fresh.length,room),chip=$('#cuchip'),pv=$('#cupv'),b=$('#cua');pv.textContent='';
@@ -1014,15 +1017,15 @@ function cuBind(w,r,g){let sx=0,sy=0,dx=0,mode='',pid=null;
 function cuDel(i){if(i<0||i>=MY.length)return;cuLast={t:MY[i],i};MY.splice(i,1);mySave();cuList();const to=$('#cuto');to.hidden=false;clearTimeout(cuTo);cuTo=setTimeout(()=>{to.hidden=true;cuLast=null},5000)}
 $('#cuundo').onclick=()=>{if(!cuLast)return;const{t,i}=cuLast;if(MY.length<MYMAX&&!MY.includes(t)){MY.splice(Math.min(i,MY.length),0,t);mySave();cuList()}cuLast=null;clearTimeout(cuTo);$('#cuto').hidden=true};
 function cuEdit(i){if(i<0||i>=MY.length)return;cuEd=i;const t=$('#cut');t.value=MY[i];cuView(true);setTimeout(()=>{t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}},40)}
-function cuSaveEdit(){const i=cuEd,s=$('#cut').value.replace(/\s+/g,' ').trim().slice(0,MYLEN);if(i<0||i>=MY.length||!s)return;if(MY.some((x,k)=>k!==i&&x===s)){say('이미 있는 문장이에요');return}const old=MY[i];MY[i]=s;mySave();if(custom)custom.forEach(c=>{if(c.s==='내 글'&&c.t===old)c.t=s});cuEd=-1;$('#cut').value='';cuView(false);cuList();const q=QS();if(custom&&q[qi]&&q[qi].s==='내 글'&&q[qi].t===s)load(qi);say('글을 고쳤어요')}
-function cuStart(i){if(!MY.length)return;custom=MY.map(t=>({t,s:'내 글'}));done=new Set();cuOpen(false);load(i||0)}
+function cuSaveEdit(){const i=cuEd,s=$('#cut').value.replace(/\s+/g,' ').trim().slice(0,MYLEN);if(i<0||i>=MY.length||!s)return;if(MY.some((x,k)=>k!==i&&x===s)){say('이미 있는 문장이에요');return}const old=MY[i];MY[i]=s;mySave();if(custom)custom.forEach(c=>{if(c.my&&c.t===old){c.t=s;c.s=MS[s]||'내 글'}});cuEd=-1;$('#cut').value='';cuView(false);cuList();const q=QS();if(custom&&q[qi]&&q[qi].my&&q[qi].t===s)load(qi);say('글을 고쳤어요')}
+function cuStart(i){if(!MY.length)return;custom=myCus();done=new Set();cuOpen(false);load(i||0)}
 $('#cua').onclick=()=>{if(cuEd>=0){cuSaveEdit();return}const r=cuAdd(cuSplit($('#cut').value));$('#cut').value='';cuView(false);say(r.n?`${r.n}개 문장을 담았어요${r.full?` (${MYMAX}개까지 담을 수 있어요)`:''}`:r.full?`${MYMAX}개까지 담을 수 있어요`:'이미 담긴 문장이에요')};
 
 $('#cux').onclick=()=>{$('#cumenu').hidden=true;if(!MY.length){say('내보낼 글이 없어요');return}try{const u=URL.createObjectURL(new Blob([MY.join('\n')+'\n'],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='내 글.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);say('내 글을 파일로 내려받았어요')}catch(e){say('내보내지 못했어요')}};
 $('#cuim').onclick=()=>{$('#cumenu').hidden=true;$('#cuf').click()};
 $('#cuf').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const fr=new FileReader();fr.onload=()=>{const r=cuAdd(cuSplit(String(fr.result||'')));say(r.n?`${r.n}개 문장을 가져왔어요${r.full?` (${MYMAX}개까지 담을 수 있어요)`:''}`:'새로 담긴 문장이 없어요')};fr.readAsText(f)};
-function lblUi(){const mine=!!(custom&&custom[0]&&custom[0].s==='내 글');let bl='';try{bl=BOOK.lab[BOOK.cur]||''}catch(e){}tg($('#mys'),mine);try{tg($('#nsw'),!custom&&!!BOOK.cur&&BOOK.cur!=='default')}catch(e){}$('#nl').textContent=mine?'내 글':(custom?'':bl)}
-$('#mys').onclick=()=>{ia();const mine=!!(custom&&custom[0]&&custom[0].s==='내 글');if(mine){custom=null;done=new Set();load(0);return}if(!MY.length){cuOpen(true);cuView(true);say('먼저 내 글을 담아 주세요');return}ev('my_read');cuStart(0)};
+function lblUi(){const mine=!!(custom&&custom[0]&&custom[0].my);let bl='';try{bl=BOOK.lab[BOOK.cur]||''}catch(e){}tg($('#mys'),mine);try{tg($('#nsw'),!custom&&!!BOOK.cur&&BOOK.cur!=='default')}catch(e){}$('#nl').textContent=mine?'내 글':(custom?'':bl)}
+$('#mys').onclick=()=>{ia();const mine=!!(custom&&custom[0]&&custom[0].my);if(mine){custom=null;done=new Set();load(0);return}if(!MY.length){cuOpen(true);cuView(true);say('먼저 내 글을 담아 주세요');return}ev('my_read');cuStart(0)};
 cuList();
 let scn=false;
 function setFd(v){fd=v;document.body.classList.toggle('fd',v);tg($('#ey'),v)}
@@ -1045,7 +1048,7 @@ function act(){const n=performance.now();lastAct=n;if(scn)return;if(fd){restored
 addEventListener('pointermove',()=>{const n=performance.now();if(n<skipAct||n-mvT<500)return;mvT=n;act()},{passive:true});
 $('#ey').onclick=()=>{if(performance.now()-restoredAt<400)return;if(scn){exitScn();return}if(fd)setFd(false);else{skipAct=performance.now()+2500;enterScn()}};
 function setMode(m,quiet){mode=m;document.body.classList.toggle('tapm',m==='tap');tg($('#im'),m==='tap');if(!quiet){load(qi);say(m==='tap'?'단어를 하나씩 눌러 읽어요':'직접 따라 써 봐요')}}
-$('#im').onclick=()=>{ia();setMode(mode==='tap'?'type':'tap')};
+$('#im').onclick=()=>{ia();MODEPRE=null;setMode(mode==='tap'?'type':'tap')};
 addEventListener('keydown',e=>{if(scn||mode!=='tap'||(e.key!=='Enter'&&e.key!==' '))return;if(/^(BUTTON|TEXTAREA|INPUT)$/.test(document.activeElement.tagName))return;e.preventDefault();tapRead(null)});
 // ---- loop
 let last=performance.now();
@@ -1236,7 +1239,8 @@ function flowText(){if(!FL||!FL.c||FL.gone)return;const{lines,fs,ty,lh,n,hx,ff,f
   if(FL.cr)FL.cr.forEach(o=>{if(o.foam>.02){g.save();g.strokeStyle=`rgba(255,255,255,${.7*o.foam})`;g.lineWidth=1.6;for(let r=0;r<2;r++){g.beginPath();g.ellipse(o.x,o.y+o.c*.3,o.c*(1.7+.7*r)*(1+.3*o.foam),o.c*(.5+.2*r),0,0,6.3);g.stroke()}g.restore()}crab1(o.x,o.y,o.c,o.al,o.t,o.v,o.ee,o.ph)});
   if(FL.m===1){if(FL.pt.length){g.save();FL.pt.forEach(o=>{g.fillStyle=`rgba(118,92,62,${clamp(o.l/1.2)*.7})`;g.beginPath();g.arc(o.x,o.y,o.s,0,6.3);g.fill()});g.restore()}
     if(FL.ex&&FL.ex.length){g.save();g.font=`500 ${fs}px ${ff}`;g.textAlign='center';FL.ex.forEach(o=>{g.globalAlpha=o.al;if(MOB){g.lineJoin='round';g.lineWidth=fs*.1;g.strokeStyle='rgba(255,247,228,.8)';g.strokeText(o.s,o.x,o.y);g.fillStyle='rgba(52,34,16,.97)'}else g.fillStyle='rgba(84,62,38,.9)';g.fillText(o.s,o.x,o.y)});g.restore()}}}
-function sv(){try{localStorage.setItem('mg',JSON.stringify({sound,birds,night,br,mode}))}catch(e){}}
+let MODEPRE=null;
+function sv(){try{localStorage.setItem('mg',JSON.stringify({sound,birds,night,br,mode:MODEPRE||mode}))}catch(e){}}
 $('#more').onclick=()=>{ia();load(qi+1)};
 $('#nb').onclick=()=>{night=!night;ui2();say(night?'밤이 내렸어요':'아침이 밝았어요')};
 $('#bb').onclick=()=>{if(MOB)return;br=!br;ui2();if(br)$('#hn').textContent='원이 커질 때 천천히 들이쉬고, 작아질 때 길게 내쉬어 보세요.'};
@@ -1284,7 +1288,16 @@ const RCV=(()=>{try{const p=new URLSearchParams(location.search),m=SHCL(p.get('m
     clearTimeout(cl);if(ok){ev('share_copy');cb.textContent='복사했어요 ✓';rs.textContent='링크를 복사했어요. 붙여넣어 보내 주세요';cl=setTimeout(()=>{cb.textContent=C0},1800)}else{rs.textContent='링크를 길게 눌러 복사해 주세요';try{lk.select()}catch(e){}}};
   pb.onclick=async()=>{if(!url||!last||!navigator.share)return;clearTimeout(cl);try{await navigator.share({title:'마음정원',text:'“'+last.t+'”'+(last.f?'\n— '+last.f:''),url});ev('share_send',{how:'native'});rs.textContent='공유 창으로 보냈어요'}catch(e){if(e&&e.name==='AbortError'){rs.textContent='공유를 취소했어요. 링크 복사하기도 쓸 수 있어요';return}pb.hidden=true;ev('share_fail',{n:(e&&e.name)||'err'});rs.textContent='이 화면에서는 공유 창을 열 수 없어요. 링크 복사하기를 눌러 주세요'}};
 }
-Promise.race([fetch('book.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(BOOK.late)return;try{bookSet(j)}catch(e){}}).catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(()=>{BOOK.late=true;if(RCV){Q.unshift({t:RCV.t,s:RCV.s});ev('share_open_link')}else if(MY.length)custom=MY.map(t=>({t,s:'내 글'}));load(0);if(RCV)say(RCV.f?RCV.f+'님이 힘이 되는 문장을 보냈어요':'힘이 되는 문장이 도착했어요')});
+let rcvSt='';
+function rcvSave(){let r='dup';try{const t=RCV.t.slice(0,MYLEN);if(!MY.includes(t)){if(MY.length>=MYMAX)r='full';else{MY.push(t);MS[t]=RCV.s;mySave();msSave();r='ok';try{cuList()}catch(e){}}}}catch(e){r='err'}ev('share_saved',{r});return r}
+function rcvIntro(){let on=true,t1=0,t2=0;const G=MOB?'단어를 하나씩 터치하며 읽어 보세요. 좋은 글을 읽거나 타이핑하면 마음정원이 예뻐집니다.':'단어를 하나씩 클릭하며 읽어보세요. 좋은 글을 읽거나 타이핑하면 마음정원이 예뻐집니다.',E=['pointerdown','keydown','input'];
+  const M=(RCV.f?RCV.f+'님이 힘이 되는 문장을 보냈어요':'힘이 되는 문장이 도착했어요')+(rcvSt==='ok'?' · 내 글에 담았어요':rcvSt==='full'?' · 내 글이 가득 차서 담지 못했어요':'');say(M);
+  const off=()=>{on=false;clearTimeout(t1);clearTimeout(t2);E.forEach(n=>removeEventListener(n,stop,true))};
+  function stop(){if(!on)return;off();const h=$('#hn');if(h.textContent===G||h.textContent===M)h.textContent=mode==='tap'?'단어를 하나씩 눌러 천천히 읽어 보세요...':'숨을 고르며 천천히 새싹을 틔워보세요...'}
+  E.forEach(n=>addEventListener(n,stop,true));
+  t1=setTimeout(()=>{if(on)say(G)},3500);
+  t2=setTimeout(()=>{if(!on)return;off();custom=null;ev('share_idle_switch');load(1);if(rcvSt==='ok'||rcvSt==='dup')say('받은 문장은 내 글에 담겨 있어요')},10000)}
+Promise.race([fetch('book.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(BOOK.late)return;try{bookSet(j)}catch(e){}}).catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(()=>{BOOK.late=true;if(RCV){Q.unshift({t:RCV.t,s:RCV.s});ev('share_open_link');rcvSt=rcvSave();if(!MOB&&mode!=='tap'){MODEPRE=mode;setMode('tap',true)}}else if(MY.length)custom=myCus();load(0);if(RCV)rcvIntro()});
 
 (()=>{const gd=$('#gd');
 $('#sp').onclick=()=>{ia();tsp=tsp===1?2:tsp===2?4:tsp===4?8:1;spUi();tmShow()};
