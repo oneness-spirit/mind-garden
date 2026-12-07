@@ -1291,7 +1291,7 @@ const RCV=(()=>{try{const p=new URLSearchParams(location.search),m=SHCL(p.get('m
 let rcvSt='';
 function rcvSave(){let r='dup';try{const t=RCV.t.slice(0,MYLEN);if(!MY.includes(t)){if(MY.length>=MYMAX)r='full';else{MY.push(t);MS[t]=RCV.s;mySave();msSave();r='ok';try{cuList()}catch(e){}}}}catch(e){r='err'}ev('share_saved',{r});return r}
 function rcvIntro(){let on=true,t1=0,t2=0;const G=MOB?'단어를 하나씩 터치하며 읽어 보세요. 좋은 글을 읽거나 타이핑하면 마음정원이 예뻐집니다.':'단어를 하나씩 클릭하며 읽어보세요. 좋은 글을 읽거나 타이핑하면 마음정원이 예뻐집니다.',E=['pointerdown','keydown','input'];
-  const M=(RCV.f?RCV.f+'님이 힘이 되는 문장을 보냈어요':'힘이 되는 문장이 도착했어요')+(rcvSt==='ok'?' · 내 글에 담았어요':rcvSt==='full'?' · 내 글이 가득 차서 담지 못했어요':'');say(M);
+  const M='마음정원입니다. 좋은 글과 마음으로 소박하게 가꿔보세요.'+(rcvSt==='ok'?' 내 글에 담았어요':rcvSt==='full'?' 내 글이 가득 차서 담지 못했어요':'');say(M);
   const off=()=>{on=false;clearTimeout(t1);clearTimeout(t2);E.forEach(n=>removeEventListener(n,stop,true))};
   function stop(){if(!on)return;off();const h=$('#hn');if(h.textContent===G||h.textContent===M)h.textContent=mode==='tap'?'단어를 하나씩 눌러 천천히 읽어 보세요...':'숨을 고르며 천천히 새싹을 틔워보세요...'}
   E.forEach(n=>addEventListener(n,stop,true));
