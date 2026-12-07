@@ -1260,13 +1260,18 @@ const RCV=(()=>{try{const p=new URLSearchParams(location.search),m=SHCL(p.get('m
   m.addEventListener('input',()=>{stale();up()});n.addEventListener('input',stale);
   n.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();m.focus()}});
   d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();open(false)}else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();make()}});
-  sb.onclick=()=>make();
-  function make(){const t=val();if(!t)return;const f=nm();from=f;try{localStorage.setItem('mg_from',f)}catch(e){}
+  sb.onclick=()=>{if(MOB)mobShare();else make()};
+  if(MOB)sb.textContent='공유하기';
+  async function mobShare(){if(!make())return;sb.disabled=true;const g={title:'마음정원',text:'“'+last.t+'”'+(last.f?'\n— '+last.f:''),url};
+    if(navigator.share){try{await navigator.share(g);ev('share_send',{how:'native'});rs.textContent='공유 창으로 보냈어요';sb.disabled=false;return}catch(e){if(e&&e.name==='AbortError'){rs.textContent='공유를 취소했어요';sb.disabled=false;return}ev('share_fail',{n:(e&&e.name)||'err'})}}
+    const ok=await doCopy();kb.hidden=false;pb.hidden=true;sb.disabled=false;rs.textContent=ok?'공유 창을 열 수 없어 링크를 복사했어요. 붙여넣어 보내 주세요':'링크를 길게 눌러 복사해 주세요';if(!ok)try{lk.select()}catch(e){}}
+  function make(){const t=val();if(!t)return false;const f=nm();from=f;try{localStorage.setItem('mg_from',f)}catch(e){}
     m.value=t;n.value=f;up();last={t,f};url=SHBASE+'?msg='+encodeURIComponent(t)+(f?'&from='+encodeURIComponent(f):'');
-    lk.value=url;kb.hidden=false;pb.hidden=!navigator.share;cb.textContent=C0;rs.textContent='링크를 만들었어요. 복사해서 보내 주세요';ev('share_make');
-    setTimeout(()=>{try{lk.focus();lk.select()}catch(e){}},30)}
-  cb.onclick=async()=>{if(!url)return;let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
-    if(!ok){try{lk.focus();lk.select();lk.setSelectionRange(0,url.length);ok=document.execCommand('copy')}catch(e){}}
+    lk.value=url;cb.textContent=C0;ev('share_make');if(MOB)return true;kb.hidden=false;pb.hidden=!navigator.share;rs.textContent='링크를 만들었어요. 복사해서 보내 주세요';
+    setTimeout(()=>{try{lk.focus();lk.select()}catch(e){}},30);return true}
+  async function doCopy(){let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
+    if(!ok){try{kb.hidden=false;lk.focus();lk.select();lk.setSelectionRange(0,url.length);ok=document.execCommand('copy')}catch(e){}}return ok}
+  cb.onclick=async()=>{if(!url)return;const ok=await doCopy();
     clearTimeout(cl);if(ok){ev('share_copy');cb.textContent='복사했어요 ✓';rs.textContent='링크를 복사했어요. 붙여넣어 보내 주세요';cl=setTimeout(()=>{cb.textContent=C0},1800)}else{rs.textContent='링크를 길게 눌러 복사해 주세요';try{lk.select()}catch(e){}}};
   pb.onclick=async()=>{if(!url||!last||!navigator.share)return;clearTimeout(cl);try{await navigator.share({title:'마음정원',text:'“'+last.t+'”'+(last.f?'\n— '+last.f:''),url});ev('share_send',{how:'native'});rs.textContent='공유 창으로 보냈어요'}catch(e){if(e&&e.name==='AbortError'){rs.textContent='공유를 취소했어요. 링크 복사하기도 쓸 수 있어요';return}pb.hidden=true;ev('share_fail',{n:(e&&e.name)||'err'});rs.textContent='이 화면에서는 공유 창을 열 수 없어요. 링크 복사하기를 눌러 주세요'}};
 }
