@@ -1350,11 +1350,11 @@ function flowWind(dt,a,cm,fs,ty,lh,n,hx){
   if(RM&&!FL.wv){FL.rm=1}
   if(FL.rm)return flowWindOld(dt,a,cm,fs,ty,lh,n,hx);
   FL.wv=1;const dr=FL.dr;let xmin=1e9,xmax=-1e9;cm.forEach(r=>{xmin=Math.min(xmin,hx-r.lw/2);xmax=Math.max(xmax,hx+r.lw/2)});
-  const tAp=1.8,t0=2.6,Tsw=2.6+(xmax-xmin)/W*2,t1=t0+Tsw,T2=2.8,t2=t1+T2,Tr=1.1,t3=t2+Tr,Tfin=1.3,Hw=fs*3.4;
+  const tAp=1.8,t0=5,Tsw=2.6+(xmax-xmin)/W*2,t1=t0+Tsw,T2=2.8,t2=t1+T2,Tr=1.1,t3=t2+Tr,Tfin=1.3,Hw=fs*3.4;
   const xa=clamp(dr>0?xmin-fs*1.6:xmax+fs*1.6,fs,W-fs),xb=dr>0?xmax+fs*.9:xmin-fs*.9,xt=W/2,yg=ty+fs*.3,ys=(HZ+hy(W/2))/2;
-  if(!FL.wh)FL.wh={x:xa,y:yg,s:0,hop:1};if(!FL.gr){FL.gr=[];FL.rp=[];FL.dd=[]}
+  if(!FL.wh){const sx=fs*2.5+Math.random()*Math.max(1,W-fs*5);FL.ws=[sx,(HZ+hy(sx))/2+(Math.random()-.5)*H*.03];FL.wh={x:sx,y:FL.ws[1],s:0,hop:1}}if(!FL.gr){FL.gr=[];FL.rp=[];FL.dd=[]}
   const w_=FL.wh;
-  if(a<t0){w_.x=xa;w_.y=yg;w_.s=2*sm(clamp((a-tAp)/.8));w_.hop=1}
+  if(a<t0){if(a<2.6){w_.x=FL.ws[0];w_.y=FL.ws[1];w_.s=1.2*sm(clamp((a-tAp)/.8));w_.hop=1}else{const u=sm((a-2.6)/(t0-2.6));w_.x=FL.ws[0]+(xa-FL.ws[0])*u;w_.y=FL.ws[1]+(yg-FL.ws[1])*u-Math.sin(u*Math.PI)*fs*.8;w_.s=1.2+.8*u;w_.hop=u}if(!FL.sn&&a>=2.6){FL.sn=1;windSnd()}}
   else if(a<t1){const u=(a-t0)/Tsw;w_.x=xa+(xb-xa)*u;w_.y=yg;w_.s=2;w_.hop=1;if(!FL.sn){FL.sn=1;windSnd()}}
   else if(a<t2){const u=sm((a-t1)/T2);w_.x=xb+(xt-xb)*u;w_.y=yg+(ys-yg)*u-Math.sin(u*Math.PI)*fs*.8;w_.s=2*(1-.4*u);w_.hop=1-u}
   else if(a<t3){w_.x=xt;w_.y=ys;w_.s=1.2;w_.hop=0}
